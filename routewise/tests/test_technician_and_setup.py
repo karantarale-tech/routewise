@@ -159,6 +159,7 @@ class TestSetupAccess(PlanFlowCase):
 		self.assertTrue(doc.road_engine and doc.planning_style and doc.break_minutes is not None)
 
 	def test_only_known_settings_can_be_saved(self):
+		frappe.db.set_single_value("RouteWise Settings", "setup_complete", 0)  # do not depend on the site's state
 		setup.save_settings(
 			{"company": frappe.db.get_single_value("RouteWise Settings", "company"), "setup_complete": 1}
 		)
