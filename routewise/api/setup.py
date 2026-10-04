@@ -15,6 +15,7 @@ from routewise.setup.templates import TEMPLATES
 EDITABLE = (
 	"company",
 	"default_depot",
+	"default_job_type",
 	"country_code",
 	"units",
 	"time_format",

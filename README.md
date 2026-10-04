@@ -10,6 +10,7 @@ It gives each job to the right technician, puts each route in order, and draws t
 - **Real roads.** Travel times and route lines come from a road service (OpenRouteService or Valhalla). The map uses free OpenFreeMap tiles.
 - **Easy edits.** Drag a job onto a technician, a route, or the timeline. RouteWise checks the rules, shows the new times, and locks the job. Undo and redo work for every change.
 - **Technician app.** A phone page with the route, the next stop, directions, status buttons, and an offline queue.
+- **Jobs from Sales Orders.** One click on a submitted Sales Order makes one job for each item line, dated by its delivery date.
 - **Guided setup.** A step-by-step page with live tests. It needs about 15 minutes.
 
 ## Install

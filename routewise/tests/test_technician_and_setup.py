@@ -98,6 +98,28 @@ class TestTechnicianPermissions(TechnicianCase):
 		self.assertFalse(frappe.has_permission("Service Job", "write", ann_job))
 
 
+class TestStaffPermissions(TechnicianCase):
+	"""Dispatchers and managers must keep full access once the technician rules exist."""
+
+	def test_dispatcher_can_read_write_and_create_jobs_with_a_document_check(self):
+		make_user(DISPATCHER, "RouteWise Dispatcher", "System User")
+		job = frappe.get_doc("Service Job", self.jobs[0])
+		self.as_user(DISPATCHER)
+		self.assertTrue(frappe.has_permission("Service Job", "read", job))
+		self.assertTrue(frappe.has_permission("Service Job", "write", job))
+		self.assertTrue(
+			frappe.has_permission(
+				"Service Job", "create", frappe.get_doc({"doctype": "Service Job", "address": job.address})
+			)
+		)
+
+	def test_dispatcher_can_open_a_route_and_a_plan(self):
+		make_user(DISPATCHER, "RouteWise Dispatcher", "System User")
+		self.as_user(DISPATCHER)
+		self.assertTrue(frappe.has_permission("Technician Route", "read", self.route_names()["Test Ann"]))
+		self.assertTrue(frappe.has_permission("Route Plan", "write", self.plan.name))
+
+
 class TestPublishAndPins(TechnicianCase):
 	def test_publish_emails_each_technician_once(self):
 		self.plan.db_set("status", "Planned")
@@ -159,7 +181,9 @@ class TestSetupAccess(PlanFlowCase):
 		self.assertTrue(doc.road_engine and doc.planning_style and doc.break_minutes is not None)
 
 	def test_only_known_settings_can_be_saved(self):
-		frappe.db.set_single_value("RouteWise Settings", "setup_complete", 0)  # do not depend on the site's state
+		frappe.db.set_single_value(
+			"RouteWise Settings", "setup_complete", 0
+		)  # do not depend on the site's state
 		setup.save_settings(
 			{"company": frappe.db.get_single_value("RouteWise Settings", "company"), "setup_complete": 1}
 		)

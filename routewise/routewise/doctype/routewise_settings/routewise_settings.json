@@ -41,6 +41,13 @@
    "options": "Depot"
   },
   {
+   "fieldname": "default_job_type",
+   "fieldtype": "Link",
+   "label": "Default Job Type",
+   "options": "Service Job Type",
+   "description": "Used for jobs made from Sales Orders: gives the duration and skills."
+  },
+  {
    "fieldname": "country_code",
    "fieldtype": "Data",
    "label": "Country Code",
@@ -336,6 +343,7 @@
   "general_section",
   "company",
   "default_depot",
+  "default_job_type",
   "country_code",
   "column_break",
   "units",

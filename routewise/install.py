@@ -8,6 +8,7 @@ STAFF = ("RouteWise Manager", "RouteWise Dispatcher")
 ERPNEXT_ACCESS = {
 	"Address": ("read", "write", "create"),
 	"Customer": ("read",),
+	"Sales Order": ("read",),
 	"Holiday List": ("read",),
 	"Employee": ("read",),
 	"Warehouse": ("read",),

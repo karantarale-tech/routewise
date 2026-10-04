@@ -27,6 +27,24 @@ Open `/routewise/setup`. The page has ten steps. Each step saves when you click 
 
 A job needs a customer, an address with a map pin, a date, and a duration. A job type fills in the duration and the skills.
 
+### Create jobs from a Sales Order
+
+1. Open a submitted Sales Order.
+2. Click **RouteWise > Create Service Jobs** and confirm.
+
+RouteWise makes one job for each item line:
+
+| Job field | Taken from |
+|---|---|
+| Date | The delivery date of the line. If the line has none, the delivery date of the order. |
+| Customer, company | The order. |
+| Address | The shipping address. If there is none, the customer address. |
+| Phone | The contact phone of the order. |
+| Description | The item name, the quantity, and the order number. |
+| Duration and skills | The default job type. Pick it on the setup page, step 9. |
+
+A line is skipped when it has no delivery date, or when the order has no address. If you click the button again, RouteWise skips lines that already have a job.
+
 If the address has no pin, RouteWise looks it up in the background. You can also open the address in Desk and click **RouteWise > Set map pin**.
 
 Set a time window when the customer needs a visit at certain hours. RouteWise starts the job inside the window.

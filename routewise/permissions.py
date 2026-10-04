@@ -32,8 +32,9 @@ def service_job_conditions(user=None):
 
 def service_job_has_permission(doc, ptype=None, user=None):
 	user = user or frappe.session.user
+	# A controller can only deny. Returning None would deny too, so say True for everyone but technicians.
 	if _is_staff(user) or "RouteWise Technician" not in frappe.get_roles(user):
-		return None  # fall back to DocType permissions
+		return True
 	if ptype != "read":
 		return False
 	return bool(

@@ -63,6 +63,7 @@ doctype_js = {
 	"Depot": "public/js/depot.js",
 	"Technician": "public/js/technician.js",
 	"Service Job": "public/js/service_job.js",
+	"Sales Order": "public/js/sales_order.js",
 	"Route Plan": "public/js/route_plan.js",
 	"Technician Route": "public/js/technician_route.js",
 }

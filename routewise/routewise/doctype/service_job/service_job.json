@@ -260,6 +260,13 @@
    "label": "Source Name",
    "options": "source_doctype",
    "hidden": 1
+  },
+  {
+   "fieldname": "source_row",
+   "fieldtype": "Data",
+   "label": "Source Row",
+   "hidden": 1,
+   "no_copy": 1
   }
  ],
  "permissions": [
@@ -346,7 +353,8 @@
   "notes",
   "signature",
   "source_doctype",
-  "source_name"
+  "source_name",
+  "source_row"
  ],
  "autoname": "naming_series:",
  "naming_rule": "By \"Naming Series\" field",
