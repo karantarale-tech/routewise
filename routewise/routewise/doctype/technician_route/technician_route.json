@@ -1,0 +1,218 @@
+{
+ "doctype": "DocType",
+ "name": "Technician Route",
+ "module": "RouteWise",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "route_plan",
+   "fieldtype": "Link",
+   "label": "Route Plan",
+   "options": "Route Plan",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "plan_date",
+   "fieldtype": "Date",
+   "label": "Plan Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "technician",
+   "fieldtype": "Link",
+   "label": "Technician",
+   "options": "Technician",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break",
+   "fieldtype": "Column Break",
+   "label": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Planned\nPublished\nDone",
+   "default": "Planned",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "changed_after_publish",
+   "fieldtype": "Check",
+   "label": "Changed After Publish",
+   "read_only": 1
+  },
+  {
+   "fieldname": "acknowledged_on",
+   "fieldtype": "Datetime",
+   "label": "Acknowledged On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Color",
+   "label": "Color"
+  },
+  {
+   "fieldname": "profile",
+   "fieldtype": "Data",
+   "label": "Profile",
+   "read_only": 1
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "start_time",
+   "fieldtype": "Time",
+   "label": "Start Time"
+  },
+  {
+   "fieldname": "end_time",
+   "fieldtype": "Time",
+   "label": "End Time"
+  },
+  {
+   "fieldname": "shift_end",
+   "fieldtype": "Time",
+   "label": "Shift End"
+  },
+  {
+   "fieldname": "job_count",
+   "fieldtype": "Int",
+   "label": "Job Count"
+  },
+  {
+   "fieldname": "totals_col",
+   "fieldtype": "Column Break",
+   "label": "Totals Col"
+  },
+  {
+   "fieldname": "drive_min",
+   "fieldtype": "Int",
+   "label": "Drive Min"
+  },
+  {
+   "fieldname": "drive_km",
+   "fieldtype": "Float",
+   "label": "Drive Km",
+   "precision": "1"
+  },
+  {
+   "fieldname": "work_min",
+   "fieldtype": "Int",
+   "label": "Work Min"
+  },
+  {
+   "fieldname": "overtime_min",
+   "fieldtype": "Int",
+   "label": "Overtime Min"
+  },
+  {
+   "fieldname": "stops_section",
+   "fieldtype": "Section Break",
+   "label": "Stops"
+  },
+  {
+   "fieldname": "stops",
+   "fieldtype": "Table",
+   "label": "Stops",
+   "options": "Technician Route Stop"
+  },
+  {
+   "fieldname": "load_section",
+   "fieldtype": "Section Break",
+   "label": "Load list"
+  },
+  {
+   "fieldname": "load",
+   "fieldtype": "Table",
+   "label": "Load",
+   "options": "Technician Route Load"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "RouteWise Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "RouteWise Dispatcher",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "RouteWise Technician",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "route_plan",
+  "plan_date",
+  "technician",
+  "user",
+  "column_break",
+  "status",
+  "changed_after_publish",
+  "acknowledged_on",
+  "color",
+  "profile",
+  "totals_section",
+  "start_time",
+  "end_time",
+  "shift_end",
+  "job_count",
+  "totals_col",
+  "drive_min",
+  "drive_km",
+  "work_min",
+  "overtime_min",
+  "stops_section",
+  "stops",
+  "load_section",
+  "load"
+ ],
+ "autoname": "format:{route_plan}-{technician}",
+ "naming_rule": "Expression"
+}

@@ -1,0 +1,25 @@
+{
+ "app": "routewise",
+ "creation": "2026-10-04 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Desktop Icon",
+ "hidden": 0,
+ "icon_type": "App",
+ "idx": 0,
+ "label": "RouteWise",
+ "link": "/routewise",
+ "link_type": "External",
+ "logo_url": "/assets/routewise/frontend/icon.svg",
+ "modified": "2026-10-04 12:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "RouteWise",
+ "owner": "Administrator",
+ "parent_icon": "",
+ "roles": [
+  {"role": "RouteWise Manager"},
+  {"role": "RouteWise Dispatcher"},
+  {"role": "RouteWise Technician"}
+ ],
+ "sidebar": "",
+ "standard": 1
+}

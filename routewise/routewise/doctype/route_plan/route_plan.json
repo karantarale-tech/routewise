@@ -1,0 +1,280 @@
+{
+ "doctype": "DocType",
+ "name": "Route Plan",
+ "module": "RouteWise",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "plan_date",
+   "fieldtype": "Date",
+   "label": "Plan Date",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "depot",
+   "fieldtype": "Link",
+   "label": "Depot",
+   "options": "Depot",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "column_break",
+   "fieldtype": "Column Break",
+   "label": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPlanning\nPlanned\nFailed\nPublished",
+   "default": "Draft",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Revision",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "road_source",
+   "fieldtype": "Select",
+   "label": "Road Source",
+   "options": "\nRoads\nPartly estimated",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last Error",
+   "read_only": 1
+  },
+  {
+   "fieldname": "style_section",
+   "fieldtype": "Section Break",
+   "label": "Planning style"
+  },
+  {
+   "fieldname": "planning_style",
+   "fieldtype": "Select",
+   "label": "Planning Style",
+   "options": "Balanced\nLeast driving\nImportant jobs first\nFair workload\nCustom"
+  },
+  {
+   "fieldname": "w_driving",
+   "fieldtype": "Float",
+   "label": "Less driving",
+   "default": "5"
+  },
+  {
+   "fieldname": "w_important",
+   "fieldtype": "Float",
+   "label": "Important jobs first",
+   "default": "5"
+  },
+  {
+   "fieldname": "w_overtime",
+   "fieldtype": "Float",
+   "label": "Avoid overtime",
+   "default": "5"
+  },
+  {
+   "fieldname": "style_col",
+   "fieldtype": "Column Break",
+   "label": "Style Col"
+  },
+  {
+   "fieldname": "w_even",
+   "fieldtype": "Float",
+   "label": "Share work evenly",
+   "default": "3"
+  },
+  {
+   "fieldname": "w_preferred",
+   "fieldtype": "Float",
+   "label": "Use preferred technician",
+   "default": "3"
+  },
+  {
+   "fieldname": "time_limit_sec",
+   "fieldtype": "Int",
+   "label": "Time Limit Sec",
+   "description": "Empty = use RouteWise Settings"
+  },
+  {
+   "fieldname": "kpi_section",
+   "fieldtype": "Section Break",
+   "label": "Results"
+  },
+  {
+   "fieldname": "jobs_total",
+   "fieldtype": "Int",
+   "label": "Jobs Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "jobs_planned",
+   "fieldtype": "Int",
+   "label": "Jobs Planned",
+   "read_only": 1
+  },
+  {
+   "fieldname": "jobs_not_planned",
+   "fieldtype": "Int",
+   "label": "Jobs Not Planned",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kpi_col",
+   "fieldtype": "Column Break",
+   "label": "Kpi Col"
+  },
+  {
+   "fieldname": "drive_min",
+   "fieldtype": "Int",
+   "label": "Drive Min",
+   "read_only": 1
+  },
+  {
+   "fieldname": "drive_km",
+   "fieldtype": "Float",
+   "label": "Drive Km",
+   "precision": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "overtime_min",
+   "fieldtype": "Int",
+   "label": "Overtime Min",
+   "read_only": 1
+  },
+  {
+   "fieldname": "utilization_pct",
+   "fieldtype": "Percent",
+   "label": "Utilization Pct",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tech_section",
+   "fieldtype": "Section Break",
+   "label": "Technicians"
+  },
+  {
+   "fieldname": "technicians",
+   "fieldtype": "Table",
+   "label": "Technicians",
+   "options": "Route Plan Technician"
+  },
+  {
+   "fieldname": "np_section",
+   "fieldtype": "Section Break",
+   "label": "Not planned"
+  },
+  {
+   "fieldname": "not_planned",
+   "fieldtype": "Table",
+   "label": "Not Planned",
+   "options": "Route Plan Not Planned",
+   "read_only": 1
+  },
+  {
+   "fieldname": "solve_job_id",
+   "fieldtype": "Data",
+   "label": "Solve Job Id",
+   "hidden": 1
+  },
+  {
+   "fieldname": "snapshot_cursor",
+   "fieldtype": "Data",
+   "label": "Snapshot Cursor",
+   "hidden": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "RouteWise Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "RouteWise Dispatcher",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "plan_date",
+  "depot",
+  "company",
+  "column_break",
+  "status",
+  "revision",
+  "road_source",
+  "last_error",
+  "style_section",
+  "planning_style",
+  "w_driving",
+  "w_important",
+  "w_overtime",
+  "style_col",
+  "w_even",
+  "w_preferred",
+  "time_limit_sec",
+  "kpi_section",
+  "jobs_total",
+  "jobs_planned",
+  "jobs_not_planned",
+  "kpi_col",
+  "drive_min",
+  "drive_km",
+  "overtime_min",
+  "utilization_pct",
+  "tech_section",
+  "technicians",
+  "np_section",
+  "not_planned",
+  "solve_job_id",
+  "snapshot_cursor"
+ ],
+ "autoname": "format:RP-{plan_date}-{##}",
+ "naming_rule": "Expression",
+ "track_changes": 1
+}

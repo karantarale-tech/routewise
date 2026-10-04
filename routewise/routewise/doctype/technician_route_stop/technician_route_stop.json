@@ -1,0 +1,149 @@
+{
+ "doctype": "DocType",
+ "name": "Technician Route Stop",
+ "module": "RouteWise",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "seq",
+   "fieldtype": "Int",
+   "label": "Seq",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "stop_type",
+   "fieldtype": "Select",
+   "label": "Stop Type",
+   "options": "Start\nJob\nBreak\nEnd",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "service_job",
+   "fieldtype": "Link",
+   "label": "Service Job",
+   "options": "Service Job",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Float",
+   "label": "Latitude",
+   "precision": "6"
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "Longitude",
+   "precision": "6"
+  },
+  {
+   "fieldname": "arrive",
+   "fieldtype": "Time",
+   "label": "Arrive",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "start",
+   "fieldtype": "Time",
+   "label": "Start"
+  },
+  {
+   "fieldname": "finish",
+   "fieldtype": "Time",
+   "label": "Finish",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "wait_min",
+   "fieldtype": "Int",
+   "label": "Wait Min"
+  },
+  {
+   "fieldname": "leg_drive_min",
+   "fieldtype": "Int",
+   "label": "Leg Drive Min"
+  },
+  {
+   "fieldname": "leg_km",
+   "fieldtype": "Float",
+   "label": "Leg Km",
+   "precision": "1"
+  },
+  {
+   "fieldname": "leg_shape",
+   "fieldtype": "Long Text",
+   "label": "Leg Shape",
+   "hidden": 1
+  },
+  {
+   "fieldname": "leg_steps",
+   "fieldtype": "Long Text",
+   "label": "Leg Steps",
+   "hidden": 1
+  },
+  {
+   "fieldname": "locked",
+   "fieldtype": "Check",
+   "label": "Locked",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "warnings",
+   "fieldtype": "Small Text",
+   "label": "Warnings"
+  },
+  {
+   "fieldname": "done_status",
+   "fieldtype": "Select",
+   "label": "Done Status",
+   "options": "\nOn the way\nArrived\nDone\nCould not do"
+  },
+  {
+   "fieldname": "actual_arrive",
+   "fieldtype": "Datetime",
+   "label": "Actual Arrive"
+  },
+  {
+   "fieldname": "actual_finish",
+   "fieldtype": "Datetime",
+   "label": "Actual Finish"
+  },
+  {
+   "fieldname": "late_min",
+   "fieldtype": "Int",
+   "label": "Running late (min)"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "seq",
+  "stop_type",
+  "service_job",
+  "latitude",
+  "longitude",
+  "arrive",
+  "start",
+  "finish",
+  "wait_min",
+  "leg_drive_min",
+  "leg_km",
+  "leg_shape",
+  "leg_steps",
+  "locked",
+  "warnings",
+  "done_status",
+  "actual_arrive",
+  "actual_finish",
+  "late_min",
+  "note"
+ ],
+ "istable": 1,
+ "editable_grid": 1
+}

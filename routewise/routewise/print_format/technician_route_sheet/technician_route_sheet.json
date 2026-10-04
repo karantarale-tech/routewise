@@ -1,0 +1,23 @@
+{
+ "doctype": "Print Format",
+ "name": "Technician Route Sheet",
+ "module": "RouteWise",
+ "doc_type": "Technician Route",
+ "standard": "Yes",
+ "custom_format": 1,
+ "print_format_type": "Jinja",
+ "disabled": 0,
+ "default_print_language": "en",
+ "html": "<style>\n\t.rw { font-family: Inter, Arial, sans-serif; font-size: 12px; color: #1f2933; }\n\t.rw h1 { font-size: 20px; margin: 0 0 2px; } .rw .sub { color: #6b7280; margin-bottom: 12px; }\n\t.rw table { width: 100%; border-collapse: collapse; } .rw th { text-align: left; font-size: 11px; color: #6b7280; border-bottom: 2px solid #1f2933; padding: 6px 4px; }\n\t.rw td { padding: 7px 4px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }\n\t.rw .n { width: 22px; height: 22px; border-radius: 11px; background: {{ doc.color or \"#0072B2\" }}; color: #fff; text-align: center; line-height: 22px; font-weight: 700; display: inline-block; }\n\t.rw .brk td { color: #6b7280; font-style: italic; } .rw .tot { margin-top: 12px; color: #374151; }\n</style>\n<div class=\"rw\">\n\t<h1>{{ doc.technician }}</h1>\n\t<div class=\"sub\">{{ frappe.utils.formatdate(doc.plan_date, \"EEEE, d MMMM yyyy\") }} &middot; {{ doc.job_count }} jobs</div>\n\t<table>\n\t\t<thead><tr><th></th><th>Time</th><th>Customer and address</th><th>Job</th><th>Phone</th></tr></thead>\n\t\t<tbody>\n\t\t{% set ns = namespace(n=0) %}\n\t\t{% for s in doc.stops %}\n\t\t\t{% if s.stop_type == \"Job\" %}\n\t\t\t\t{% set ns.n = ns.n + 1 %}\n\t\t\t\t{% set job = frappe.db.get_value(\"Service Job\", s.service_job, [\"customer\", \"address\", \"description\", \"contact_phone\", \"window_from\", \"window_to\", \"duration_min\"], as_dict=True) %}\n\t\t\t\t<tr>\n\t\t\t\t\t<td><span class=\"n\">{{ ns.n }}</span></td>\n\t\t\t\t\t<td><b>{{ frappe.utils.format_time(s.arrive, \"HH:mm\") if s.arrive else \"\" }}</b><br>{{ job.duration_min }} min\n\t\t\t\t\t\t{% if job.window_from %}<br><small>window {{ frappe.utils.format_time(job.window_from, \"HH:mm\") }}-{{ frappe.utils.format_time(job.window_to, \"HH:mm\") }}</small>{% endif %}</td>\n\t\t\t\t\t<td><b>{{ frappe.db.get_value(\"Customer\", job.customer, \"customer_name\") or job.customer }}</b><br>\n\t\t\t\t\t\t{{ frappe.db.get_value(\"Address\", job.address, \"address_line1\") }}, {{ frappe.db.get_value(\"Address\", job.address, \"city\") }}</td>\n\t\t\t\t\t<td>{{ job.description or \"\" }}</td>\n\t\t\t\t\t<td>{{ job.contact_phone or \"\" }}</td>\n\t\t\t\t</tr>\n\t\t\t{% elif s.stop_type == \"Break\" %}\n\t\t\t\t<tr class=\"brk\"><td></td><td>{{ frappe.utils.format_time(s.start, \"HH:mm\") }}</td><td colspan=\"3\">Break</td></tr>\n\t\t\t{% endif %}\n\t\t{% endfor %}\n\t\t</tbody>\n\t</table>\n\t<div class=\"tot\">Driving {{ doc.drive_min }} min &middot; {{ doc.drive_km }} km &middot; Day {{ frappe.utils.format_time(doc.start_time, \"HH:mm\") }}-{{ frappe.utils.format_time(doc.end_time, \"HH:mm\") }}</div>\n</div>",
+ "idx": 0,
+ "docstatus": 0,
+ "align_labels_right": 0,
+ "show_section_headings": 0,
+ "line_breaks": 0,
+ "absolute_value": 0,
+ "raw_printing": 0,
+ "margin_top": 15,
+ "margin_bottom": 15,
+ "margin_left": 15,
+ "margin_right": 15
+}

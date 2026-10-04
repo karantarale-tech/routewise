@@ -1,0 +1,104 @@
+"""Address search for the setup page and forms. Called only from our server, never the browser."""
+
+import frappe
+import requests
+
+from routewise.roads.factory import settings
+
+PHOTON = "https://photon.komoot.io"
+NOMINATIM = "https://nominatim.openstreetmap.org"
+ORS = "https://api.openrouteservice.org"
+AGENT = {"User-Agent": "RouteWise/1.0 (ERPNext routing app)"}
+TTL = 7 * 24 * 3600
+
+
+def search(query, limit=5, country=None):
+	"""Return [{label, lat, lng}]. Results are cached for 7 days."""
+	query = (query or "").strip()
+	if len(query) < 3:
+		return []
+	s = settings()
+	country = country or s.country_code
+	key = f"rw:geocode:{query.lower()}:{country or ''}:{limit}"
+	hit = frappe.cache.get_value(key)
+	if hit is not None:
+		return hit
+	results = _search_with_fallback(query, limit, country, s)
+	frappe.cache.set_value(key, results, expires_in_sec=TTL)
+	return results
+
+
+def first_pin(query):
+	found = search(query, 1)
+	return found[0] if found else None
+
+
+def _search_with_fallback(query, limit, country, s):
+	order = _providers(s)
+	for name in order:
+		try:
+			return PROVIDERS[name](query, limit, country, s)
+		except requests.RequestException, KeyError, ValueError:
+			continue
+	return []
+
+
+def _providers(s):
+	choice = s.geocoder or "Automatic"
+	if choice == "Automatic":
+		has_key = (
+			bool(s.get_password("ors_api_key", raise_exception=False)) and s.road_engine == "OpenRouteService"
+		)
+		return ["ors", "photon", "nominatim"] if has_key else ["photon", "nominatim"]
+	return [{"OpenRouteService": "ors", "Photon": "photon", "Nominatim": "nominatim"}[choice], "nominatim"]
+
+
+def _photon(query, limit, country, s):
+	base = (s.geocoder_url_override or PHOTON).rstrip("/")
+	data = requests.get(f"{base}/api/", params={"q": query, "limit": limit}, headers=AGENT, timeout=10).json()
+	out = []
+	for f in data["features"]:
+		if country and f["properties"].get("countrycode", country).upper() != country.upper():
+			continue
+		lng, lat = f["geometry"]["coordinates"]
+		out.append({"label": _photon_label(f["properties"]), "lat": lat, "lng": lng})
+	return out
+
+
+def _photon_label(p):
+	parts = [
+		p.get("name"),
+		p.get("street"),
+		p.get("city") or p.get("county"),
+		p.get("postcode"),
+		p.get("country"),
+	]
+	return ", ".join(x for x in parts if x)
+
+
+def _nominatim(query, limit, country, s):
+	base = (s.geocoder_url_override or NOMINATIM).rstrip("/")
+	params = {"q": query, "format": "jsonv2", "limit": limit}
+	if country:
+		params["countrycodes"] = country.lower()
+	rows = requests.get(f"{base}/search", params=params, headers=AGENT, timeout=10).json()
+	return [{"label": r["display_name"], "lat": float(r["lat"]), "lng": float(r["lon"])} for r in rows]
+
+
+def _ors(query, limit, country, s):
+	key = s.get_password("ors_api_key")
+	params = {"api_key": key, "text": query, "size": limit}
+	if country:
+		params["boundary.country"] = country.upper()
+	data = requests.get(f"{ORS}/geocode/search", params=params, timeout=10).json()
+	return [
+		{
+			"label": f["properties"]["label"],
+			"lat": f["geometry"]["coordinates"][1],
+			"lng": f["geometry"]["coordinates"][0],
+		}
+		for f in data["features"]
+	]
+
+
+PROVIDERS = {"photon": _photon, "nominatim": _nominatim, "ors": _ors}

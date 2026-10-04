@@ -1,0 +1,24 @@
+{
+ "doctype": "DocType",
+ "name": "Service Job Type Skill",
+ "module": "RouteWise",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "skill",
+   "fieldtype": "Link",
+   "label": "Skill",
+   "options": "Service Skill",
+   "reqd": 1,
+   "in_list_view": 1
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "skill"
+ ],
+ "istable": 1,
+ "editable_grid": 1
+}

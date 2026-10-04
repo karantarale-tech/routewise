@@ -1,40 +1,71 @@
-### RouteWise
+# RouteWise
 
-Routind and Scheduling App for ERPNext
+RouteWise plans the daily routes of field technicians in ERPNext.
 
-### Installation
+It gives each job to the right technician, puts each route in order, and draws the route on real roads. A dispatcher can change the plan by drag and drop. Technicians see their route on their phone.
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+## What you get
 
-```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch version-16
-bench install-app routewise
+- **Dispatch screen.** A map, a list per technician, a timeline, and a list of jobs that could not be planned, each with a reason.
+- **Real roads.** Travel times and route lines come from a road service (OpenRouteService or Valhalla). The map uses free OpenFreeMap tiles.
+- **Easy edits.** Drag a job onto a technician, a route, or the timeline. RouteWise checks the rules, shows the new times, and locks the job. Undo and redo work for every change.
+- **Technician app.** A phone page with the route, the next stop, directions, status buttons, and an offline queue.
+- **Guided setup.** A step-by-step page with live tests. It needs about 15 minutes.
+
+## Install
+
+You need Frappe and ERPNext version 16. HRMS is not required.
+
+1. Get the app:
+
+   ```
+   bench get-app <repository-url> --branch version-16
+   ```
+
+2. Install it on your site:
+
+   ```
+   bench --site <site> install-app routewise
+   ```
+
+3. Open `/routewise` in your browser and follow the setup page.
+
+`bench build` builds the frontend. The OR-Tools solver installs with the app.
+
+## First use
+
+1. Open the guided setup. Pick **Explore with demo data** to look around, or enter your own depot, technicians, and jobs.
+2. Open **Dispatch**, pick a day, and click **Plan day**.
+3. Move jobs if needed. Click **Publish** when the plan is ready.
+4. Technicians open `/routewise/tech` on their phone.
+
+See [the user guide](docs/user-guide.md) for the details. To run your own road service, see [self-hosting](docs/self-hosting.md).
+
+## Requirements and limits
+
+- A road service for real road times. Without one, RouteWise uses straight-line estimates and shows a banner.
+- HTTPS for the technician app to work offline and to install on a phone. Browsers allow service workers on HTTPS only.
+- A plan covers one day at one depot. Night shifts that cross midnight are not supported.
+- One piece of equipment type per job, and no hand-over of equipment during the day (both planned for a later release).
+
+## Develop
+
+```
+cd apps/routewise/frontend
+yarn install
+yarn dev                   # Vite dev server, needs bench start
+yarn build                 # builds into routewise/public/frontend
 ```
 
-### Contributing
+Run the tests on a test site, not on a site with real data:
 
-This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
-
-```bash
-cd apps/routewise
-pre-commit install
+```
+bench --site <test-site> run-tests --app routewise
+cd frontend && RW_E2E_URL=http://<site> yarn test:e2e
 ```
 
-Pre-commit is configured to use the following tools for checking and formatting your code:
+The end-to-end tests need two users, a RouteWise Manager and a RouteWise Technician. See `frontend/playwright.config.js` for the settings.
 
-- ruff
-- eslint
-- prettier
-- pyupgrade
-### CI
+## License
 
-This app can use GitHub Actions for CI. The following workflows are configured:
-
-- CI: Installs this app and runs unit tests on every push to `develop` branch.
-- Linters: Runs [Frappe Semgrep Rules](https://github.com/frappe/semgrep-rules) and [pip-audit](https://pypi.org/project/pip-audit/) on every pull request.
-
-
-### License
-
-mit
+MIT

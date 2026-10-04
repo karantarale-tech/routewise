@@ -1,0 +1,78 @@
+"""Road shapes for legs: cache first, then one engine call, estimate on failure."""
+
+import json
+from itertools import pairwise
+
+import redis
+
+from routewise.roads.base import Leg, RoadError
+from routewise.roads.cache import TTL, point_key
+
+
+class LegShapes:
+	def __init__(self, engine, prefix, estimator, store=None):
+		self.engine = engine
+		self.prefix = prefix
+		self.est = estimator
+		self.store = store or _LegStore()
+
+	def legs(self, points, profile):
+		"""Return (legs, estimated_flags) for consecutive pairs of points."""
+		keys = [self._key(a, b) for a, b in pairwise(points)]
+		cached = [self._load(k) for k in keys]
+		if all(cached):
+			return cached, [False] * len(cached)
+		if self.engine is None:
+			return self._estimate(points, cached)
+		try:
+			fresh = self.engine.route(points, profile)
+		except RoadError:
+			return self._estimate(points, cached)
+		for k, leg in zip(keys, fresh, strict=True):
+			self._save(k, leg)
+		return fresh, [False] * len(fresh)
+
+	def _estimate(self, points, cached):
+		legs, flags = [], []
+		for i, (a, b) in enumerate(pairwise(points)):
+			legs.append(cached[i] or self.est.leg(a, b))
+			flags.append(cached[i] is None)
+		return legs, flags
+
+	def _key(self, a, b):
+		return f"rw:leg:{self.prefix}:{point_key(a)}:{point_key(b)}"
+
+	def _load(self, key):
+		raw = self.store.get(key)
+		if not raw:
+			return None
+		d = json.loads(raw)
+		return Leg(d["shape"], d["sec"], d["metres"], d["steps"])
+
+	def _save(self, key, leg):
+		data = {"shape": leg.shape, "sec": leg.sec, "metres": leg.metres, "steps": leg.steps}
+		self.store.set(key, json.dumps(data), TTL)
+
+
+class _LegStore:
+	def __init__(self):
+		import frappe
+
+		self.cache = frappe.cache
+
+	def get(self, key):
+		return redis.Redis.get(self.cache, self.cache.make_key(key))
+
+	def set(self, key, value, ttl):
+		redis.Redis.set(self.cache, self.cache.make_key(key), value, ex=ttl)
+
+
+class DictLegStore:
+	def __init__(self):
+		self.data = {}
+
+	def get(self, key):
+		return self.data.get(key)
+
+	def set(self, key, value, ttl):
+		self.data[key] = value

@@ -1,0 +1,7 @@
+[
+ {"doctype": "Custom Field", "name": "Address-rw_section", "dt": "Address", "fieldname": "rw_section", "fieldtype": "Section Break", "label": "RouteWise map pin", "insert_after": "last_name", "collapsible": 1, "module": "RouteWise"},
+ {"doctype": "Custom Field", "name": "Address-rw_latitude", "dt": "Address", "fieldname": "rw_latitude", "fieldtype": "Float", "label": "Latitude", "precision": "6", "insert_after": "rw_section", "module": "RouteWise"},
+ {"doctype": "Custom Field", "name": "Address-rw_longitude", "dt": "Address", "fieldname": "rw_longitude", "fieldtype": "Float", "label": "Longitude", "precision": "6", "insert_after": "rw_latitude", "module": "RouteWise"},
+ {"doctype": "Custom Field", "name": "Address-rw_pin_status", "dt": "Address", "fieldname": "rw_pin_status", "fieldtype": "Select", "label": "Pin status", "options": "Not set\nFound\nManual\nNot found\nOff-road", "default": "Not set", "insert_after": "rw_longitude", "module": "RouteWise"},
+ {"doctype": "Custom Field", "name": "Address-rw_pin_note", "dt": "Address", "fieldname": "rw_pin_note", "fieldtype": "Small Text", "label": "Pin note", "read_only": 1, "insert_after": "rw_pin_status", "module": "RouteWise"}
+]

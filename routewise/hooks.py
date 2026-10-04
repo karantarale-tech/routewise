@@ -1,264 +1,68 @@
 app_name = "routewise"
 app_title = "RouteWise"
 app_publisher = "UnifyXperts"
-app_description = "Routind and Scheduling App for ERPNext"
+app_description = "Technician routing and scheduling for ERPNext"
 app_email = "support@unifyxperts.com"
 app_license = "mit"
 
-# Apps
-# ------------------
+required_apps = ["frappe", "erpnext"]
 
-# required_apps = []
+after_install = "routewise.install.after_install"
+after_migrate = [
+	"routewise.install.ensure_settings",
+	"routewise.install.ensure_permissions",
+	"routewise.install.ensure_indexes",
+]
 
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "routewise",
-# 		"logo": "/assets/routewise/logo.png",
-# 		"title": "RouteWise",
-# 		"route": "/routewise",
-# 		"has_permission": "routewise.api.permission.has_app_permission"
-# 	}
-# ]
+fixtures = [
+	{"dt": "Custom Field", "filters": [["module", "=", "RouteWise"]]},
+]
 
-# Includes in <head>
-# ------------------
+doc_events = {
+	"Address": {"validate": "routewise.roads.pins.on_address_validate"},
+}
 
-# include js, css files in header of desk.html
-# app_include_css = "/assets/routewise/css/routewise.css"
-# app_include_js = "/assets/routewise/js/routewise.js"
+scheduler_events = {
+	"cron": {
+		"*/10 * * * *": ["routewise.roads.pins.find_missing_pins"],
+		"*/15 * * * *": ["routewise.planning.auto.auto_plan_tomorrow"],
+	},
+}
 
-# include js, css files in header of web template
-# web_include_css = "/assets/routewise/css/routewise.css"
-# web_include_js = "/assets/routewise/js/routewise.js"
+permission_query_conditions = {
+	"Technician Route": "routewise.permissions.technician_route_conditions",
+	"Service Job": "routewise.permissions.service_job_conditions",
+}
 
-# include custom scss in every website theme (without file extension ".scss")
-# website_theme_scss = "routewise/public/scss/website"
+has_permission = {
+	"Technician Route": "routewise.permissions.technician_route_has_permission",
+	"Service Job": "routewise.permissions.service_job_has_permission",
+}
 
-# include js, css files in header of web form
-# webform_include_js = {"doctype": "public/js/doctype.js"}
-# webform_include_css = {"doctype": "public/css/doctype.css"}
+website_route_rules = [
+	{"from_route": "/routewise/<path:app_path>", "to_route": "routewise"},
+	{"from_route": "/routewise", "to_route": "routewise"},
+]
 
-# include js in page
-# page_js = {"page" : "public/js/file.js"}
+add_to_apps_screen = [
+	{
+		"name": "routewise",
+		"logo": "/assets/routewise/frontend/icon.svg",
+		"title": "RouteWise",
+		"route": "/routewise",
+		"has_permission": "routewise.permissions.check_app_permission",
+	}
+]
 
-# include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
-# doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
-# doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
+page_renderer = ["routewise.pwa.ServiceWorkerRenderer"]
 
-# Svg Icons
-# ------------------
-# include app icons in desk
-# app_include_icons = "routewise/public/icons.svg"
+app_include_js = "/assets/routewise/js/routewise_desk.js"
 
-# Home Pages
-# ----------
-
-# application home page (will override Website Settings)
-# home_page = "login"
-
-# website user home page (by Role)
-# role_home_page = {
-# 	"Role": "home_page"
-# }
-
-# Generators
-# ----------
-
-# automatically create page for each record of this doctype
-# website_generators = ["Web Page"]
-
-# automatically load and sync documents of this doctype from downstream apps
-# importable_doctypes = [doctype_1]
-
-# Jinja
-# ----------
-
-# add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "routewise.utils.jinja_methods",
-# 	"filters": "routewise.utils.jinja_filters"
-# }
-
-# Installation
-# ------------
-
-# before_install = "routewise.install.before_install"
-# after_install = "routewise.install.after_install"
-
-# Uninstallation
-# ------------
-
-# before_uninstall = "routewise.uninstall.before_uninstall"
-# after_uninstall = "routewise.uninstall.after_uninstall"
-
-# Integration Setup
-# ------------------
-# To set up dependencies/integrations with other apps
-# Name of the app being installed is passed as an argument
-
-# before_app_install = "routewise.utils.before_app_install"
-# after_app_install = "routewise.utils.after_app_install"
-
-# Integration Cleanup
-# -------------------
-# To clean up dependencies/integrations with other apps
-# Name of the app being uninstalled is passed as an argument
-
-# before_app_uninstall = "routewise.utils.before_app_uninstall"
-# after_app_uninstall = "routewise.utils.after_app_uninstall"
-
-# Build
-# ------------------
-# To hook into the build process
-
-# after_build = "routewise.build.after_build"
-
-# Desk Notifications
-# ------------------
-# See frappe.core.notifications.get_notification_config
-
-# notification_config = "routewise.notifications.get_notification_config"
-
-# Awesome Bar
-# -----------
-# Extra search results: list of dicts with label, description, route, index.
-# route: ["List", "ToDo"], "/desk/docs/some/page", or "https://example.com"
-# awesomebar_search = ["routewise.search.awesomebar_results"]
-
-# Permissions
-# -----------
-# Permissions evaluated in scripted ways
-
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
-
-# Document Events
-# ---------------
-# Hook on document methods and events
-
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
-
-# Scheduled Tasks
-# ---------------
-
-# scheduler_events = {
-# 	"all": [
-# 		"routewise.tasks.all"
-# 	],
-# 	"daily": [
-# 		"routewise.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"routewise.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"routewise.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"routewise.tasks.monthly"
-# 	],
-# }
-
-# Testing
-# -------
-
-# before_tests = "routewise.install.before_tests"
-
-# Extend DocType Class
-# ------------------------------
-#
-# Specify custom mixins to extend the standard doctype controller.
-# extend_doctype_class = {
-# 	"Task": "routewise.custom.task.CustomTaskMixin"
-# }
-
-# Overriding Methods
-# ------------------------------
-#
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "routewise.event.get_events"
-# }
-#
-# each overriding function accepts a `data` argument;
-# generated from the base implementation of the doctype dashboard,
-# along with any modifications made in other Frappe apps
-# override_doctype_dashboards = {
-# 	"Task": "routewise.task.get_dashboard_data"
-# }
-
-# exempt linked doctypes from being automatically cancelled
-#
-# auto_cancel_exempted_doctypes = ["Auto Repeat"]
-
-# Ignore links to specified DocTypes when deleting documents
-# -----------------------------------------------------------
-
-# ignore_links_on_delete = ["Communication", "ToDo"]
-
-# Request Events
-# ----------------
-# before_request = ["routewise.utils.before_request"]
-# after_request = ["routewise.utils.after_request"]
-
-# Job Events
-# ----------
-# before_job = ["routewise.utils.before_job"]
-# after_job = ["routewise.utils.after_job"]
-
-# User Data Protection
-# --------------------
-
-# user_data_fields = [
-# 	{
-# 		"doctype": "{doctype_1}",
-# 		"filter_by": "{filter_by}",
-# 		"redact_fields": ["{field_1}", "{field_2}"],
-# 		"partial": 1,
-# 	},
-# 	{
-# 		"doctype": "{doctype_2}",
-# 		"filter_by": "{filter_by}",
-# 		"partial": 1,
-# 	},
-# 	{
-# 		"doctype": "{doctype_3}",
-# 		"strict": False,
-# 	},
-# 	{
-# 		"doctype": "{doctype_4}"
-# 	}
-# ]
-
-# Authentication and authorization
-# --------------------------------
-
-# auth_hooks = [
-# 	"routewise.auth.validate"
-# ]
-
-# Automatically update python controller files with type annotations for this app.
-# export_python_type_annotations = True
-
-# default_log_clearing_doctypes = {
-# 	"Logging DocType Name": 30  # days to retain logs
-# }
-
-# Translation
-# ------------
-# List of apps whose translatable strings should be excluded from this app's translations.
-# ignore_translatable_strings_from = []
-
+doctype_js = {
+	"Address": "public/js/address.js",
+	"Depot": "public/js/depot.js",
+	"Technician": "public/js/technician.js",
+	"Service Job": "public/js/service_job.js",
+	"Route Plan": "public/js/route_plan.js",
+	"Technician Route": "public/js/technician_route.js",
+}

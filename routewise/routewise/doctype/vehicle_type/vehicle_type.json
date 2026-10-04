@@ -1,0 +1,84 @@
+{
+ "doctype": "DocType",
+ "name": "Vehicle Type",
+ "module": "RouteWise",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "vehicle_type_name",
+   "fieldtype": "Data",
+   "label": "Vehicle Type Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "road_profile",
+   "fieldtype": "Select",
+   "label": "Road Profile",
+   "options": "Car\nTruck",
+   "default": "Car",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "height_m",
+   "fieldtype": "Float",
+   "label": "Height (m)"
+  },
+  {
+   "fieldname": "weight_t",
+   "fieldtype": "Float",
+   "label": "Weight (t)"
+  },
+  {
+   "fieldname": "speed_factor",
+   "fieldtype": "Float",
+   "label": "Speed Factor",
+   "default": "1",
+   "description": "1.0 = normal speed. 1.2 = 20% slower."
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "RouteWise Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "RouteWise Dispatcher",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "vehicle_type_name",
+  "road_profile",
+  "height_m",
+  "weight_t",
+  "speed_factor"
+ ],
+ "autoname": "field:vehicle_type_name",
+ "naming_rule": "By fieldname",
+ "quick_entry": 1
+}

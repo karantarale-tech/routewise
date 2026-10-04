@@ -53,3 +53,16 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Local planning and Claude notes (not pushed)
+PLAN.md
+CLAUDE.md
+.claude/
+
+# Built frontend (made by `bench build`)
+routewise/public/frontend/
+routewise/www/routewise.html
+frontend/node_modules/
+node_modules/
+test-results/
+playwright-report/

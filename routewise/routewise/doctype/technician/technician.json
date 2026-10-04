@@ -1,0 +1,256 @@
+{
+ "doctype": "DocType",
+ "name": "Technician",
+ "module": "RouteWise",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "technician_name",
+   "fieldtype": "Data",
+   "label": "Technician Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "depot",
+   "fieldtype": "Link",
+   "label": "Depot",
+   "options": "Depot",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "column_break",
+   "fieldtype": "Column Break",
+   "label": "Column Break"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "description": "Login for the technician app."
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Color",
+   "label": "Color"
+  },
+  {
+   "fieldname": "skills_section",
+   "fieldtype": "Section Break",
+   "label": "Skills"
+  },
+  {
+   "fieldname": "skills",
+   "fieldtype": "Table",
+   "label": "Skills",
+   "options": "Technician Skill"
+  },
+  {
+   "fieldname": "hours_section",
+   "fieldtype": "Section Break",
+   "label": "Working hours"
+  },
+  {
+   "fieldname": "custom_hours",
+   "fieldtype": "Check",
+   "label": "Custom working hours",
+   "description": "Off = use the defaults in RouteWise Settings."
+  },
+  {
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "hours_col",
+   "fieldtype": "Column Break",
+   "label": "Hours Col"
+  },
+  {
+   "fieldname": "work_start",
+   "fieldtype": "Time",
+   "label": "Work Start",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "work_end",
+   "fieldtype": "Time",
+   "label": "Work End",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "break_minutes",
+   "fieldtype": "Int",
+   "label": "Break Minutes",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "break_after",
+   "fieldtype": "Time",
+   "label": "Break After",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "break_before",
+   "fieldtype": "Time",
+   "label": "Break Before",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "max_overtime_min",
+   "fieldtype": "Int",
+   "label": "Max overtime (min)",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "planning_section",
+   "fieldtype": "Section Break",
+   "label": "Planning"
+  },
+  {
+   "fieldname": "start_from",
+   "fieldtype": "Select",
+   "label": "Start From",
+   "options": "Depot\nHome",
+   "default": "Depot"
+  },
+  {
+   "fieldname": "end_at",
+   "fieldtype": "Select",
+   "label": "End At",
+   "options": "Depot\nHome",
+   "default": "Depot"
+  },
+  {
+   "fieldname": "home_address",
+   "fieldtype": "Link",
+   "label": "Home Address",
+   "options": "Address"
+  },
+  {
+   "fieldname": "home_latitude",
+   "fieldtype": "Float",
+   "label": "Home Latitude",
+   "precision": "6"
+  },
+  {
+   "fieldname": "home_longitude",
+   "fieldtype": "Float",
+   "label": "Home Longitude",
+   "precision": "6"
+  },
+  {
+   "fieldname": "planning_col",
+   "fieldtype": "Column Break",
+   "label": "Planning Col"
+  },
+  {
+   "fieldname": "vehicle_type",
+   "fieldtype": "Link",
+   "label": "Vehicle Type",
+   "options": "Vehicle Type"
+  },
+  {
+   "fieldname": "van_warehouse",
+   "fieldtype": "Link",
+   "label": "Van Warehouse",
+   "options": "Warehouse",
+   "hidden": 1
+  },
+  {
+   "fieldname": "max_jobs_per_day",
+   "fieldtype": "Int",
+   "label": "Max Jobs Per Day",
+   "description": "0 = no limit"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "RouteWise Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "RouteWise Dispatcher",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "technician_name",
+  "active",
+  "depot",
+  "column_break",
+  "user",
+  "employee",
+  "color",
+  "skills_section",
+  "skills",
+  "hours_section",
+  "custom_hours",
+  "holiday_list",
+  "hours_col",
+  "work_start",
+  "work_end",
+  "break_minutes",
+  "break_after",
+  "break_before",
+  "max_overtime_min",
+  "planning_section",
+  "start_from",
+  "end_at",
+  "home_address",
+  "home_latitude",
+  "home_longitude",
+  "planning_col",
+  "vehicle_type",
+  "van_warehouse",
+  "max_jobs_per_day"
+ ],
+ "autoname": "field:technician_name",
+ "naming_rule": "By fieldname",
+ "quick_entry": 0
+}

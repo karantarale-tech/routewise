@@ -1,0 +1,387 @@
+{
+ "doctype": "DocType",
+ "name": "RouteWise Settings",
+ "module": "RouteWise",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "setup_complete",
+   "fieldtype": "Check",
+   "label": "Setup Complete",
+   "read_only": 1
+  },
+  {
+   "fieldname": "setup_step",
+   "fieldtype": "Data",
+   "label": "Setup Step",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "demo_data_loaded",
+   "fieldtype": "Check",
+   "label": "Demo Data Loaded",
+   "read_only": 1
+  },
+  {
+   "fieldname": "general_section",
+   "fieldtype": "Section Break",
+   "label": "General"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "default_depot",
+   "fieldtype": "Link",
+   "label": "Default Depot",
+   "options": "Depot"
+  },
+  {
+   "fieldname": "country_code",
+   "fieldtype": "Data",
+   "label": "Country Code",
+   "description": "Two-letter code, for address search. Example: US"
+  },
+  {
+   "fieldname": "column_break",
+   "fieldtype": "Column Break",
+   "label": "Column Break"
+  },
+  {
+   "fieldname": "units",
+   "fieldtype": "Select",
+   "label": "Units",
+   "options": "km\nmi",
+   "default": "km"
+  },
+  {
+   "fieldname": "time_format",
+   "fieldtype": "Select",
+   "label": "Time Format",
+   "options": "24 h\n12 h",
+   "default": "24 h"
+  },
+  {
+   "fieldname": "roads_section",
+   "fieldtype": "Section Break",
+   "label": "Roads"
+  },
+  {
+   "fieldname": "road_engine",
+   "fieldtype": "Select",
+   "label": "Road Engine",
+   "options": "OpenRouteService\nValhalla\nEstimates only",
+   "default": "Estimates only"
+  },
+  {
+   "fieldname": "ors_api_key",
+   "fieldtype": "Password",
+   "label": "OpenRouteService API key",
+   "depends_on": "eval:doc.road_engine=='OpenRouteService'"
+  },
+  {
+   "fieldname": "engine_url",
+   "fieldtype": "Data",
+   "label": "Engine URL",
+   "description": "Valhalla: http://localhost:8002. OpenRouteService: leave empty for the hosted service.",
+   "depends_on": "eval:doc.road_engine!='Estimates only'"
+  },
+  {
+   "fieldname": "roads_col",
+   "fieldtype": "Column Break",
+   "label": "Roads Col"
+  },
+  {
+   "fieldname": "max_matrix_pairs",
+   "fieldtype": "Int",
+   "label": "Max Matrix Pairs",
+   "default": "2500"
+  },
+  {
+   "fieldname": "request_timeout_sec",
+   "fieldtype": "Int",
+   "label": "Request Timeout Sec",
+   "default": "30"
+  },
+  {
+   "fieldname": "road_data_version",
+   "fieldtype": "Data",
+   "label": "Road Data Version",
+   "default": "1",
+   "description": "Change this to clear the road cache."
+  },
+  {
+   "fieldname": "average_speed_kmh",
+   "fieldtype": "Int",
+   "label": "Estimate speed (km/h)",
+   "default": "40"
+  },
+  {
+   "fieldname": "road_factor",
+   "fieldtype": "Float",
+   "label": "Road Factor",
+   "default": "1.3"
+  },
+  {
+   "fieldname": "map_section",
+   "fieldtype": "Section Break",
+   "label": "Map and address search"
+  },
+  {
+   "fieldname": "map_style",
+   "fieldtype": "Select",
+   "label": "Map Style",
+   "options": "Positron\nLiberty\nBright",
+   "default": "Positron"
+  },
+  {
+   "fieldname": "dark_map_style",
+   "fieldtype": "Select",
+   "label": "Dark Map Style",
+   "options": "Dark\nFiord",
+   "default": "Dark"
+  },
+  {
+   "fieldname": "tile_style_url_override",
+   "fieldtype": "Data",
+   "label": "Tile Style Url Override"
+  },
+  {
+   "fieldname": "map_col",
+   "fieldtype": "Column Break",
+   "label": "Map Col"
+  },
+  {
+   "fieldname": "geocoder",
+   "fieldtype": "Select",
+   "label": "Geocoder",
+   "options": "Automatic\nOpenRouteService\nPhoton\nNominatim",
+   "default": "Automatic"
+  },
+  {
+   "fieldname": "geocoder_url_override",
+   "fieldtype": "Data",
+   "label": "Geocoder Url Override"
+  },
+  {
+   "fieldname": "hours_section",
+   "fieldtype": "Section Break",
+   "label": "Working day (defaults)"
+  },
+  {
+   "fieldname": "work_start",
+   "fieldtype": "Time",
+   "label": "Work Start",
+   "default": "08:00:00"
+  },
+  {
+   "fieldname": "work_end",
+   "fieldtype": "Time",
+   "label": "Work End",
+   "default": "17:00:00"
+  },
+  {
+   "fieldname": "max_overtime_min",
+   "fieldtype": "Int",
+   "label": "Max Overtime Min",
+   "default": "60"
+  },
+  {
+   "fieldname": "hours_col",
+   "fieldtype": "Column Break",
+   "label": "Hours Col"
+  },
+  {
+   "fieldname": "break_minutes",
+   "fieldtype": "Int",
+   "label": "Break Minutes",
+   "default": "30"
+  },
+  {
+   "fieldname": "break_after",
+   "fieldtype": "Time",
+   "label": "Break After",
+   "default": "12:00:00"
+  },
+  {
+   "fieldname": "break_before",
+   "fieldtype": "Time",
+   "label": "Break Before",
+   "default": "13:30:00"
+  },
+  {
+   "fieldname": "default_holiday_list",
+   "fieldtype": "Link",
+   "label": "Default Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "style_section",
+   "fieldtype": "Section Break",
+   "label": "Planning style"
+  },
+  {
+   "fieldname": "planning_style",
+   "fieldtype": "Select",
+   "label": "Planning Style",
+   "options": "Balanced\nLeast driving\nImportant jobs first\nFair workload\nCustom",
+   "default": "Balanced"
+  },
+  {
+   "fieldname": "w_driving",
+   "fieldtype": "Float",
+   "label": "Less driving",
+   "default": "5"
+  },
+  {
+   "fieldname": "w_important",
+   "fieldtype": "Float",
+   "label": "Important jobs first",
+   "default": "5"
+  },
+  {
+   "fieldname": "w_overtime",
+   "fieldtype": "Float",
+   "label": "Avoid overtime",
+   "default": "5"
+  },
+  {
+   "fieldname": "style_col",
+   "fieldtype": "Column Break",
+   "label": "Style Col"
+  },
+  {
+   "fieldname": "w_even",
+   "fieldtype": "Float",
+   "label": "Share work evenly",
+   "default": "3"
+  },
+  {
+   "fieldname": "w_preferred",
+   "fieldtype": "Float",
+   "label": "Use preferred technician",
+   "default": "3"
+  },
+  {
+   "fieldname": "time_limit_sec",
+   "fieldtype": "Int",
+   "label": "Time Limit Sec",
+   "default": "30"
+  },
+  {
+   "fieldname": "extras_section",
+   "fieldtype": "Section Break",
+   "label": "Extras"
+  },
+  {
+   "fieldname": "check_stock",
+   "fieldtype": "Check",
+   "label": "Check Stock",
+   "hidden": 1
+  },
+  {
+   "fieldname": "read_hrms_leave",
+   "fieldtype": "Check",
+   "label": "Read leave from HRMS"
+  },
+  {
+   "fieldname": "extras_col",
+   "fieldtype": "Column Break",
+   "label": "Extras Col"
+  },
+  {
+   "fieldname": "auto_plan",
+   "fieldtype": "Check",
+   "label": "Plan tomorrow automatically"
+  },
+  {
+   "fieldname": "auto_plan_time",
+   "fieldtype": "Time",
+   "label": "Auto Plan Time",
+   "default": "19:00:00"
+  },
+  {
+   "fieldname": "auto_publish",
+   "fieldtype": "Check",
+   "label": "Auto Publish"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "RouteWise Manager",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "RouteWise Dispatcher",
+   "read": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "setup_complete",
+  "setup_step",
+  "demo_data_loaded",
+  "general_section",
+  "company",
+  "default_depot",
+  "country_code",
+  "column_break",
+  "units",
+  "time_format",
+  "roads_section",
+  "road_engine",
+  "ors_api_key",
+  "engine_url",
+  "roads_col",
+  "max_matrix_pairs",
+  "request_timeout_sec",
+  "road_data_version",
+  "average_speed_kmh",
+  "road_factor",
+  "map_section",
+  "map_style",
+  "dark_map_style",
+  "tile_style_url_override",
+  "map_col",
+  "geocoder",
+  "geocoder_url_override",
+  "hours_section",
+  "work_start",
+  "work_end",
+  "max_overtime_min",
+  "hours_col",
+  "break_minutes",
+  "break_after",
+  "break_before",
+  "default_holiday_list",
+  "style_section",
+  "planning_style",
+  "w_driving",
+  "w_important",
+  "w_overtime",
+  "style_col",
+  "w_even",
+  "w_preferred",
+  "time_limit_sec",
+  "extras_section",
+  "check_stock",
+  "read_hrms_leave",
+  "extras_col",
+  "auto_plan",
+  "auto_plan_time",
+  "auto_publish"
+ ],
+ "issingle": 1
+}

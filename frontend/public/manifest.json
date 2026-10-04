@@ -1,0 +1,12 @@
+{
+  "name": "RouteWise",
+  "short_name": "RouteWise",
+  "start_url": "/routewise/tech",
+  "scope": "/routewise/",
+  "display": "standalone",
+  "background_color": "#f5f5f5",
+  "theme_color": "#0072B2",
+  "icons": [
+    { "src": "/assets/routewise/frontend/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

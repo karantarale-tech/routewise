@@ -1,0 +1,11 @@
+{
+  "name": "routewise",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "postinstall": "cd frontend && yarn install",
+    "dev": "cd frontend && yarn dev",
+    "build": "cd frontend && yarn build",
+    "test:e2e": "cd frontend && yarn test:e2e"
+  }
+}

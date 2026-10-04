@@ -1,0 +1,253 @@
+// State and actions for the Dispatch screen. One module-level store: the screen is a singleton.
+import { toast } from 'frappe-ui';
+import { computed, reactive } from 'vue';
+import { call } from '@/lib/api';
+import { colorFor } from '@/lib/colors';
+import { along } from '@/lib/geo';
+import { decode } from '@/lib/polyline';
+import { useSocket } from '@/lib/socket';
+import { addDays, isoDay, toSec } from '@/lib/time';
+
+const state = reactive({
+	date: isoDay(new Date()),
+	depot: '',
+	depots: [],
+	plan: null,
+	routes: [],
+	notPlanned: [],
+	technicians: [],
+	jobs: [],
+	loading: false,
+	busy: false, // a plan run or edit is in progress
+	progress: null, // {phase, pct}
+	days: [],
+	selected: new Set(), // selected job ids
+	focusTech: '',
+	hoverJob: '',
+	openJob: '',
+	scrubSec: null, // time-of-day scrubber, seconds
+	lastResult: null, // {text, undo} for the toast
+});
+
+const jobIndex = computed(() => Object.fromEntries(state.jobs.map((j) => [j.name, j])));
+const colors = computed(() => {
+	const names = state.technicians.map((t) => t.name).sort();
+	return Object.fromEntries(
+		state.technicians.map((t) => [t.name, colorFor(names.indexOf(t.name), t.color)]),
+	);
+});
+const onRoute = computed(() => new Set(state.routes.flatMap((r) => r.stops.filter((s) => s.job).map((s) => s.job))));
+const unplannedJobs = computed(() => state.jobs.filter((j) => !onRoute.value.has(j.name) && j.status !== 'Cancelled'));
+const revision = computed(() => state.plan?.revision ?? 0);
+const solving = computed(() => state.plan?.status === 'Planning');
+
+async function init() {
+	const q = new URLSearchParams(window.location.search);
+	if (q.get('date')) state.date = q.get('date');
+	if (q.get('depot')) state.depot = q.get('depot');
+	state.depots = await call('routewise.api.board.depots', {}, { get: true });
+	state.depot = state.depot || window.default_depot || state.depots[0]?.name || '';
+	listen();
+	await openDay();
+	if (q.get('job')) state.openJob = q.get('job');
+	if (q.get('tech')) state.focusTech = q.get('tech');
+}
+
+async function openDay() {
+	if (!state.depot) return;
+	state.loading = true;
+	try {
+		const name = await call('routewise.api.board.open_plan', { date: state.date, depot: state.depot });
+		await load(name);
+		refreshDays();
+	} catch (e) {
+		toast.error(e.message);
+	} finally {
+		state.loading = false;
+	}
+}
+
+async function load(name = state.plan?.name) {
+	if (!name) return;
+	const b = await call('routewise.api.board.get_board', { plan: name }, { get: true });
+	state.plan = b.plan;
+	state.routes = b.routes;
+	state.notPlanned = b.not_planned;
+	state.technicians = b.technicians;
+	state.jobs = b.jobs;
+	state.busy = b.plan.status === 'Planning';
+	if (!state.busy) state.progress = null;
+	subscribe(b.plan.name);
+	syncPolling();
+}
+
+// Realtime events for a plan go to its document room: join it, and leave the previous one.
+let room = '';
+function subscribe(name) {
+	const socket = useSocket();
+	if (!socket || room === name) return;
+	if (room) socket.emit('doc_unsubscribe', 'Route Plan', room);
+	socket.emit('doc_subscribe', 'Route Plan', name);
+	room = name;
+}
+
+// Safety net: while a run is in progress, ask the server every 3 s in case an event was missed.
+let pollTimer = null;
+function syncPolling() {
+	if (state.busy && !pollTimer) {
+		pollTimer = setInterval(async () => {
+			await load();
+			if (!state.busy) refreshDays();
+		}, 3000);
+	} else if (!state.busy && pollTimer) {
+		clearInterval(pollTimer);
+		pollTimer = null;
+	}
+}
+
+async function refreshDays() {
+	state.days = await call(
+		'routewise.api.board.day_strip',
+		{ start: addDays(state.date, -3), days: 14, depot: state.depot },
+		{ get: true },
+	);
+}
+
+function setDay(iso) {
+	state.date = iso;
+	state.selected = new Set();
+	state.openJob = '';
+	openDay();
+}
+
+// ---- plan runs ----
+async function run(mode) {
+	state.busy = true;
+	state.progress = { phase: 'collect', pct: 2 };
+	try {
+		await call('routewise.api.plan.run', { plan: state.plan.name, mode });
+		state.plan.status = 'Planning';
+		syncPolling();
+	} catch (e) {
+		state.busy = false;
+		state.progress = null;
+		toast.error(e.message);
+	}
+}
+
+const cancel = () => call('routewise.api.plan.cancel', { plan: state.plan.name });
+
+async function publish() {
+	try {
+		const r = await call('routewise.api.plan.publish', { plan: state.plan.name });
+		toast.success(`Published to ${r.routes} technician${r.routes === 1 ? '' : 's'}`);
+		await load();
+	} catch (e) {
+		toast.error(e.message);
+	}
+}
+
+async function unlockAll() {
+	await call('routewise.api.plan.unlock_all', { plan: state.plan.name });
+	await load();
+}
+
+// ---- edits: every path (map, list, timeline, card) ends here ----
+async function edit(method, args, summary) {
+	try {
+		const before = state.plan.drive_min;
+		const r = await call(`routewise.api.edit.${method}`, { plan: state.plan.name, revision: revision.value, ...args });
+		if (!r.ok) return explainBlocked(r.blocked);
+		await load();
+		const delta = state.plan.drive_min - before;
+		state.lastResult = { text: `${summary}${delta ? ` (${delta > 0 ? '+' : ''}${delta} min driving)` : ''}`, at: Date.now() };
+		refreshDays();
+		return r;
+	} catch (e) {
+		toast.error(e.message);
+		await load();
+	}
+}
+
+const move = (jobs, technician, position = -1, force = false) =>
+	edit('move_jobs', { jobs, to_technician: technician, position, force }, `Moved ${jobs.length} job${jobs.length > 1 ? 's' : ''} to ${technician}`);
+const remove = (jobs) => edit('remove_jobs', { jobs }, 'Removed from the plan');
+const setLocked = (jobs, locked) => edit('set_locked', { jobs, locked }, locked ? 'Locked' : 'Unlocked');
+const undo = () => edit('undo', {}, 'Undone');
+const redo = () => edit('redo', {}, 'Redone');
+
+const bestPosition = (job, technician) =>
+	call('routewise.api.edit.best_position', { plan: state.plan.name, job, technician }, { get: true });
+
+const BLOCK_TEXT = {
+	SKILL_MISMATCH: 'the technician does not have the skills',
+	VEHICLE_TYPE_MISMATCH: 'the vehicle type does not match',
+	WINDOW_VIOLATION: 'the time window would be missed',
+	SHIFT_LIMIT: 'it would run past the working day',
+	MAX_JOBS: 'the job limit for the day is reached',
+	NOTHING_TO_UNDO: 'there is nothing to undo',
+	NOTHING_TO_REDO: 'there is nothing to redo',
+};
+
+function explainBlocked(blocked = []) {
+	const why = [...new Set(blocked.map((b) => BLOCK_TEXT[b.code] || b.code))].join(', ');
+	toast.error(`Not possible: ${why}`);
+	state.lastBlocked = blocked;
+	return null;
+}
+
+// ---- realtime ----
+let listening = false;
+function listen() {
+	const socket = useSocket();
+	if (listening || !socket) return;
+	listening = true;
+	socket.on('connect', () => { room = ''; if (state.plan) subscribe(state.plan.name); });
+	socket.on('routewise_progress', (d) => {
+		if (d.plan === state.plan?.name) state.progress = d;
+	});
+	socket.on('routewise_done', async (d) => {
+		if (d.plan !== state.plan?.name) return;
+		state.busy = false;
+		await load();
+		refreshDays();
+		if (d.status === 'Failed') toast.error(state.plan.last_error || 'Planning failed');
+		else toast.success(`Planned ${state.plan.jobs_planned} of ${state.plan.jobs_total} jobs`);
+	});
+	socket.on('routewise_plan_updated', (d) => {
+		if (d.plan === state.plan?.name && d.revision !== revision.value && d.by !== window.user) load();
+	});
+	socket.on('routewise_stop_status', () => load());
+}
+
+// ---- time scrubber: where is each technician at `sec`? ----
+function positionsAt(sec) {
+	const out = [];
+	for (const r of state.routes) {
+		const p = pointAt(r, sec);
+		if (p) out.push({ tech: r.technician, color: colors.value[r.technician], point: p });
+	}
+	return out;
+}
+
+function pointAt(route, sec) {
+	const stops = route.stops;
+	for (let i = 1; i < stops.length; i++) {
+		const prev = stops[i - 1], cur = stops[i];
+		const leaveAt = toSec(prev.finish), arriveAt = toSec(cur.arrive);
+		if (sec >= leaveAt && sec < arriveAt) {
+			const line = cur.shape ? decode(cur.shape) : [[prev.lng, prev.lat], [cur.lng, cur.lat]];
+			return along(line, (sec - leaveAt) / Math.max(arriveAt - leaveAt, 1));
+		}
+		if (sec >= arriveAt && sec < toSec(cur.finish)) return [cur.lng, cur.lat];
+	}
+	const first = stops[0], last = stops[stops.length - 1];
+	if (sec < toSec(first.start)) return [first.lng, first.lat];
+	return last ? [last.lng, last.lat] : null;
+}
+
+export const usePlan = () => ({
+	state, jobIndex, colors, unplannedJobs, onRoute, revision, solving,
+	init, openDay, load, setDay, run, cancel, publish, unlockAll,
+	move, remove, setLocked, undo, redo, bestPosition, positionsAt,
+});

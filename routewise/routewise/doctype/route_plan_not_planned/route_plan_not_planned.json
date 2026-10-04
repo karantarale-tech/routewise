@@ -1,0 +1,57 @@
+{
+ "doctype": "DocType",
+ "name": "Route Plan Not Planned",
+ "module": "RouteWise",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "service_job",
+   "fieldtype": "Link",
+   "label": "Service Job",
+   "options": "Service Job",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Data",
+   "label": "Reason",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "detail",
+   "fieldtype": "Small Text",
+   "label": "Detail",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "hint_technician",
+   "fieldtype": "Link",
+   "label": "Hint Technician",
+   "options": "Technician"
+  },
+  {
+   "fieldname": "hint_position",
+   "fieldtype": "Int",
+   "label": "Hint Position"
+  },
+  {
+   "fieldname": "hint_extra_min",
+   "fieldtype": "Int",
+   "label": "Hint Extra Min"
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "service_job",
+  "reason",
+  "detail",
+  "hint_technician",
+  "hint_position",
+  "hint_extra_min"
+ ],
+ "istable": 1,
+ "editable_grid": 1
+}

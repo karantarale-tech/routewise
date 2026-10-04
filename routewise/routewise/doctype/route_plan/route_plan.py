@@ -1,0 +1,127 @@
+import frappe
+from frappe import _
+from frappe.model.document import Document
+
+from routewise.planning import jobs, notify, weights
+
+STYLE_FIELDS = ("w_driving", "w_important", "w_overtime", "w_even", "w_preferred")
+
+
+class RoutePlan(Document):
+	def before_insert(self):
+		s = frappe.get_cached_doc("RouteWise Settings")
+		self.planning_style = self.planning_style or s.planning_style or "Balanced"
+		self.time_limit_sec = self.time_limit_sec or s.time_limit_sec or 30
+		for field in STYLE_FIELDS:
+			if self.get(field) is None:
+				self.set(field, s.get(field))
+
+	def validate(self):
+		self.company = self.company or frappe.db.get_value("Depot", self.depot, "company")
+		self._one_plan_per_day()
+		self._apply_style()
+
+	def after_insert(self):
+		if not self.technicians:
+			self._add_depot_technicians()
+			self.save(ignore_permissions=True)
+
+	def on_trash(self):
+		"""Delete what belongs to the plan, and free its jobs."""
+		for doctype in ("Technician Route", "Route Plan Snapshot"):
+			for name in frappe.get_all(doctype, {"route_plan": self.name}, pluck="name"):
+				frappe.delete_doc(doctype, name, force=True, ignore_permissions=True)
+		mine = {"route_plan": self.name}
+		# Reopen first: clearing the plan link would hide these jobs from the second step.
+		frappe.db.set_value(
+			"Service Job",
+			{**mine, "status": ["in", ["Planned", "Scheduled"]]},
+			"status",
+			"Open",
+			update_modified=False,
+		)
+		frappe.db.set_value(
+			"Service Job",
+			mine,
+			{"route_plan": None, "technician": None, "planned_start": None, "planned_end": None},
+			update_modified=False,
+		)
+
+	@frappe.whitelist(methods=["POST"])
+	def plan_day(self, mode: str = "full"):
+		self.check_permission("write")
+		if mode not in jobs.MODES:
+			frappe.throw(_("Unknown planning mode"))
+		if self.status == "Published" and mode == "full":
+			frappe.throw(_("This plan is published. Use Re-plan to keep your changes."))
+		if self.status == "Planning":
+			frappe.throw(_("The plan is already being calculated."))
+		return {"job": jobs.enqueue_plan(self.name, mode)}
+
+	@frappe.whitelist(methods=["POST"])
+	def cancel_plan(self):
+		self.check_permission("write")
+		jobs.cancel_plan(self.name)
+
+	@frappe.whitelist(methods=["POST"])
+	def publish(self):
+		self.check_permission("write")
+		if self.status not in ("Planned", "Published"):
+			frappe.throw(_("Plan the day before you publish."))
+		changed = self._publish_routes()
+		self.db_set("status", "Published")
+		for user in changed:
+			frappe.publish_realtime(
+				"routewise_route_changed", {"plan": self.name}, user=user, after_commit=True
+			)
+		return {"routes": len(changed)}
+
+	@frappe.whitelist(methods=["POST"])
+	def unlock_all(self):
+		self.check_permission("write")
+		frappe.db.set_value("Service Job", {"route_plan": self.name}, "locked", 0, update_modified=False)
+		frappe.db.set_value(
+			"Technician Route Stop",
+			{"parenttype": "Technician Route", "parent": ["in", self._route_names()]},
+			"locked",
+			0,
+		)
+
+	def _publish_routes(self):
+		users = []
+		for name in self._route_names():
+			route = frappe.get_doc("Technician Route", name)
+			if route.status == "Published" and not route.changed_after_publish:
+				continue
+			route.db_set({"status": "Published", "changed_after_publish": 0, "acknowledged_on": None})
+			for stop in route.stops:
+				if stop.service_job:
+					frappe.db.set_value(
+						"Service Job", stop.service_job, "status", "Scheduled", update_modified=False
+					)
+			if route.user:
+				users.append(route.user)
+				notify.route_published(route)
+		return users
+
+	def _route_names(self):
+		return frappe.get_all("Technician Route", {"route_plan": self.name}, pluck="name") or [""]
+
+	def _one_plan_per_day(self):
+		clash = frappe.db.exists(
+			"Route Plan", {"plan_date": self.plan_date, "depot": self.depot, "name": ["!=", self.name]}
+		)
+		if clash:
+			frappe.throw(
+				_("There is already a plan for {0} at {1}: {2}").format(self.plan_date, self.depot, clash)
+			)
+
+	def _apply_style(self):
+		if self.planning_style and self.planning_style != "Custom":
+			preset = weights.preset(self.planning_style)
+			for field, value in zip(STYLE_FIELDS, vars(preset).values(), strict=True):
+				self.set(field, value)
+
+	def _add_depot_technicians(self):
+		for name in frappe.get_all("Technician", {"depot": self.depot, "active": 1}, pluck="name"):
+			self.append("technicians", {"technician": name, "include": 1})
