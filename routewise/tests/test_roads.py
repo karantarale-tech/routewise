@@ -179,3 +179,27 @@ class TestLegShapes(UnitTestCase):
 		legs, flags = LegShapes(Down(), "q", Estimator(), DictLegStore()).legs(POINTS[:3], "car")
 		self.assertEqual(flags, [True, True])
 		self.assertEqual(len(legs), 2)
+
+
+class TestRouteFailures(UnitTestCase):
+	def test_ors_directions_snap_without_a_distance_limit(self):
+		feature = {
+			"geometry": {"coordinates": [[2.0, 1.0], [2.1, 1.1]]},
+			"properties": {"way_points": [0, 1], "segments": [{"duration": 5, "distance": 9, "steps": []}]},
+		}
+		session = FakeSession({"features": [feature]})
+		OpenRouteService("k", session=session).route([(1, 2), (1.1, 2.1)], "car")
+		self.assertEqual(session.sent[0][1]["radiuses"], [-1, -1])
+
+	def test_one_bad_point_only_affects_its_own_legs(self):
+		class Picky(FakeEngine):
+			bad = (POINTS[2][0], POINTS[2][1])
+
+			def route(self, points, profile):
+				if any((p[0], p[1]) == self.bad for p in points):
+					raise RoadError("no road near point")
+				return [Estimator().leg(a, b) for a, b in pairwise(points)]
+
+		legs, flags = LegShapes(Picky(), "z", Estimator(), DictLegStore()).legs(POINTS[:5], "car")
+		self.assertEqual(flags, [False, True, True, False])
+		self.assertEqual(len(legs), 4)

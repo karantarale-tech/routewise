@@ -30,7 +30,12 @@ class OpenRouteService(RoadEngine):
 		return data["durations"], data["distances"]
 
 	def route(self, points, profile):
-		body = {"coordinates": [_lnglat(p) for p in points], "instructions": True}
+		# radiuses -1 = snap to the nearest road at any distance. The default of 350 m fails for pins set in a yard or a field.
+		body = {
+			"coordinates": [_lnglat(p) for p in points],
+			"instructions": True,
+			"radiuses": [-1] * len(points),
+		}
 		data = self._post(f"/v2/directions/{PROFILES[profile]}/geojson", body)
 		feature = data["features"][0]
 		coords = feature["geometry"]["coordinates"]

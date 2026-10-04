@@ -27,10 +27,29 @@ class LegShapes:
 		try:
 			fresh = self.engine.route(points, profile)
 		except RoadError:
-			return self._estimate(points, cached)
+			return self._leg_by_leg(points, keys, cached, profile)
 		for k, leg in zip(keys, fresh, strict=True):
 			self._save(k, leg)
 		return fresh, [False] * len(fresh)
+
+	def _leg_by_leg(self, points, keys, cached, profile):
+		"""One bad point must not turn the whole route into straight lines: ask for each leg alone."""
+		if len(points) <= 2:
+			return self._estimate(points, cached)
+		legs, flags = [], []
+		for i, (a, b) in enumerate(pairwise(points)):
+			leg = cached[i]
+			if leg is None:
+				try:
+					leg = self.engine.route([a, b], profile)[0]
+					self._save(keys[i], leg)
+				except RoadError:
+					legs.append(self.est.leg(a, b))
+					flags.append(True)
+					continue
+			legs.append(leg)
+			flags.append(False)
+		return legs, flags
 
 	def _estimate(self, points, cached):
 		legs, flags = [], []

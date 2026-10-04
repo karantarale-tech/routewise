@@ -29,7 +29,10 @@ class JobCheck:
 			return self._no("NO_SKILL", "No technician has the required skills")
 		with_vehicle = [t for t in with_skill if self._vehicle_ok(t)]
 		if not with_vehicle:
-			return self._no("NO_VEHICLE", f"No technician with vehicle type {self.job.vehicle_type}")
+			return self._no(
+				"NO_VEHICLE",
+				f"No technician has both the skills and the vehicle type {self.job.vehicle_type}",
+			)
 		self.job.allowed = [t.id for t in with_vehicle]
 		if self.job.locked_to:
 			self.job.allowed = [self.job.locked_to] if self.job.locked_to in self.job.allowed else []

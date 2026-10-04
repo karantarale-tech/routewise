@@ -5,15 +5,18 @@ import random
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
+from routewise.roads import factory
+from routewise.roads.base import RoadError
+
 CENTERS = {  # capital-city centres, used when the country is known
-	"US": (40.7128, -74.0060),
+	"US": (32.7767, -96.7970),
 	"GB": (51.5074, -0.1278),
 	"IN": (28.6139, 77.2090),
 	"DE": (52.5200, 13.4050),
 	"FR": (48.8566, 2.3522),
-	"CA": (43.6532, -79.3832),
-	"AU": (-33.8688, 151.2093),
-	"AE": (25.2048, 55.2708),
+	"CA": (51.0447, -114.0719),
+	"AU": (-35.2809, 149.1300),
+	"AE": (25.2000, 55.3000),
 	"ES": (40.4168, -3.7038),
 	"NL": (52.3676, 4.9041),
 	"IT": (41.9028, 12.4964),
@@ -37,7 +40,7 @@ FIRST_NAMES = [
 ]
 
 
-def load(job_count=60):
+def load(job_count=32):
 	if frappe.db.get_single_value("RouteWise Settings", "demo_data_loaded"):
 		return {"already": True}
 	s = frappe.get_doc("RouteWise Settings")
@@ -46,9 +49,7 @@ def load(job_count=60):
 	for name in SKILLS:
 		_insert("Service Skill", {"skill_name": name})
 	for name in ("Demo Van", "Demo Truck"):
-		_insert(
-			"Vehicle Type", {"vehicle_type_name": name, "road_profile": "Truck" if "Truck" in name else "Car"}
-		)
+		_insert("Vehicle Type", {"vehicle_type_name": name, "road_profile": "Car"})
 	for name, minutes in SKILLS.items():
 		_insert(
 			"Service Job Type",
@@ -107,9 +108,12 @@ def _depot(s, lat, lng):
 def _technicians(depot, rng, lat, lng):
 	skills = list(SKILLS)
 	made = []
+	homes = _reachable_points(rng, (lat, lng), len(TECHS), (0.03, 0.04))
 	for i, first in enumerate(TECHS):
-		mine = rng.sample(skills, 2 if i % 2 else 3)
-		home = _address(f"Demo home {first}", lat + rng.uniform(-0.05, 0.05), lng + rng.uniform(-0.07, 0.07))
+		mine = (
+			skills if i == 0 else rng.sample(skills, 2 if i % 2 else 3)
+		)  # the truck technician can do every job type
+		home = _address(f"Demo home {first}", *homes[i])
 		doc = _insert(
 			"Technician",
 			{
@@ -139,9 +143,10 @@ def _jobs(s, rng, lat, lng, count, depot):
 		).name
 		for k in range(12)
 	]
-	for n in range(count):
+	sites = _reachable_points(rng, (lat, lng), count, (0.04, 0.05))
+	for n in range(len(sites)):
 		jt = rng.choice(types)
-		addr = _address(f"Demo site {n + 1}", lat + rng.uniform(-0.09, 0.09), lng + rng.uniform(-0.13, 0.13))
+		addr = _address(f"Demo site {n + 1}", *sites[n])
 		window = rng.random() < 0.3
 		start = rng.choice([8, 9, 10, 13, 14])
 		frappe.get_doc(
@@ -161,7 +166,35 @@ def _jobs(s, rng, lat, lng, count, depot):
 				"vehicle_type": "Demo Truck" if n % 25 == 7 else None,
 			}
 		).insert(ignore_permissions=True)
-	return count
+	return len(sites)
+
+
+def _reachable_points(rng, center, n, spread):
+	"""n random points near `center` that the road service can route to. Without a service, any points."""
+	engine = _engine()
+	found = []
+	for _ in range(4):
+		batch = [
+			(center[0] + rng.uniform(-spread[0], spread[0]), center[1] + rng.uniform(-spread[1], spread[1]))
+			for _ in range(max(2 * n, 20))
+		]
+		if engine is None:
+			return batch[:n]
+		try:
+			seconds, _metres = engine.matrix([center], batch, "car")
+		except RoadError:
+			return batch[:n]
+		found += [point for point, sec in zip(batch, seconds[0], strict=True) if sec is not None]
+		if len(found) >= n:
+			break
+	return found[:n]
+
+
+def _engine():
+	try:
+		return factory.get_engine()
+	except RoadError:
+		return None
 
 
 def _address(title, lat, lng):
