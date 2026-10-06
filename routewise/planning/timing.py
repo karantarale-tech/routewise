@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """The one place that turns an ordered list of jobs into arrival and finish times.
 
 The solver output, drag-and-drop edits and the tests all use this, so they agree.

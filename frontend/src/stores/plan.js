@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // State and actions for the Dispatch screen. One module-level store: the screen is a singleton.
 import { toast } from 'frappe-ui';
 import { computed, reactive } from 'vue';

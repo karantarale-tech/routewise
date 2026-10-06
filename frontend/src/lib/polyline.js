@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // Encoded polyline (precision 6) -> [[lng, lat], ...] for MapLibre.
 export function decode(text, precision = 6) {
 	const factor = 10 ** precision;

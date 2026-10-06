@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // Marker images drawn on a canvas, so stop numbers need no map fonts.
 const SIZE = 44; // drawn at 2x, shown at 22 px
 

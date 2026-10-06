@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """OpenRouteService adapter (hosted with a free key, or self-hosted)."""
 
 import requests

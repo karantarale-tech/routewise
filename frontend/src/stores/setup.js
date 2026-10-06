@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // Setup wizard state. Every step saves as it goes, so the page can be closed and resumed.
 import { toast } from 'frappe-ui';
 import { computed, reactive } from 'vue';

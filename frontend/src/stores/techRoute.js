@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // The technician's route, with an offline copy and a queue of status updates.
 import { del, get, set } from 'idb-keyval';
 import { computed, reactive } from 'vue';

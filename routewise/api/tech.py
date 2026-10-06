@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Endpoints for the technician app. Every call is scoped to the caller's own route."""
 
 import json

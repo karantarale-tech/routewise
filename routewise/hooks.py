@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 app_name = "routewise"
 app_title = "RouteWise"
 app_publisher = "Karan"

@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // Colour-blind-safe palette, readable on light and dark maps.
 export const PALETTE = [
 	'#0072B2', '#E69F00', '#009E73', '#D55E00', '#CC79A7', '#56B4E9',

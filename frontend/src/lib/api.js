@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // Minimal Frappe client. Methods are whitelisted functions, called as /api/method/<path>.
 export class ApiError extends Error {
 	constructor(message, status) {

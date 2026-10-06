@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Small fixed scenarios for solver tests. Locations sit on a plane; 1 unit = 60 s and 1 km."""
 
 import math

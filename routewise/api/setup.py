@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Endpoints for the guided setup page. Staff only (RouteWise Manager / System Manager)."""
 
 import frappe

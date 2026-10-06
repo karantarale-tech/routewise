@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // Small geometry helpers (no dependency): position along a line, nearest point, bounds.
 const R = 6371000;
 const rad = (d) => (d * Math.PI) / 180;

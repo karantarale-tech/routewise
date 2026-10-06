@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 import { createRouter, createWebHistory } from 'vue-router';
 import { boot } from './lib/boot';
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // Small helpers shared by the RouteWise form scripts.
 window.routewise = {
 	openPin(doctype, name) {

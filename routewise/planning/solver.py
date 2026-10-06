@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """OR-Tools routing model. Pure Python: no Frappe imports."""
 
 import time

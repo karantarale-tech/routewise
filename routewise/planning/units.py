@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Small conversions between Frappe values and the integer seconds the planner uses."""
 
 from datetime import timedelta

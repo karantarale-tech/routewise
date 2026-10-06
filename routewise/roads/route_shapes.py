@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Road shapes for legs: cache first, then one engine call, estimate on failure."""
 
 import json

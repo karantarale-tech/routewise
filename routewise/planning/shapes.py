@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Draw road shapes for each leg of a saved plan."""
 
 import json

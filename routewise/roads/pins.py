@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Keep Address map pins up to date. A pin set by hand is 'Manual' and never overwritten."""
 
 import frappe

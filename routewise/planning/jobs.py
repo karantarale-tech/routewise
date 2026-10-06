@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Background jobs: plan a day, re-plan, fill gaps, and the nightly auto-plan."""
 
 import frappe

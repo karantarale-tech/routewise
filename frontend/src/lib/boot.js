@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // Values the server puts on `window` (see routewise/www/routewise.py).
 export const boot = {
 	user: window.user,

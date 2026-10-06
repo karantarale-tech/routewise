@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 import { defineConfig } from '@playwright/test';
 
 // Needs a site with RouteWise installed and two users: a RouteWise Manager and a RouteWise Technician.

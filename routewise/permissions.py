@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Technicians see only their own published route and jobs. Everyone else uses DocType rules."""
 
 import frappe

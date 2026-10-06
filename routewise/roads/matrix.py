@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Build a full road matrix from cache + engine, in blocks, with estimate fallback."""
 
 import math

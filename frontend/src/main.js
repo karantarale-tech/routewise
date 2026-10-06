@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 import { FrappeUI, setConfig } from 'frappe-ui';
 import { createApp } from 'vue';
 import App from './App.vue';

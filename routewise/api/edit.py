@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Endpoints for dispatcher edits. Thin: the rules live in routewise.planning.edit."""
 
 import frappe

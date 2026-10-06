@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 // Hand off to the phone's own navigation app (voice guidance lives there).
 export function navLinks(lat, lng) {
 	return [

@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 import { boot } from './boot';
 
 // "08:05:00" -> seconds. Accepts "H:MM:SS" and "HH:MM".

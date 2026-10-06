@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Write a Solution to the database: routes, stops, plan totals, job fields, undo snapshot."""
 
 import json

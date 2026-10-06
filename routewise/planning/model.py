@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Plain data classes for the planner. No Frappe imports here, so the core is easy to test.
 
 Times are integer seconds from local midnight. Distances are integer metres.

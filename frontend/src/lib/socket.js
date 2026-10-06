@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 import { io } from 'socket.io-client';
 
 let socket = null;

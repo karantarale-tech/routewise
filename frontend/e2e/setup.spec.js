@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 import { expect, test } from '@playwright/test';
 import { creds, login } from './helpers';
 

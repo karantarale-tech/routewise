@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Redis cache for road pairs and leg shapes. The only place that touches Redis hashes."""
 
 import redis

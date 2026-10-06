@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Entry page for the RouteWise app (setup, dispatch, technician). The built index.html is routewise.html."""
 
 import frappe

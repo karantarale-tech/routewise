@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Hard-rule checks on a timed route. Used after the solver and for every edit."""
 
 from dataclasses import dataclass

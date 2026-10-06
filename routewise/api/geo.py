@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Read and set map pins on Address, Depot and Technician. Used by the pin page and Desk buttons."""
 
 import frappe

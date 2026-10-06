@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Load a plan's current state so it can be edited, re-planned or previewed."""
 
 import frappe

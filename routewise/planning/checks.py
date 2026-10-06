@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Pre-solve checks: who may do each job, and why a job can never be planned."""
 
 from routewise.planning.model import NotPlanned

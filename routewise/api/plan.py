@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Plan actions for the board: plan, re-plan, fill gaps, cancel, publish, unlock."""
 
 import frappe

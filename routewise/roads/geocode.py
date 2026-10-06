@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Address search for the setup page and forms. Called only from our server, never the browser."""
 
 import frappe

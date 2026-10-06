@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """The automatic plan for tomorrow. Runs from the scheduler every 15 minutes."""
 
 import frappe

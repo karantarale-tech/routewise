@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Starter skills and job types by industry, applied by the setup wizard."""
 
 TEMPLATES = {

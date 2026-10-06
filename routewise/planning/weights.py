@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Turn the five sliders into integer solver costs. All costs are 'seconds of driving'."""
 
 from routewise.planning.model import DAY, PRIORITY_FACTOR, Weights

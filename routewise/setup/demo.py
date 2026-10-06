@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Sample data so a new site can plan a day in one click. Everything is named 'Demo ...'."""
 
 import random

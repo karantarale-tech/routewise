@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Cheapest insertion of one job into existing routes.
 
 Used for three things: telling the dispatcher why a job was dropped, the 'Fill gaps'

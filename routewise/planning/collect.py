@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Read the site's data and build a Problem for the planner."""
 
 import frappe

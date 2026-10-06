@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """A tiny stand-in for Valhalla, for tests and demos without Docker.
 
 It speaks the same JSON as the real service (/status, /sources_to_targets, /route, /locate) but

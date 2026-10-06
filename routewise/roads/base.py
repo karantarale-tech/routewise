@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Common types for road engines. Points are (lat, lng) tuples."""
 
 from dataclasses import dataclass, field

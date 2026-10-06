@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Dispatcher edits: move, remove, lock, undo, redo. One path for map, list and timeline drags.
 
 Flow for every edit: re-time the affected routes, check the rules, save, lock, snapshot,

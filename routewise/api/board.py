@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Data for the Dispatch board. One call returns everything the screen draws."""
 
 import frappe

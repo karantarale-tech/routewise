@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Serve the PWA service worker from /routewise/sw.js so its scope covers /routewise/."""
 
 import os

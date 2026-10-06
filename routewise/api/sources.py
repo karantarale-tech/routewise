@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Make Service Jobs from other documents. Today: Sales Orders, one job per item line."""
 
 import frappe

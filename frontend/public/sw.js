@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Karan and contributors
+// For license information, please see license.txt
+
 /* RouteWise service worker: keeps the app shell and the last route available offline. */
 const SHELL = 'rw-shell-v1';
 const DATA = 'rw-data-v1';

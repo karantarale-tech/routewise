@@ -1,3 +1,6 @@
+# Copyright (c) 2026, Karan and contributors
+# For license information, please see license.txt
+
 """Valhalla adapter (self-hosted, no limits). Costing: auto for cars, truck for trucks."""
 
 import requests
