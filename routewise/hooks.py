@@ -1,8 +1,8 @@
 app_name = "routewise"
 app_title = "RouteWise"
-app_publisher = "UnifyXperts"
+app_publisher = "Karan"
 app_description = "Technician routing and scheduling for ERPNext"
-app_email = "support@unifyxperts.com"
+app_email = "karantarale.01@gmail.com"
 app_license = "mit"
 
 required_apps = ["frappe", "erpnext"]
