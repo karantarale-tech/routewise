@@ -11,6 +11,7 @@ from routewise.roads.cache import DictStore
 from routewise.roads.estimate import Estimator
 from routewise.roads.matrix import MatrixBuilder
 from routewise.roads.openrouteservice import OpenRouteService
+from routewise.roads.osrm import OSRM
 from routewise.roads.route_shapes import DictLegStore, LegShapes
 from routewise.roads.valhalla import Valhalla
 
@@ -206,3 +207,229 @@ class TestRouteFailures(UnitTestCase):
 		legs, flags = LegShapes(Picky(), "z", Estimator(), DictLegStore()).legs(POINTS[:5], "car")
 		self.assertEqual(flags, [False, True, True, False])
 		self.assertEqual(len(legs), 4)
+
+
+class SeqSession:
+	"""Answers with a list of responses, one per call."""
+
+	def __init__(self, *responses):
+		self.responses, self.calls = list(responses), 0
+
+	def post(self, url, json=None, **kw):
+		self.calls += 1
+		return self.responses.pop(0)
+
+
+class TestOrsRetry(UnitTestCase):
+	def ors(self, *responses):
+		self.slept = []
+		return OpenRouteService("k", session=SeqSession(*responses), sleep=self.slept.append)
+
+	def test_rate_limit_is_retried_then_succeeds(self):
+		ors = self.ors(FakeResponse({}, 429), FakeResponse({"durations": [[0]], "distances": [[0]]}))
+		self.assertEqual(ors.matrix([(1, 2)], [(1, 2)], "car")[0], [[0]])
+		self.assertEqual(len(self.slept), 1)
+
+	def test_daily_quota_is_not_retried(self):
+		resp = FakeResponse({}, 429)
+		resp.text = '{"error":"Quota exceeded for the day"}'
+		ors = self.ors(resp)
+		with self.assertRaises(RoadError) as ctx:
+			ors.matrix([(1, 2)], [(1, 2)], "car")
+		self.assertIn("daily limit", str(ctx.exception))
+		self.assertEqual(self.slept, [])
+
+	def test_gives_up_after_the_attempts(self):
+		ors = self.ors(*[FakeResponse({}, 503) for _ in range(4)])
+		with self.assertRaises(RoadError):
+			ors.matrix([(1, 2)], [(1, 2)], "car")
+		self.assertEqual(len(self.slept), 3)
+
+	def test_a_client_error_is_not_retried(self):
+		ors = self.ors(FakeResponse({}, 404))
+		with self.assertRaises(RoadError):
+			ors.matrix([(1, 2)], [(1, 2)], "car")
+		self.assertEqual(self.slept, [])
+
+
+class TestDailyLimit(UnitTestCase):
+	def test_a_daily_limit_gives_one_message_and_no_leg_by_leg_calls(self):
+		from routewise.roads.base import DailyLimitError
+
+		class Over(FakeEngine):
+			def route(self, points, profile):
+				self.calls += 1
+				raise DailyLimitError("daily limit")
+
+		engine = Over()
+		legs, flags = LegShapes(engine, "d", Estimator(), DictLegStore()).legs(POINTS[:5], "car")
+		self.assertEqual(engine.calls, 1)  # not one call per leg
+		self.assertEqual(flags, [True] * 4)
+		self.assertEqual(len(legs), 4)
+
+	def test_ors_raises_the_daily_limit_error(self):
+		from routewise.roads.base import DailyLimitError
+
+		resp = FakeResponse({}, 429)
+		resp.text = "Quota exceeded"
+		ors = OpenRouteService("k", session=SeqSession(resp), sleep=lambda s: None)
+		with self.assertRaises(DailyLimitError):
+			ors.matrix([(1, 2)], [(1, 2)], "car")
+
+
+class OsrmSession:
+	"""Answers OSRM GET requests with canned JSON and remembers what was asked."""
+
+	def __init__(self, payload, status=200):
+		self.payload, self.status, self.sent = payload, status, []
+
+	def get(self, url, params=None, **kw):
+		self.sent.append((url, params))
+		return FakeResponse(self.payload, self.status)
+
+
+class TestOsrm(UnitTestCase):
+	def test_matrix_asks_with_lon_lat_and_index_lists(self):
+		session = OsrmSession({"code": "Ok", "durations": [[0, 60.4]], "distances": [[0, 900.7]]})
+		sec, met = OSRM("http://osrm:5000/", session=session).matrix([(48.85, 2.35)], [(48.86, 2.36)], "car")
+		url, params = session.sent[0]
+		self.assertEqual(url, "http://osrm:5000/table/v1/driving/2.350000,48.850000;2.360000,48.860000")
+		self.assertEqual((params["sources"], params["destinations"]), ("0", "1"))
+		self.assertEqual(sec, [[0, 60.4]])
+		self.assertEqual(met, [[0, 900]])
+
+	def test_unreachable_pairs_stay_none(self):
+		session = OsrmSession({"code": "Ok", "durations": [[None]], "distances": [[None]]})
+		sec, met = OSRM("http://osrm", session=session).matrix([(1, 2)], [(3, 4)], "truck")
+		self.assertEqual((sec, met), ([[None]], [[None]]))
+
+	def test_route_joins_step_lines_into_one_shape_per_leg(self):
+		a, b, c = (48.85, 2.35), (48.86, 2.35), (48.86, 2.36)
+		steps = [
+			{
+				"name": "Main St",
+				"distance": 1100,
+				"duration": 100,
+				"geometry": polyline.encode([a, b]),
+				"maneuver": {"type": "depart", "bearing_after": 0},
+			},
+			{
+				"name": "High Rd",
+				"distance": 700,
+				"duration": 60,
+				"geometry": polyline.encode([b, c]),
+				"maneuver": {"type": "turn", "modifier": "right"},
+			},
+			{
+				"name": "",
+				"distance": 0,
+				"duration": 0,
+				"geometry": polyline.encode([c, c]),
+				"maneuver": {"type": "arrive"},
+			},
+		]
+		session = OsrmSession(
+			{"code": "Ok", "routes": [{"legs": [{"distance": 1800, "duration": 160, "steps": steps}]}]}
+		)
+		[leg] = OSRM("http://osrm", session=session).route([a, c], "car")
+		self.assertEqual(polyline.decode(leg.shape), [a, b, c])  # b is not repeated
+		self.assertEqual((leg.sec, leg.metres), (160, 1800))
+		self.assertEqual(
+			[s["text"] for s in leg.steps],
+			["Head north on Main St", "Turn right onto High Rd", "Arrive at the destination"],
+		)
+
+	def test_snap_gives_the_distance_or_none(self):
+		near = OSRM("http://osrm", session=OsrmSession({"code": "Ok", "waypoints": [{"distance": 41.6}]}))
+		self.assertEqual(near.snap((1, 2), "car"), 41)
+		none = OSRM("http://osrm", session=OsrmSession({"code": "NoSegment", "message": "x"}, 400))
+		self.assertIsNone(none.snap((1, 2), "car"))
+
+	def test_check_accepts_a_server_that_answers_and_rejects_one_that_does_not(self):
+		OSRM("http://osrm", session=OsrmSession({"code": "NoSegment"}, 400)).check()
+		with self.assertRaises(RoadError):
+			OSRM("http://osrm", session=OsrmSession({"code": "InvalidQuery", "message": "bad"}, 400)).check()
+
+	def test_errors_are_plain_road_errors(self):
+		import requests
+
+		class Down:
+			def get(self, *a, **k):
+				raise requests.ConnectionError("refused")
+
+		with self.assertRaises(RoadError) as ctx:
+			OSRM("http://osrm", session=Down()).matrix([(1, 2)], [(3, 4)], "car")
+		self.assertIn("unreachable", str(ctx.exception))
+		too_big = OSRM("http://osrm", session=OsrmSession({"code": "TooBig"}, 400))
+		with self.assertRaises(RoadError) as ctx:
+			too_big.matrix([(1, 2)], [(3, 4)], "car")
+		self.assertIn("max-table-size", str(ctx.exception))
+
+	def test_it_works_through_the_matrix_builder(self):
+		class Table(OsrmSession):
+			def get(self, url, params=None, **kw):
+				n = len(params["sources"].split(";"))
+				m = len(params["destinations"].split(";"))
+				self.sent.append((url, params))
+				return FakeResponse(
+					{"code": "Ok", "durations": [[30.0] * m] * n, "distances": [[500.0] * m] * n}
+				)
+
+		result = MatrixBuilder(
+			OSRM("http://osrm", session=Table({})), "osrm:car:1", Estimator(), DictStore()
+		).build(POINTS, "car")
+		self.assertEqual(result.source, "Roads")
+		self.assertEqual(result.seconds[0][1], 30)
+
+
+class TestFactory(UnitTestCase):
+	def settings(self, **kw):
+		from types import SimpleNamespace
+
+		base = {
+			"road_engine": "OSRM",
+			"engine_url": "http://osrm:5000",
+			"request_timeout_sec": 0,
+			"max_matrix_pairs": 0,
+		}
+		return SimpleNamespace(**{**base, **kw})
+
+	def test_osrm_is_built_from_settings(self):
+		from routewise.roads import factory
+
+		engine = factory.get_engine(self.settings(max_matrix_pairs=400))
+		self.assertIsInstance(engine, OSRM)
+		self.assertEqual((engine.base, engine.max_pairs), ("http://osrm:5000", 400))
+		self.assertEqual(
+			factory.cache_prefix(engine, "car", self.settings(road_data_version=2)), "osrm:car:2"
+		)
+
+	def test_osrm_needs_a_url(self):
+		from routewise.roads import factory
+
+		with self.assertRaises(RoadError):
+			factory.get_engine(self.settings(engine_url=""))
+
+
+class TestOrsMessages(UnitTestCase):
+	def ors(self, payload, status):
+		resp = FakeResponse(payload, status)
+		resp.text = str(payload)
+		return OpenRouteService("k", session=SeqSession(resp), sleep=lambda s: None)
+
+	def test_a_refused_key_gets_a_plain_message(self):
+		with self.assertRaises(RoadError) as ctx:
+			self.ors({"error": "Access to this API has been disallowed"}, 403).matrix(
+				[(1, 2)], [(1, 2)], "car"
+			)
+		message = str(ctx.exception)
+		self.assertIn("refused the API key", message)
+		self.assertIn("Access to this API has been disallowed", message)
+		self.assertNotIn("{", message)
+
+	def test_other_errors_show_the_service_message(self):
+		with self.assertRaises(RoadError) as ctx:
+			self.ors({"error": {"code": 2010, "message": "Could not find routable point"}}, 404).matrix(
+				[(1, 2)], [(1, 2)], "car"
+			)
+		self.assertIn("Could not find routable point", str(ctx.exception))

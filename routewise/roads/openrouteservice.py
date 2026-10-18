@@ -3,23 +3,35 @@
 
 """OpenRouteService adapter (hosted with a free key, or self-hosted)."""
 
+import time
+
 import requests
 
-from routewise.roads.base import Leg, RoadEngine, RoadError
+from routewise.roads.base import DailyLimitError, Leg, RoadEngine, RoadError
 from routewise.roads.polyline import encode
 
 PROFILES = {"car": "driving-car", "truck": "driving-hgv"}
+RETRY_STATUS = (429, 502, 503, 504)
+ATTEMPTS = 4
 
 
 class OpenRouteService(RoadEngine):
 	name = "ors"
 	max_pairs = 2500  # free plan allows more, but blocks stay fast and under limits
 
-	def __init__(self, api_key="", base_url="https://api.openrouteservice.org", timeout=30, session=None):
+	def __init__(
+		self,
+		api_key="",
+		base_url="https://api.openrouteservice.org",
+		timeout=30,
+		session=None,
+		sleep=time.sleep,
+	):
 		self.key = api_key
 		self.base = base_url.rstrip("/")
 		self.timeout = timeout
 		self.http = session or requests
+		self._sleep = sleep
 
 	def matrix(self, sources, targets, profile):
 		locations = [_lnglat(p) for p in [*sources, *targets]]
@@ -65,15 +77,57 @@ class OpenRouteService(RoadEngine):
 		return Leg(encode(pts), int(segment["duration"]), int(segment["distance"]), steps)
 
 	def _post(self, path, body):
-		try:
-			resp = self.http.post(
-				self.base + path, json=body, timeout=self.timeout, headers={"Authorization": self.key}
-			)
-		except requests.RequestException as err:
-			raise RoadError(f"OpenRouteService unreachable: {err}") from err
-		if resp.status_code != 200:
-			raise RoadError(f"OpenRouteService error {resp.status_code}: {resp.text[:200]}")
-		return resp.json()
+		"""POST with a retry. The free plan limits requests per minute, so a 429 usually clears after a pause."""
+		for attempt in range(ATTEMPTS):
+			try:
+				resp = self.http.post(
+					self.base + path, json=body, timeout=self.timeout, headers={"Authorization": self.key}
+				)
+			except requests.RequestException as err:
+				if attempt == ATTEMPTS - 1:
+					raise RoadError(f"OpenRouteService unreachable: {err}") from err
+				self._sleep(_pause(None, attempt))
+				continue
+			if resp.status_code == 200:
+				return resp.json()
+			if _daily_limit(resp):
+				raise DailyLimitError(
+					"OpenRouteService daily limit reached. Try again tomorrow or use your own Valhalla or OSRM server."
+				)
+			if resp.status_code in RETRY_STATUS and attempt < ATTEMPTS - 1:
+				self._sleep(_pause(resp, attempt))
+				continue
+			if resp.status_code in (401, 403):
+				raise RoadError(
+					f"OpenRouteService refused the API key ({_reason(resp)}). The key may be wrong, switched off "
+					"or over its limit. Check it on openrouteservice.org, or use your own Valhalla or OSRM server."
+				)
+			raise RoadError(f"OpenRouteService error {resp.status_code}: {_reason(resp)}")
+		raise RoadError("OpenRouteService did not answer")  # not reached; keeps the function total
+
+
+def _reason(resp):
+	"""The service's own words for what went wrong, without the JSON around them."""
+	try:
+		error = resp.json().get("error")
+		text = error.get("message") if isinstance(error, dict) else error
+	except ValueError, AttributeError:
+		text = None
+	return str(text or getattr(resp, "text", "") or "no details")[:160]
+
+
+def _daily_limit(resp):
+	text = (getattr(resp, "text", "") or "").lower()
+	return resp.status_code in (403, 429) and ("quota" in text or "daily" in text)
+
+
+def _pause(resp, attempt):
+	"""Seconds to wait: the server's Retry-After if it sent one, else 5, 10, 20 s."""
+	header = getattr(resp, "headers", {}).get("Retry-After") if resp is not None else None
+	try:
+		return min(30, max(1, int(header)))
+	except TypeError, ValueError:
+		return 5 * 2**attempt
 
 
 def _lnglat(p):

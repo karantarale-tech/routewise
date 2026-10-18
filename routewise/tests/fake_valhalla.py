@@ -1,10 +1,10 @@
 # Copyright (c) 2026, Karan and contributors
 # For license information, please see license.txt
 
-"""A tiny stand-in for Valhalla, for tests and demos without Docker.
+"""A tiny stand-in for Valhalla, OSRM and the Google Routes API, for tests and demos without Docker.
 
-It speaks the same JSON as the real service (/status, /sources_to_targets, /route, /locate) but
-"roads" are simple L-shaped grid paths. Run:  python -m routewise.tests.fake_valhalla 8765
+It speaks the same JSON as the real services (Valhalla: /status, /sources_to_targets, /route, /locate.
+OSRM: /table/v1, /route/v1, /nearest/v1. Google: /distanceMatrix/v2:computeRouteMatrix, /directions/v2:computeRoutes) but "roads" are simple L-shaped grid paths. Run:  python -m routewise.tests.fake_valhalla 8765
 """
 
 import json
@@ -12,6 +12,7 @@ import math
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import pairwise
+from urllib.parse import parse_qs, urlsplit
 
 from routewise.roads.polyline import encode
 
@@ -39,13 +40,128 @@ class Handler(BaseHTTPRequestHandler):
 		pass
 
 	def do_GET(self):
+		url = urlsplit(self.path)
+		parts = url.path.strip("/").split("/")
+		if len(parts) == 4 and parts[1] == "v1":  # OSRM: /<service>/v1/<profile>/<lon,lat;lon,lat>
+			points = [
+				{"lat": float(c.split(",")[1]), "lon": float(c.split(",")[0])} for c in parts[3].split(";")
+			]
+			query = {k: v[0] for k, v in parse_qs(url.query).items()}
+			service = {"table": self._osrm_table, "route": self._osrm_route, "nearest": self._osrm_nearest}
+			if parts[0] in service:
+				return self._send(service[parts[0]](points, query))
 		self._send(
 			{"version": "fake", "status": "ok"} if self.path == "/status" else {},
 			200 if self.path == "/status" else 404,
 		)
 
+	def _google(self, path, body):
+		"""Google Routes API. Traffic-aware requests get a slower 'duration' than 'staticDuration' at 08:00."""
+		if "computeRouteMatrix" in path:
+
+			def pts(items):
+				return [
+					{
+						"lat": i["waypoint"]["location"]["latLng"]["latitude"],
+						"lon": i["waypoint"]["location"]["latLng"]["longitude"],
+					}
+					for i in items
+				]
+
+			factor = 1.0
+			if body.get("routingPreference") == "TRAFFIC_AWARE" and "T08:" in body.get("departureTime", ""):
+				factor = 1.4
+			rows = []
+			for i, a in enumerate(pts(body["origins"])):
+				for j, b in enumerate(pts(body["destinations"])):
+					m = _metres(a, b)
+					e = {
+						"duration": f"{int(m / SPEED_MS * factor)}s",
+						"distanceMeters": int(m),
+						"condition": "ROUTE_EXISTS",
+					}
+					if factor != 1.0 or body.get("routingPreference") == "TRAFFIC_AWARE":
+						e["staticDuration"] = f"{int(m / SPEED_MS)}s"
+					if i:
+						e["originIndex"] = i
+					if j:
+						e["destinationIndex"] = j
+					rows.append(e)
+			return rows
+
+		def loc(w):
+			return {"lat": w["location"]["latLng"]["latitude"], "lon": w["location"]["latLng"]["longitude"]}
+
+		stops = [
+			loc(body["origin"]),
+			*[loc(m) for m in body.get("intermediates", [])],
+			loc(body["destination"]),
+		]
+		legs = []
+		for a, b in pairwise(stops):
+			m = _metres(a, b)
+			line = encode(_path(a, b), 5)  # Google uses 5 digits
+			legs.append(
+				{
+					"duration": f"{int(m / SPEED_MS)}s",
+					"distanceMeters": int(m),
+					"polyline": {"encodedPolyline": line},
+				}
+			)
+		return {"routes": [{"legs": legs}]}
+
+	def _osrm_table(self, points, query):
+		def pick(name):
+			return [points[int(i)] for i in query[name].split(";")] if name in query else points
+
+		sources, targets = pick("sources"), pick("destinations")
+		metres = [[_metres(s, t) for t in targets] for s in sources]
+		return {
+			"code": "Ok",
+			"durations": [[m / SPEED_MS for m in row] for row in metres],
+			"distances": [[m for m in row] for row in metres],
+		}
+
+	def _osrm_route(self, points, query):
+		legs = []
+		for a, b in pairwise(points):
+			m = _metres(a, b)
+			path = _path(a, b)
+			half = len(path) // 2
+			maneuver = {"type": "turn", "modifier": "right", "location": [a["lon"], a["lat"]]}
+			steps = [
+				{
+					"name": "Main Street",
+					"distance": m / 2,
+					"duration": m / 2 / SPEED_MS,
+					"geometry": encode(path[: half + 1]),
+					"maneuver": {**maneuver, "type": "depart", "bearing_after": 0},
+				},
+				{
+					"name": "High Road",
+					"distance": m / 2,
+					"duration": m / 2 / SPEED_MS,
+					"geometry": encode(path[half:]),
+					"maneuver": maneuver,
+				},
+				{
+					"name": "",
+					"distance": 0,
+					"duration": 0,
+					"geometry": encode([path[-1], path[-1]]),
+					"maneuver": {"type": "arrive"},
+				},
+			]
+			legs.append({"distance": m, "duration": m / SPEED_MS, "steps": steps})
+		return {"code": "Ok", "routes": [{"legs": legs}]}
+
+	def _osrm_nearest(self, points, query):
+		return {"code": "Ok", "waypoints": [{"distance": 12.0}]}
+
 	def do_POST(self):
 		body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+		if self.path.startswith("/distanceMatrix/v2") or self.path.startswith("/directions/v2"):
+			return self._send(self._google(self.path, body))
 		route = {"/sources_to_targets": self._matrix, "/route": self._route, "/locate": self._locate}.get(
 			self.path
 		)

@@ -10,6 +10,10 @@ class RoadError(Exception):
 	"""The road engine failed or is not configured."""
 
 
+class DailyLimitError(RoadError):
+	"""The road service refused because the day's quota is used up. Asking again today is pointless."""
+
+
 @dataclass
 class Leg:
 	shape: str  # polyline6, from the previous point to the next
@@ -23,6 +27,9 @@ class RoadEngine:
 
 	name = "base"
 	max_pairs = 2500
+	draws_routes = (
+		True  # False: route lines are not taken from this engine (straight lines are drawn instead)
+	)
 
 	def matrix(self, sources, targets, profile):
 		"""Return (seconds, metres), each len(sources) x len(targets)."""

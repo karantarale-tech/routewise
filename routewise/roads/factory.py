@@ -7,7 +7,10 @@ import frappe
 
 from routewise.roads.base import RoadError
 from routewise.roads.estimate import Estimator
+from routewise.roads.google import GoogleRoutes
+from routewise.roads.google_meter import Meter
 from routewise.roads.openrouteservice import OpenRouteService
+from routewise.roads.osrm import OSRM
 from routewise.roads.valhalla import Valhalla
 
 
@@ -27,7 +30,28 @@ def get_engine(s=None):
 		if not s.engine_url:
 			raise RoadError("Enter the Valhalla URL in RouteWise Settings")
 		return _limit(Valhalla(s.engine_url, timeout), s)
+	if s.road_engine == "Google Maps":
+		key = s.get_password("google_api_key", raise_exception=False) or ""
+		if not key:
+			raise RoadError("Enter the Google API key in RouteWise Settings")
+		meter = Meter(s.google_monthly_limit)
+		engine = GoogleRoutes(
+			key, s.engine_url or None, timeout, meter=meter, draw_routes=bool(s.google_draw_routes)
+		)
+		return _limit(engine, s)
+	if s.road_engine == "OSRM":
+		if not s.engine_url:
+			raise RoadError("Enter the OSRM URL in RouteWise Settings")
+		return _limit(OSRM(s.engine_url, timeout), s)
 	return None
+
+
+def lines_source(drew_all, s=None):
+	"""road_source after route lines were drawn. Straight lines by design are 'Times only', not an error."""
+	if not drew_all:
+		return "Partly estimated"
+	engine = get_engine(s)
+	return "Times only" if engine is not None and not engine.draws_routes else "Roads"
 
 
 def get_estimator(s=None):
@@ -39,6 +63,15 @@ def cache_prefix(engine, profile, s=None):
 	"""Key part for caches. Changing engine, profile or data version starts fresh."""
 	s = s or settings()
 	return f"{engine.name if engine else 'estimate'}:{profile}:{s.road_data_version or 1}"
+
+
+def clear_road_times():
+	"""Start with a clean road time cache: every saved time carries the data version, so a new version hides them."""
+	s = frappe.get_doc("RouteWise Settings")
+	version = int(s.road_data_version or 1) + 1
+	frappe.db.set_single_value("RouteWise Settings", "road_data_version", str(version))
+	frappe.clear_document_cache("RouteWise Settings", "RouteWise Settings")
+	return version
 
 
 def _limit(engine, s):

@@ -8,7 +8,7 @@ from itertools import pairwise
 
 import redis
 
-from routewise.roads.base import Leg, RoadError
+from routewise.roads.base import DailyLimitError, Leg, RoadError
 from routewise.roads.cache import TTL, point_key
 
 
@@ -27,8 +27,14 @@ class LegShapes:
 			return cached, [False] * len(cached)
 		if self.engine is None:
 			return self._estimate(points, cached)
+		if not self.engine.draws_routes:
+			return [c or self.est.leg(a, b) for c, (a, b) in zip(cached, pairwise(points), strict=True)], [
+				False
+			] * len(cached)
 		try:
 			fresh = self.engine.route(points, profile)
+		except DailyLimitError:
+			return self._estimate(points, cached)  # every request would fail the same way
 		except RoadError:
 			return self._leg_by_leg(points, keys, cached, profile)
 		for k, leg in zip(keys, fresh, strict=True):
@@ -46,6 +52,10 @@ class LegShapes:
 				try:
 					leg = self.engine.route([a, b], profile)[0]
 					self._save(keys[i], leg)
+				except DailyLimitError:
+					legs.extend(self.est.leg(x, y) for x, y in list(pairwise(points))[i:])
+					flags.extend([True] * (len(points) - 1 - i))
+					return legs, flags
 				except RoadError:
 					legs.append(self.est.leg(a, b))
 					flags.append(True)
