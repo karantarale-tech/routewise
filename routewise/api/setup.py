@@ -6,14 +6,20 @@
 import frappe
 from frappe import _
 
+from routewise.api import maps
 from routewise.api.health import counts
 from routewise.permissions import require_manager
-from routewise.roads import geocode
+from routewise.roads import factory, geocode, status
 from routewise.roads.base import RoadError
+from routewise.roads.google import GoogleRoutes
+from routewise.roads.google_meter import Meter
 from routewise.roads.openrouteservice import OpenRouteService
+from routewise.roads.osrm import OSRM
 from routewise.roads.valhalla import Valhalla
 from routewise.setup import demo
 from routewise.setup.templates import TEMPLATES
+
+PASSWORDS = ("ors_api_key", "google_api_key")
 
 EDITABLE = (
 	"company",
@@ -25,6 +31,14 @@ EDITABLE = (
 	"road_engine",
 	"ors_api_key",
 	"engine_url",
+	"google_api_key",
+	"google_monthly_limit",
+	"google_draw_routes",
+	"map_provider",
+	"google_map_type",
+	"google_maps_browser_key",
+	"google_tiles_monthly_limit",
+	"google_logo_url",
 	"max_matrix_pairs",
 	"request_timeout_sec",
 	"average_speed_kmh",
@@ -47,6 +61,9 @@ EDITABLE = (
 	"w_even",
 	"w_preferred",
 	"time_limit_sec",
+	"traffic_mode",
+	"traffic_step_min",
+	"traffic_weekdays_only",
 	"check_stock",
 	"read_hrms_leave",
 	"auto_plan",
@@ -59,12 +76,42 @@ EDITABLE = (
 def get_state():
 	require_manager()
 	s = frappe.get_doc("RouteWise Settings")
-	values = {k: s.get(k) for k in EDITABLE if k != "ors_api_key"}
-	values["ors_key_set"] = bool(s.get_password("ors_api_key", raise_exception=False))
+	values = {k: s.get(k) for k in EDITABLE if k not in PASSWORDS}
+	ors_key = s.get_password("ors_api_key", raise_exception=False) or ""
+	here_key = s.get_password("traffic_api_key", raise_exception=False) or ""
+	google_key = s.get_password("google_api_key", raise_exception=False) or ""
+	values["ors_key_set"], values["ors_key_hint"] = bool(ors_key), _hint(ors_key)
+	values["google_key_set"], values["google_key_hint"] = bool(google_key), _hint(google_key)
+	values["traffic_key_set"], values["traffic_key_hint"] = bool(here_key), _hint(here_key)
 	for k, v in values.items():
 		values[k] = str(v) if hasattr(v, "total_seconds") else v
 	return {
 		"settings": values,
+		"roads": {
+			"engine": s.road_engine,
+			"ok": bool(s.roads_ok),
+			"message": s.roads_message or "",
+			"checked_on": str(s.roads_checked_on or ""),
+			"learned_on": str(s.estimate_learned_on or ""),
+		},
+		"google": {
+			"used": Meter(0).used(),
+			"limit": s.google_monthly_limit or 0,
+			"tiles_used": maps.used(),
+			"tiles_limit": s.google_tiles_monthly_limit or 0,
+		},
+		"traffic": {
+			"updated_on": str(s.traffic_updated_on or ""),
+			"periods": [
+				{
+					"from": str(r.start_time),
+					"to": str(r.end_time),
+					"factor": r.factor,
+					"source": r.source or "Manual",
+				}
+				for r in s.traffic_periods
+			],
+		},
 		"setup_complete": s.setup_complete,
 		"setup_step": s.setup_step,
 		"demo_data_loaded": s.demo_data_loaded,
@@ -76,12 +123,17 @@ def get_state():
 	}
 
 
+def _hint(secret):
+	"""Show that a key is saved without showing it: eight dots and its last four characters."""
+	return f"{'•' * 8}{secret[-4:]}" if len(secret) > 8 else ("•" * 8 if secret else "")
+
+
 @frappe.whitelist(methods=["POST"])
 def save_settings(values: dict, step: str | None = None):
 	require_manager()
 	s = frappe.get_doc("RouteWise Settings")
 	for key, value in frappe.parse_json(values).items():
-		if key in EDITABLE and not (key == "ors_api_key" and not value):
+		if key in EDITABLE and not (key in PASSWORDS and not value):
 			s.set(key, value)
 	if step:
 		s.setup_step = step
@@ -94,15 +146,35 @@ def test_roads(road_engine: str, engine_url: str = "", api_key: str = "", points
 	"""Draw a real road route between two points. Uses the values from the form, not the saved ones."""
 	require_manager()
 	s = frappe.get_doc("RouteWise Settings")
-	key = api_key or s.get_password("ors_api_key", raise_exception=False) or ""
+	saved = "google_api_key" if road_engine == "Google Maps" else "ors_api_key"
+	key = api_key or s.get_password(saved, raise_exception=False) or ""
 	try:
-		engine = _engine(road_engine, engine_url, key)
+		engine = _engine(road_engine, engine_url, key, s)
 		engine.check()
 		a, b = _two_points(points)
 		leg = engine.route([a, b], "car")[0]
 	except (RoadError, KeyError, IndexError, ValueError) as err:
-		return {"ok": False, "message": str(err) or _("The road service did not answer.")}
-	return {"ok": True, "shape": leg.shape, "minutes": round(leg.sec / 60), "km": round(leg.metres / 1000, 1)}
+		message = str(err) or _("The road service did not answer.")
+		_remember(s, road_engine, message=message)
+		return {"ok": False, "message": message}
+	_remember(s, road_engine)
+	# Google's route line is not drawn from the setup page: its terms ask for attribution on non-Google maps
+	shape = leg.shape if engine.draws_routes else ""
+	return {"ok": True, "shape": shape, "minutes": round(leg.sec / 60), "km": round(leg.metres / 1000, 1)}
+
+
+def _remember(settings, engine_name, message=""):
+	"""A test of the saved road service is also its latest health check."""
+	if engine_name == settings.road_engine:
+		status.record(not message, message or "Test route found.")
+		frappe.db.commit()
+
+
+@frappe.whitelist(methods=["POST"])
+def clear_road_times():
+	"""Forget every saved road time. Use it after the map data of your own road server changed."""
+	require_manager()
+	return {"version": factory.clear_road_times()}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -228,6 +300,25 @@ def load_demo():
 
 
 @frappe.whitelist(methods=["POST"])
+def load_large_demo():
+	"""20 US technicians and 15 days of jobs, planned. Runs in the background and takes several minutes."""
+	require_manager()
+	if frappe.db.get_single_value("RouteWise Settings", "demo_data_loaded"):
+		frappe.throw(_("Demo data is already loaded. Remove it first."))
+	frappe.enqueue(
+		"routewise.setup.demo_large.run", queue="long", timeout=7200, job_id="rw_large_demo", deduplicate=True
+	)
+	return {"started": True}
+
+
+@frappe.whitelist(methods=["POST"])
+def remove_large_demo():
+	require_manager()
+	frappe.enqueue("routewise.setup.demo_large.remove", queue="long", timeout=3600)
+	return {"started": True}
+
+
+@frappe.whitelist(methods=["POST"])
 def remove_demo():
 	require_manager()
 	demo.remove()
@@ -241,13 +332,23 @@ def complete():
 	return {"ok": True}
 
 
-def _engine(name, url, key):
+def _engine(name, url, key, settings=None):
 	if name == "OpenRouteService":
 		return OpenRouteService(key, url or "https://api.openrouteservice.org", timeout=15)
 	if name == "Valhalla":
 		if not url:
 			raise RoadError(_("Enter the Valhalla URL."))
 		return Valhalla(url, timeout=15)
+	if name == "Google Maps":
+		if not key:
+			raise RoadError(_("Enter the Google API key."))
+		limit = settings.google_monthly_limit if settings else 0
+		draw = bool(settings.google_draw_routes) if settings else False
+		return GoogleRoutes(key, url or None, timeout=15, meter=Meter(limit), draw_routes=draw)
+	if name == "OSRM":
+		if not url:
+			raise RoadError(_("Enter the OSRM URL."))
+		return OSRM(url, timeout=15)
 	raise RoadError(_("Pick a road service to test."))
 
 

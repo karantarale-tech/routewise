@@ -33,21 +33,21 @@ async function demo() {
 	<StepFrame title="Welcome to RouteWise" intro="Plan every technician's day on real roads. This setup takes about 15 minutes. You can stop at any time and come back." hide-back @next="next">
 		<div class="grid gap-4 sm:grid-cols-2">
 			<Field label="Company" for="company">
-				<select id="company" v-model="form.company" class="w-full rounded-lg border border-outline-gray-3 bg-surface-white px-3 py-2 text-sm"><option v-for="c in state.data.companies" :key="c" :value="c">{{ c }}</option></select>
+				<select id="company" v-model="form.company" class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"><option v-for="c in state.data.companies" :key="c" :value="c">{{ c }}</option></select>
 			</Field>
 			<Field label="Country code" for="cc" hint="Two letters, for address search. Example: US, GB, IN.">
-				<input id="cc" v-model="form.country_code" maxlength="2" class="w-full rounded-lg border border-outline-gray-3 bg-surface-white px-3 py-2 text-sm uppercase" />
+				<input id="cc" v-model="form.country_code" maxlength="2" class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm uppercase" />
 			</Field>
 			<Field label="Distance units" for="units">
-				<select id="units" v-model="form.units" class="w-full rounded-lg border border-outline-gray-3 bg-surface-white px-3 py-2 text-sm"><option>km</option><option>mi</option></select>
+				<select id="units" v-model="form.units" class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"><option>km</option><option>mi</option></select>
 			</Field>
 			<Field label="Time format" for="tf">
-				<select id="tf" v-model="form.time_format" class="w-full rounded-lg border border-outline-gray-3 bg-surface-white px-3 py-2 text-sm"><option>24 h</option><option>12 h</option></select>
+				<select id="tf" v-model="form.time_format" class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"><option>24 h</option><option>12 h</option></select>
 			</Field>
 		</div>
-		<div class="rounded-xl border border-dashed border-outline-gray-3 p-4">
+		<div class="rounded-xl border border-dashed border-rw-border p-4">
 			<h3 class="text-sm font-semibold">Just want to look around?</h3>
-			<p class="mt-1 text-sm text-ink-gray-6">Load a sample depot, 8 technicians and 60 jobs, then plan a day in one click. You can remove it later.</p>
+			<p class="mt-1 text-sm text-rw-ink-2">Load a sample depot, 8 technicians and 60 jobs, then plan a day in one click. You can remove it later.</p>
 			<Button class="mt-3" variant="subtle" :loading="demoBusy" :disabled="!form.company" @click="demo">Explore with demo data</Button>
 		</div>
 	</StepFrame>

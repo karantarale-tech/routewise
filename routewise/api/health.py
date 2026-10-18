@@ -15,13 +15,8 @@ def health_check():
 	s = frappe.get_doc("RouteWise Settings")
 	c = counts()
 	return [
-		_check(
-			"roads",
-			_("Road service"),
-			s.road_engine != "Estimates only",
-			_("Travel times are estimates. Connect a road service for real roads."),
-			"setup/roads",
-		),
+		_roads_check(s),
+		_traffic_check(s),
 		_check(
 			"depot",
 			_("Depot with a map pin"),
@@ -58,6 +53,31 @@ def health_check():
 			"setup/hours",
 		),
 	]
+
+
+def _roads_check(s):
+	if s.road_engine == "Estimates only":
+		return _check(
+			"roads",
+			_("Road service"),
+			False,
+			_("Travel times are estimates. Connect a road service for real roads."),
+			"setup/roads",
+		)
+	failed = s.roads_checked_on and not s.roads_ok
+	return _check(
+		"roads",
+		_("Road service"),
+		not failed,
+		_("The road service is not answering: {0}").format(s.roads_message or ""),
+		"setup/roads",
+	)
+
+
+def _traffic_check(s):
+	empty = s.traffic_mode != "Off" and not s.traffic_periods
+	message = _("Traffic is on but no slow-downs are set. Add them, or update from the provider.")
+	return _check("traffic", _("Traffic"), not empty, message, "setup/traffic")
 
 
 def _check(id, label, ok, message, fix):

@@ -44,15 +44,15 @@ async function next() {
 
 <template>
 	<StepFrame title="Depots" intro="A depot is where technicians pick up parts and usually start and end their day. Search an address, or click the map to place the pin." :next-disabled="!state.depots.length" @next="next">
-		<ul v-if="state.depots.length" class="divide-y divide-outline-gray-2 rounded-xl border border-outline-gray-2">
-			<li v-for="d in state.depots" :key="d.name" class="flex items-center gap-2 px-3 py-2 text-sm"><span class="grid h-5 w-5 place-items-center rounded bg-ink-gray-9 text-[10px] text-white">D</span>{{ d.name }}<span class="ml-auto text-xs text-ink-gray-5">{{ d.latitude?.toFixed(4) }}, {{ d.longitude?.toFixed(4) }}</span></li>
+		<ul v-if="state.depots.length" class="divide-y divide-rw-border rounded-xl border border-rw-border">
+			<li v-for="d in state.depots" :key="d.name" class="flex items-center gap-2 px-3 py-2 text-sm"><span class="grid h-5 w-5 place-items-center rounded bg-rw-inverse text-xs text-rw-inverse-ink">D</span>{{ d.name }}<span class="ml-auto text-xs text-rw-ink-3">{{ d.latitude?.toFixed(4) }}, {{ d.longitude?.toFixed(4) }}</span></li>
 		</ul>
-		<div class="space-y-4 rounded-xl border border-outline-gray-2 p-4">
+		<div class="space-y-4 rounded-xl border border-rw-border p-4">
 			<h3 class="text-sm font-semibold">{{ state.depots.length ? 'Add another depot' : 'Add your first depot' }}</h3>
-			<Field label="Name" for="dn"><input id="dn" v-model="form.name" placeholder="North depot" class="w-full rounded-lg border border-outline-gray-3 bg-surface-white px-3 py-2 text-sm" /></Field>
+			<Field label="Name" for="dn"><input id="dn" v-model="form.name" placeholder="North depot" class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm" /></Field>
 			<Field label="Address" hint="Pick a result, then drag the map pin or click to fine-tune."><AddressSearch @pick="(r) => pin(r, r.label)" /></Field>
-			<p v-if="form.lat != null" class="text-xs text-green-700">Pin set at {{ form.lat }}, {{ form.lng }}</p>
-			<button class="rounded-lg bg-surface-gray-3 px-3 py-2 text-sm font-medium hover:bg-surface-gray-4" :disabled="adding" @click="add">{{ adding ? 'Adding…' : 'Add depot' }}</button>
+			<p v-if="form.lat != null" class="text-xs text-rw-green-ink">Pin set at {{ form.lat }}, {{ form.lng }}</p>
+			<button class="rounded-lg bg-rw-surface-3 px-3 py-2 text-sm font-medium hover:bg-rw-surface-3" :disabled="adding" @click="add">{{ adding ? 'Adding…' : 'Add depot' }}</button>
 		</div>
 	</StepFrame>
 </template>

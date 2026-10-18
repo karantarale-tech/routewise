@@ -8,11 +8,12 @@ import { STEPS, useSetup } from '@/stores/setup';
 const route = useRoute();
 const router = useRouter();
 const setup = useSetup();
-const { state, done } = setup;
+const { state, done, status } = setup;
 
 const parts = {
 	welcome: defineAsyncComponent(() => import('./steps/Welcome.vue')),
 	roads: defineAsyncComponent(() => import('./steps/MapRoads.vue')),
+	traffic: defineAsyncComponent(() => import('./steps/Traffic.vue')),
 	depots: defineAsyncComponent(() => import('./steps/Depots.vue')),
 	hours: defineAsyncComponent(() => import('./steps/WorkingDay.vue')),
 	skills: defineAsyncComponent(() => import('./steps/SkillsJobTypes.vue')),
@@ -46,33 +47,36 @@ provide('nav', { next, back, go, index });
 </script>
 
 <template>
-	<div class="grid h-full min-h-0 grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)_minmax(0,38%)]">
-		<nav class="hidden overflow-y-auto border-r border-outline-gray-2 bg-surface-white p-4 lg:block" aria-label="Setup steps">
+	<div class="grid h-full min-h-0 grid-cols-1 lg:grid-cols-[272px_minmax(0,1fr)_minmax(0,36%)]">
+		<nav class="hidden overflow-y-auto border-r border-rw-border bg-rw-surface p-4 lg:block" aria-label="Setup steps">
 			<h1 class="mb-4 text-sm font-semibold">Set up RouteWise</h1>
 			<ol class="space-y-0.5">
 				<li v-for="(s, i) in STEPS" :key="s.id">
-					<button class="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm" :class="s.id === current.id ? 'bg-surface-gray-3 font-medium' : 'hover:bg-surface-gray-2 text-ink-gray-7'" :aria-current="s.id === current.id ? 'step' : undefined" @click="go(s.id)">
-						<span class="grid h-5 w-5 shrink-0 place-items-center rounded-full border text-[10px]" :class="done[s.id] ? 'border-green-600 bg-green-600 text-white' : 'border-outline-gray-4 text-ink-gray-5'">
-							<Icon v-if="done[s.id]" name="check" :size="11" /><template v-else>{{ i + 1 }}</template>
+					<button class="flex w-full items-start gap-3 rounded-lg px-2.5 py-2 text-left text-sm" :class="s.id === current.id ? 'bg-rw-surface-3' : 'hover:bg-rw-surface-2'" :aria-current="s.id === current.id ? 'step' : undefined" @click="go(s.id)">
+						<span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border text-xs" :class="status[s.id].state === 'ok' ? 'border-rw-green-ink bg-green-700 text-white' : status[s.id].state === 'warn' ? 'border-amber-500 bg-amber-500 text-white' : 'border-rw-border text-rw-ink-3'">
+							<Icon v-if="status[s.id].state === 'ok'" name="check" :size="11" /><Icon v-else-if="status[s.id].state === 'warn'" name="alert" :size="11" /><template v-else>{{ i + 1 }}</template>
 						</span>
-						{{ s.label }}
+						<span class="min-w-0 flex-1">
+							<span class="block" :class="s.id === current.id ? 'font-medium text-rw-ink' : 'text-rw-ink-2'">{{ s.label }}</span>
+							<span v-if="status[s.id].summary" class="block truncate text-xs" :class="status[s.id].state === 'warn' ? 'text-rw-amber-ink' : 'text-rw-ink-3'" :title="status[s.id].summary">{{ status[s.id].summary }}</span>
+						</span>
 					</button>
 				</li>
 			</ol>
 		</nav>
 
-		<main class="min-h-0 overflow-y-auto">
+		<main class="min-h-0 min-w-0 overflow-y-auto">
 			<div class="mx-auto max-w-2xl px-5 py-6">
-				<div class="mb-1 flex items-center gap-2 text-xs text-ink-gray-5">
+				<div class="mb-1 flex items-center gap-2 text-xs text-rw-ink-3">
 					Step {{ index + 1 }} of {{ STEPS.length }}
-					<span v-if="state.saving" class="text-ink-gray-4">· Saving…</span>
+					<span v-if="state.saving" class="text-rw-ink-3">· Saving…</span>
 				</div>
-				<div v-if="!state.loaded" class="py-16 text-center text-sm text-ink-gray-5">Loading…</div>
+				<div v-if="!state.loaded" class="py-16 text-center text-sm text-rw-ink-3">Loading…</div>
 				<component :is="parts[current.id]" v-else :key="current.id" />
 			</div>
 		</main>
 
-		<aside class="hidden border-l border-outline-gray-2 lg:block" aria-label="Map preview">
+		<aside class="hidden border-l border-rw-border lg:block" aria-label="Map preview">
 			<PreviewMap :points="preview.points" :shape="preview.shape" :pin="preview.pin" :pickable="preview.pickable" @pick="(p) => preview.onPick?.(p)" />
 		</aside>
 	</div>

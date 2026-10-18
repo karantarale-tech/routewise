@@ -30,16 +30,16 @@ async function next() { await save({ planning_style: style.value, ...Object.from
 <template>
 	<StepFrame title="Planning style" intro="What matters most when jobs are assigned? You can change this for each day on the Dispatch screen." @next="next">
 		<div class="grid gap-2 sm:grid-cols-2">
-			<button v-for="(p, name) in PRESETS" :key="name" class="rounded-xl border p-3 text-left" :class="style === name ? 'border-[#0072B2] bg-blue-50/40' : 'border-outline-gray-2 hover:bg-surface-gray-2'" :aria-pressed="style === name" @click="pick(name)">
-				<span class="block text-sm font-medium">{{ name }}</span><span class="text-xs text-ink-gray-6">{{ p.text }}</span>
+			<button v-for="(p, name) in PRESETS" :key="name" class="rounded-xl border p-3 text-left" :class="style === name ? 'border-rw-accent bg-rw-blue-soft' : 'border-rw-border hover:bg-rw-surface-2'" :aria-pressed="style === name" @click="pick(name)">
+				<span class="block text-sm font-medium">{{ name }}</span><span class="text-xs text-rw-ink-2">{{ p.text }}</span>
 			</button>
 		</div>
-		<button class="text-sm text-[#0072B2] underline" @click="open = !open">{{ open ? 'Hide' : 'Fine-tune with sliders' }}</button>
-		<div v-if="open" class="space-y-4 rounded-xl border border-outline-gray-2 p-4">
+		<button class="text-sm text-rw-accent-text underline" @click="open = !open">{{ open ? 'Hide' : 'Fine-tune with sliders' }}</button>
+		<div v-if="open" class="space-y-4 rounded-xl border border-rw-border p-4">
 			<div v-for="[key, label, hint] in SLIDERS" :key="key">
 				<div class="flex justify-between text-sm"><label :for="key" class="font-medium">{{ label }}</label><span>{{ form[key] }}</span></div>
 				<input :id="key" v-model.number="form[key]" type="range" min="0" max="10" step="1" class="w-full" @input="custom" />
-				<p class="text-xs text-ink-gray-5">{{ hint }}</p>
+				<p class="text-xs text-rw-ink-3">{{ hint }}</p>
 			</div>
 		</div>
 	</StepFrame>

@@ -18,7 +18,7 @@ async function next() {
 	await save({ ...form, work_start: `${form.work_start}:00`, work_end: `${form.work_end}:00`, break_after: `${form.break_after}:00`, break_before: `${form.break_before}:00` }, 'skills');
 	nav.next();
 }
-const input = 'w-full rounded-lg border border-outline-gray-3 bg-surface-white px-3 py-2 text-sm';
+const input = 'w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm';
 </script>
 
 <template>
@@ -31,10 +31,10 @@ const input = 'w-full rounded-lg border border-outline-gray-3 bg-surface-white p
 			<Field label="Break starts no earlier than" for="ba"><input id="ba" v-model="form.break_after" type="time" :class="input" /></Field>
 			<Field label="Break starts no later than" for="bb"><input id="bb" v-model="form.break_before" type="time" :class="input" /></Field>
 		</div>
-		<p v-if="bad()" class="text-sm text-red-700">Check the times: the day must end after it starts, and the break window must end after it starts.</p>
+		<p v-if="bad()" class="text-sm text-rw-red-ink">Check the times: the day must end after it starts, and the break window must end after it starts.</p>
 		<Field label="Holiday list" for="hl" hint="Days on this list are skipped when planning. Weekly days off belong in the holiday list.">
 			<select id="hl" v-model="form.default_holiday_list" :class="input"><option value="">None</option><option v-for="h in state.data.holiday_lists" :key="h" :value="h">{{ h }}</option></select>
-			<a href="/app/holiday-list/new" target="_blank" class="mt-1 inline-block text-xs text-[#0072B2] underline">Create a holiday list</a>
+			<a href="/app/holiday-list/new" target="_blank" class="mt-1 inline-block text-xs text-rw-accent-text underline">Create a holiday list</a>
 		</Field>
 	</StepFrame>
 </template>

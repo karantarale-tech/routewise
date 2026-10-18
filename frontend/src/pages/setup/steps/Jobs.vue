@@ -17,18 +17,18 @@ const options = [
 
 <template>
 	<StepFrame title="Jobs" intro="Jobs are what you plan. Add a few now, or later from Desk." @next="next">
-		<p class="rounded-lg px-3 py-2 text-sm" :class="counts.jobs_open ? 'bg-green-50 text-green-800' : 'bg-surface-gray-2 text-ink-gray-6'">{{ counts.jobs_open }} open job{{ counts.jobs_open === 1 ? '' : 's' }} so far.</p>
+		<p class="rounded-lg px-3 py-2 text-sm" :class="counts.jobs_open ? 'bg-rw-green-soft text-rw-green-ink' : 'bg-rw-surface-2 text-rw-ink-2'">{{ counts.jobs_open }} open job{{ counts.jobs_open === 1 ? '' : 's' }} so far.</p>
 		<div class="grid gap-3 sm:grid-cols-2">
-			<a v-for="o in options" :key="o.title" :href="o.href" target="_blank" rel="noopener" class="rounded-xl border border-outline-gray-2 p-4 hover:bg-surface-gray-2">
-				<span class="block text-sm font-semibold">{{ o.title }}</span><span class="mt-1 block text-xs text-ink-gray-6">{{ o.text }}</span><span class="mt-3 inline-block text-sm text-[#0072B2]">{{ o.cta }} →</span>
+			<a v-for="o in options" :key="o.title" :href="o.href" target="_blank" rel="noopener" class="rounded-xl border border-rw-border p-4 hover:bg-rw-surface-2">
+				<span class="block text-sm font-semibold">{{ o.title }}</span><span class="mt-1 block text-xs text-rw-ink-2">{{ o.text }}</span><span class="mt-3 inline-block text-sm text-rw-accent-text">{{ o.cta }} →</span>
 			</a>
 		</div>
-		<div class="rounded-xl border border-outline-gray-2 p-4">
+		<div class="rounded-xl border border-rw-border p-4">
 			<h3 class="text-sm font-semibold">Jobs from Sales Orders</h3>
-			<p class="mt-1 text-xs text-ink-gray-6">Open a submitted Sales Order and click <b>RouteWise &gt; Create Service Jobs</b>. You get one job for each item line, dated by its delivery date. Pick the job type that gives these jobs their duration and skills.</p>
+			<p class="mt-1 text-xs text-rw-ink-2">Open a submitted Sales Order and click <b>RouteWise &gt; Create Service Jobs</b>. You get one job for each item line, dated by its delivery date. Pick the job type that gives these jobs their duration and skills.</p>
 			<label class="mt-3 block text-sm font-medium" for="djt">Default job type</label>
-			<select id="djt" v-model="jobType" class="mt-1 w-full rounded-lg border border-outline-gray-3 bg-surface-white px-3 py-2 text-sm"><option value="">None (60 minutes, no skills)</option><option v-for="t in jobTypes" :key="t" :value="t">{{ t }}</option></select>
+			<select id="djt" v-model="jobType" class="mt-1 w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"><option value="">None (60 minutes, no skills)</option><option v-for="t in jobTypes" :key="t" :value="t">{{ t }}</option></select>
 		</div>
-		<p class="text-xs text-ink-gray-5">Each job needs an address with a map pin. Addresses you type in Desk are looked up automatically.</p>
+		<p class="text-xs text-rw-ink-3">Each job needs an address with a map pin. Addresses you type in Desk are looked up automatically.</p>
 	</StepFrame>
 </template>
