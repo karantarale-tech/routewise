@@ -27,11 +27,11 @@ function pick(r) {
 
 <template>
 	<div class="relative">
-		<Icon name="search" :size="14" class="pointer-events-none absolute left-3 top-3 text-ink-gray-4" />
-		<input v-model="q" type="search" :placeholder="placeholder" class="w-full rounded-lg border border-outline-gray-3 bg-surface-white py-2 pl-9 pr-3 text-sm" autocomplete="off" aria-label="Address" @input="onInput" />
-		<ul v-if="results.length" class="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-outline-gray-2 bg-surface-white shadow-xl">
-			<li v-for="r in results" :key="r.label + r.lat"><button class="block w-full px-3 py-2 text-left text-sm hover:bg-surface-gray-2" @click="pick(r)">{{ r.label }}</button></li>
+		<Icon name="search" :size="14" class="pointer-events-none absolute left-3 top-3 text-rw-ink-3" />
+		<input v-model="q" type="search" :placeholder="placeholder" class="w-full rounded-lg border border-rw-border bg-rw-surface py-2 pl-9 pr-3 text-sm" autocomplete="off" aria-label="Address" @input="onInput" />
+		<ul v-if="results.length" class="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-rw-border bg-rw-surface shadow-rw-pop">
+			<li v-for="r in results" :key="r.label + r.lat"><button class="block w-full px-3 py-2 text-left text-sm hover:bg-rw-surface-2" @click="pick(r)">{{ r.label }}</button></li>
 		</ul>
-		<p v-else-if="busy" class="mt-1 text-xs text-ink-gray-5">Searching…</p>
+		<p v-else-if="busy" class="mt-1 text-xs text-rw-ink-3">Searching…</p>
 	</div>
 </template>

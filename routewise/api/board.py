@@ -6,7 +6,20 @@
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
+from routewise.planning.collect import traffic_profile
 from routewise.planning.units import to_sec
+
+
+def _attribution():
+	"""Google asks for its name next to its route lines on a map that is not a Google map."""
+	s = frappe.get_cached_doc("RouteWise Settings")
+	return "Route lines © Google" if s.road_engine == "Google Maps" and s.google_draw_routes else ""
+
+
+def _traffic(doc):
+	"""Slow-down periods used on this plan's day, as [start_sec, end_sec, factor]. Empty when traffic is off."""
+	profile = traffic_profile(frappe.get_cached_doc("RouteWise Settings"), doc.plan_date)
+	return profile.as_rows() if profile else []
 
 
 @frappe.whitelist(methods=["GET"])
@@ -20,6 +33,8 @@ def get_board(plan: str):
 		"not_planned": [_not_planned(r) for r in doc.not_planned],
 		"technicians": _technicians(doc),
 		"jobs": _jobs(doc, plan),
+		"traffic": _traffic(doc),
+		"attribution": _attribution(),
 	}
 
 
@@ -45,35 +60,66 @@ def open_plan(date: str, depot: str):
 
 @frappe.whitelist(methods=["GET"])
 def day_strip(start: str | None = None, days: int = 14, depot: str | None = None):
-	"""Per day: job hours vs technician hours, so overloaded days stand out."""
+	"""Per day: job hours vs technician hours, so overloaded days stand out. A few grouped queries, not one per day."""
 	frappe.has_permission("Route Plan", "read", throw=True)
-	start = getdate(start or nowdate())
-	return [_day(add_days(start, i), depot) for i in range(int(days))]
+	first = getdate(start or nowdate())
+	last = add_days(first, min(int(days), 62) - 1)
+	span = ["between", [first, last]]
+	where = {"job_date": span, "status": ["not in", ["Cancelled", "Done", "Could not do"]]}
+	by_depot = {"depot": depot} if depot else {}
+	jobs = {
+		r.job_date: r
+		for r in frappe.get_all(
+			"Service Job",
+			{**where, **by_depot},
+			["job_date", {"COUNT": "name", "as": "jobs"}, {"SUM": "duration_min", "as": "minutes"}],
+			group_by="job_date",
+		)
+	}
+	plans = {
+		p.plan_date: {"name": p.name, "status": p.status}
+		for p in frappe.get_all(
+			"Route Plan", {"plan_date": span, **by_depot}, ["plan_date", "name", "status"]
+		)
+	}
+	techs = frappe.db.count("Technician", {"active": 1, **by_depot})
+	hours = _day_hours()
+	off = _holidays(depot, first, last)
+	out = []
+	for i in range((getdate(last) - first).days + 1):
+		day = add_days(first, i)
+		j = jobs.get(day)
+		out.append(
+			{
+				"date": str(day),
+				"jobs": j.jobs if j else 0,
+				"job_hours": round((j.minutes or 0) / 60, 1) if j else 0,
+				"capacity_hours": 0 if day in off else round(techs * hours, 1),
+				"holiday": day in off,
+				"plan": plans.get(day),
+			}
+		)
+	return out
 
 
-def _day(day, depot):
-	filters = {"job_date": day, "status": ["not in", ["Cancelled", "Done", "Could not do"]]}
-	if depot:
-		filters["depot"] = depot
-	jobs = frappe.get_all("Service Job", filters, ["duration_min"])
-	techs = frappe.get_all("Technician", {"active": 1, **({"depot": depot} if depot else {})}, ["name"])
+def _day_hours():
 	s = frappe.get_cached_doc("RouteWise Settings")
-	hours = (to_sec(s.work_end, 17 * 3600) - to_sec(s.work_start, 8 * 3600)) / 3600 - (
+	return (to_sec(s.work_end, 17 * 3600) - to_sec(s.work_start, 8 * 3600)) / 3600 - (
 		s.break_minutes or 0
 	) / 60
-	plan = frappe.db.get_value(
-		"Route Plan",
-		{"plan_date": day, **({"depot": depot} if depot else {})},
-		["name", "status"],
-		as_dict=True,
+
+
+def _holidays(depot, first, last):
+	"""Dates in the range that are holidays for this depot (or the default list)."""
+	lst = (
+		frappe.db.get_value("Depot", depot, "holiday_list") if depot else None
+	) or frappe.db.get_single_value("RouteWise Settings", "default_holiday_list")
+	if not lst:
+		return set()
+	rows = frappe.get_all(
+		"Holiday", {"parent": lst, "holiday_date": ["between", [first, last]]}, pluck="holiday_date"
 	)
-	return {
-		"date": str(day),
-		"jobs": len(jobs),
-		"job_hours": round(sum(j.duration_min or 0 for j in jobs) / 60, 1),
-		"capacity_hours": round(len(techs) * hours, 1),
-		"plan": plan,
-	}
+	return {getdate(d) for d in rows}
 
 
 def _plan(doc):

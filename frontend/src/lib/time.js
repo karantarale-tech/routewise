@@ -39,6 +39,12 @@ export function addDays(iso, n) {
 	return isoDay(d);
 }
 
+// The Monday of the week that holds this day
+export function mondayOf(iso) {
+	const d = new Date(`${iso}T12:00:00`);
+	return addDays(iso, -((d.getDay() + 6) % 7));
+}
+
 export function fmtDay(iso, opts = { weekday: 'short', day: 'numeric', month: 'short' }) {
 	return new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, opts);
 }

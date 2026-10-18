@@ -31,17 +31,17 @@ async function save() {
 </script>
 
 <template>
-	<div class="flex h-screen flex-col bg-surface-gray-1">
-		<header class="flex flex-wrap items-center gap-3 border-b border-outline-gray-2 bg-surface-white px-4 py-3">
+	<div class="flex h-screen flex-col bg-rw-page">
+		<header class="flex flex-wrap items-center gap-3 border-b border-rw-border bg-rw-surface px-4 py-3">
 			<div class="min-w-0">
 				<h1 class="text-base font-semibold">Set map pin</h1>
-				<p class="truncate text-xs text-ink-gray-5">{{ info?.label || route.query.name }}</p>
+				<p class="truncate text-xs text-rw-ink-3">{{ info?.label || route.query.name }}</p>
 			</div>
 			<div class="ml-auto w-full sm:w-96"><AddressSearch placeholder="Search to jump to a place…" @pick="place" /></div>
-			<button class="rounded-lg bg-[#0072B2] px-4 py-2 text-sm font-medium text-white disabled:opacity-40" :disabled="!pin || saving" @click="save">{{ saving ? 'Saving…' : 'Save pin' }}</button>
+			<button class="rounded-lg bg-rw-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40" :disabled="!pin || saving" @click="save">{{ saving ? 'Saving…' : 'Save pin' }}</button>
 		</header>
-		<p class="px-4 py-2 text-xs text-ink-gray-5">Click the map to place the pin, then drag it to fine-tune. A pin you set here is never changed by automatic lookups.</p>
-		<p v-if="saved" class="mx-4 mb-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">Saved. You can close this tab and return to the form.</p>
+		<p class="px-4 py-2 text-xs text-rw-ink-3">Click the map to place the pin, then drag it to fine-tune. A pin you set here is never changed by automatic lookups.</p>
+		<p v-if="saved" class="mx-4 mb-2 rounded-lg bg-rw-green-soft px-3 py-2 text-sm text-rw-green-ink">Saved. You can close this tab and return to the form.</p>
 		<div class="min-h-0 flex-1"><PreviewMap :pin="pin" :pickable="true" @pick="place" /></div>
 	</div>
 </template>

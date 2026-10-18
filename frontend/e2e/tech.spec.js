@@ -2,20 +2,20 @@
 // For license information, please see license.txt
 
 import { expect, test } from '@playwright/test';
-import { api, creds, ensureDemoPlan, get, login, resetProgress } from './helpers';
+import { creds, findPlannedDay, get, login, resetProgress } from './helpers';
 
-let plan, day;
+let plan, technician;
 
 test.beforeAll(async ({ browser }) => {
 	const context = await browser.newContext();
 	await login(context, creds.manager);
 	const page = await context.newPage();
 	await page.goto('/routewise/dispatch');
-	({ plan, day } = await ensureDemoPlan(page));
-	// Give the first technician the technician login, and publish.
-	await api(page, 'frappe.client.set_value', { doctype: 'Technician', name: 'Demo Anna', fieldname: 'user', value: creds.tech });
-	await api(page, 'routewise.api.plan.publish', { plan });
-	await resetProgress(page, 'Demo Anna');
+	// The technician with the test login must have a published route.
+	({ plan } = await findPlannedDay(page, ['Published']));
+	technician = await get(page, 'frappe.client.get_value', { doctype: 'Technician', fieldname: 'name', filters: { user: creds.tech } }).then((r) => r?.name);
+	expect(technician, 'a technician is linked to the test technician login').toBeTruthy();
+	await resetProgress(page, technician);
 	await context.close();
 });
 
@@ -37,7 +37,7 @@ test('a technician sees only their route and can work through a stop, even offli
 	await page.evaluate(() => window.dispatchEvent(new Event('online')));
 	await expect(page.getByText(/to sync/)).toBeHidden({ timeout: 15_000 });
 	const route = await get(page, 'routewise.api.tech.get_my_route');
-	expect(route.technician).toBe('Demo Anna');
+	expect(route.technician).toBe(technician);
 });
 
 test('a technician cannot read the dispatch board data', async ({ page, context }) => {

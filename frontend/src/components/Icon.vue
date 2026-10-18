@@ -7,6 +7,7 @@ const paths = {
 	'chevron-left': 'm15 18-6-6 6-6',
 	'chevron-right': 'm9 18 6-6-6-6',
 	'chevron-down': 'm6 9 6 6 6-6',
+	'chevron-up': 'm18 15-6-6-6 6',
 	undo: 'M3 7v6h6M3 13a9 9 0 1 0 3-7.7L3 8',
 	redo: 'M21 7v6h-6M21 13a9 9 0 1 1-3-7.7L21 8',
 	lock: 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z',
@@ -29,6 +30,7 @@ const paths = {
 	flag: 'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
 	box: 'M21 8 12 3 3 8v8l9 5 9-5zM3.3 7 12 12l8.7-5M12 22V12',
 	list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+	more: 'M5 12h.01M12 12h.01M19 12h.01',
 	refresh: 'M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5',
 };
 </script>

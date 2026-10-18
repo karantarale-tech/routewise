@@ -21,17 +21,21 @@ const { state, jobIndex, colors } = store;
 const mapRef = ref(null);
 const query = ref('');
 const fullMap = ref(false);
-const showLeft = ref(true), showRight = ref(true), showTimeline = ref(true), showDays = ref(true);
+const narrow = ref(window.innerWidth < 1180);
+const tab = ref('map'); // phone layout shows one pane at a time
+const showTimeline = ref(true), tallTimeline = ref(false), showDays = ref(window.innerWidth >= 1024);
 const showKeys = ref(false);
 const snack = ref(null);
 const forceOffer = ref(null);
 let snackTimer;
 
+const onResize = () => { narrow.value = window.innerWidth < 1180; };
 onMounted(async () => {
 	await store.init();
 	window.addEventListener('keydown', onKey);
+	window.addEventListener('resize', onResize);
 });
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
+onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); });
 
 const hasRoutes = computed(() => state.routes.length > 0);
 const readonly = computed(() => state.busy);
@@ -112,91 +116,114 @@ function onKey(e) {
 	else if (k === '?') showKeys.value = !showKeys.value;
 	else if (e.key === 'Escape') { state.openJob = ''; state.focusTech = ''; state.selected = new Set(); state.scrubSec = null; }
 }
-watch(fullMap, () => setTimeout(() => mapRef.value?.resize(), 50));
-watch([showLeft, showRight, showTimeline], () => setTimeout(() => mapRef.value?.resize(), 50));
+watch([fullMap, showTimeline, tallTimeline, narrow, tab], () => setTimeout(() => mapRef.value?.resize(), 80));
+// A job opened from a list should be seen on the map
+watch(() => state.openJob, (j) => { if (j && narrow.value && tab.value !== 'map') tab.value = 'map'; });
+const tabs = computed(() => [
+	{ id: 'map', label: 'Map' },
+	{ id: 'techs', label: 'Technicians', n: state.technicians.length },
+	{ id: 'np', label: 'Not planned', n: notPlanned.value.length },
+	...(hasRoutes.value ? [{ id: 'timeline', label: 'Timeline' }] : []),
+]);
 
 const scrubOn = computed(() => state.scrubSec != null);
 const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec('10:00'));
 </script>
 
 <template>
-	<div class="flex h-full min-h-0 flex-col">
+	<div class="flex h-full min-h-0 flex-col bg-rw-page">
 		<template v-if="!fullMap">
 			<DispatchToolbar
 				v-model:query="query" :date="state.date" :depot="state.depot" :depots="state.depots" :plan="state.plan" :busy="state.busy" :has-routes="hasRoutes"
+				:narrow="narrow" :show-days="showDays" :show-timeline="showTimeline" :plannable="store.plannableDays.value.length"
 				@day="(n) => store.setDay(addDays(state.date, n))" @depot="(d) => { state.depot = d; store.openDay(); }" @style="setStyle"
 				@run="store.run" @cancel="store.cancel" @publish="store.publish" @undo="undo" @redo="redo" @unlock="store.unlockAll" @search="search" @shortcuts="showKeys = true"
+				@toggle-days="showDays = !showDays" @toggle-timeline="showTimeline = !showTimeline" @plan-days="store.planOtherDays" @redraw="store.redrawRoads"
 			/>
-			<DayStrip v-if="showDays && state.days.length" :days="state.days" :current="state.date" @pick="store.setDay" />
-			<KpiBar :plan="state.plan" :progress="state.progress" :busy="state.busy" />
+			<DayStrip v-if="showDays && state.stripStart" :days="state.days" :current="state.date" :start="state.stripStart" :cols="narrow ? 7 : 14" @pick="store.setDay" @shift="store.setStripStart" />
+			<KpiBar :plan="state.plan" :progress="state.progress" :busy="state.busy" :traffic="state.traffic" />
+			<div v-if="narrow" class="flex gap-1 overflow-x-auto border-b border-rw-border bg-rw-surface px-2 py-1" role="tablist" aria-label="Dispatch panes">
+				<button v-for="t in tabs" :key="t.id" role="tab" :aria-selected="tab === t.id" class="shrink-0 rounded-md px-3 py-1.5 text-sm" :class="tab === t.id ? 'bg-rw-surface-3 font-semibold text-rw-ink' : 'text-rw-ink-2 hover:bg-rw-surface-2'" @click="tab = t.id">
+					{{ t.label }}<span v-if="t.n != null" class="ml-1.5 text-rw-ink-3">{{ t.n }}</span>
+				</button>
+			</div>
 		</template>
 
-		<div v-if="!state.depots.length && !state.loading" class="m-auto max-w-md rounded-2xl border border-outline-gray-2 bg-surface-white p-8 text-center shadow-sm">
-			<Icon name="pin" :size="28" class="mx-auto mb-3 text-[#0072B2]" />
-			<h2 class="text-lg font-semibold">Set up your first depot</h2>
-			<p class="mt-1 text-sm text-ink-gray-6">Technicians start and end their day at a depot. The guided setup takes about 15 minutes.</p>
-			<router-link to="/setup" class="mt-4 inline-block rounded-md bg-[#0072B2] px-4 py-2 text-sm font-medium text-white">Open guided setup</router-link>
+		<div v-if="!state.depots.length && !state.loading" class="m-auto max-w-md rounded-2xl border border-rw-border bg-rw-surface p-8 text-center">
+			<Icon name="pin" :size="28" class="mx-auto mb-3 text-rw-accent-text" />
+			<h2 class="text-lg font-semibold text-rw-ink">Set up your first depot</h2>
+			<p class="mt-1 text-sm text-rw-ink-2">Technicians start and end their day at a depot. The guided setup takes about 15 minutes.</p>
+			<router-link to="/setup" class="mt-4 inline-block rounded-md bg-rw-accent px-4 py-2 text-sm font-medium text-white">Open guided setup</router-link>
 		</div>
 
 		<div v-else class="flex min-h-0 flex-1">
-			<aside v-if="showLeft && !fullMap" class="w-[300px] shrink-0 overflow-hidden border-r border-outline-gray-2 bg-surface-gray-1">
+			<aside v-if="!fullMap && (narrow ? tab === 'techs' : true)" class="shrink-0 overflow-hidden border-r border-rw-border bg-rw-page" :class="narrow ? 'w-full' : 'w-[300px] xl:w-[344px]'">
 				<TechnicianRail :technicians="state.technicians" :routes="state.routes" :colors="colors" :jobs="jobIndex" :focus-tech="state.focusTech" :open-job="state.openJob" :hover-job="state.hoverJob" :readonly="readonly"
 					@focus="(t) => (state.focusTech = t)" @open-job="(j) => (state.openJob = j)" @drop="drop" @lock="lock" @hover-job="(j) => (state.hoverJob = j)" />
 			</aside>
 
-			<div class="relative min-w-0 flex-1">
+			<div v-show="!narrow || tab === 'map' || fullMap" class="relative min-w-0 flex-1">
 				<RouteMap
 					ref="mapRef" :routes="state.routes" :unplanned="store.unplannedJobs.value" :colors="colors" :technicians="state.technicians" :depot="state.plan?.depot_point"
-					:focus-tech="state.focusTech" :open-job="state.openJob" :hover-job="state.hoverJob" :positions="positions" :road-source="state.plan?.road_source" :best-position="store.bestPosition"
+					:focus-tech="state.focusTech" :open-job="state.openJob" :hover-job="state.hoverJob" :positions="positions" :road-source="state.plan?.road_source" :attribution="state.attribution" :best-position="store.bestPosition"
 					@open-job="(j) => (state.openJob = j)" @hover-job="(j) => (state.hoverJob = j)" @drop="drop" @select="onSelectBox" @focus-tech="(t) => (state.focusTech = t)"
 				/>
 				<JobCard :job="openJobData" :stop="openStop" :tech="openTech" :technicians="state.technicians" :colors="colors" :readonly="readonly"
 					@close="state.openJob = ''" @lock="(v) => lock(open, v)" @remove="drop({ job: open, tech: null })" @move="(t) => drop({ job: open, tech: t, position: -1 })" />
 
-				<div v-if="empty" class="absolute left-1/2 top-6 z-10 -translate-x-1/2 rounded-xl border border-outline-gray-2 bg-surface-white px-5 py-3 text-center text-sm shadow-lg">
-					No jobs for this day. <a :href="`/app/service-job/new?job_date=${state.date}`" target="_blank" class="font-medium text-[#0072B2] underline">Add a job</a>
+				<div v-if="empty" class="absolute left-1/2 top-4 z-10 -translate-x-1/2 glass rounded-xl px-5 py-3 text-center text-sm text-rw-ink">
+					No jobs for this day. <a :href="`/app/service-job/new?job_date=${state.date}`" target="_blank" class="font-medium text-rw-accent-text underline">Add a job</a>
 				</div>
 
-				<div v-if="hasRoutes" class="absolute bottom-9 right-14 z-10 flex items-center gap-2 rounded-full border border-outline-gray-2 bg-surface-white px-3 py-1.5 text-xs shadow-lg">
-					<button class="font-medium" :aria-pressed="scrubOn" @click="toggleScrub"><Icon name="clock" :size="14" class="mr-1 inline" />{{ scrubOn ? fmtTime(state.scrubSec) : 'Where is everyone?' }}</button>
-					<input v-if="scrubOn" v-model.number="state.scrubSec" type="range" min="21600" max="75600" step="300" class="w-40" aria-label="Time of day" />
+				<div v-if="hasRoutes && !(narrow && open)" class="absolute left-3 top-3 z-10 flex items-center gap-2 glass rounded-full px-3 py-1.5 text-sm text-rw-ink">
+					<button class="flex items-center gap-1.5 font-medium" :aria-pressed="scrubOn" @click="toggleScrub"><Icon name="clock" :size="14" />{{ scrubOn ? fmtTime(state.scrubSec) : 'Where is everyone?' }}</button>
+					<input v-if="scrubOn" v-model.number="state.scrubSec" type="range" min="21600" max="75600" step="300" class="w-36" aria-label="Time of day" />
 				</div>
 
 				<div class="absolute right-3 top-3 z-10 flex gap-1.5">
-					<button class="grid h-8 w-8 place-items-center rounded-md border border-outline-gray-2 bg-surface-white shadow" :aria-label="fullMap ? 'Exit full map' : 'Full map'" title="Full map (F)" @click="fullMap = !fullMap"><Icon name="expand" /></button>
-					<button v-if="!fullMap" class="grid h-8 w-8 place-items-center rounded-md border border-outline-gray-2 bg-surface-white shadow" aria-label="Fit all routes" title="Fit all" @click="mapRef?.fit()"><Icon name="route" /></button>
+					<button class="glass grid h-9 w-9 place-items-center rounded-md text-rw-ink" :aria-label="fullMap ? 'Exit full map' : 'Full map'" title="Full map (F)" @click="fullMap = !fullMap"><Icon name="expand" /></button>
+					<button v-if="!fullMap" class="glass grid h-9 w-9 place-items-center rounded-md text-rw-ink" aria-label="Fit all routes" title="Fit all routes" @click="mapRef?.fit()"><Icon name="route" /></button>
 				</div>
 
 				<Transition name="fade">
-					<div v-if="snack" class="absolute bottom-16 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full bg-ink-gray-9 px-4 py-2 text-sm text-surface-white shadow-xl" role="status">
-						{{ snack.text }}
-						<button class="font-semibold text-blue-300 hover:underline" @click="undo(); snack = null">Undo</button>
+					<div v-if="snack" class="absolute bottom-14 left-1/2 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-3 glass-dark rounded-full px-4 py-2 text-sm" role="status">
+						<span class="min-w-0 truncate">{{ snack.text }}</span>
+						<button class="shrink-0 font-semibold text-rw-inverse-link hover:underline" @click="undo(); snack = null">Undo</button>
 					</div>
 				</Transition>
 			</div>
 
-			<aside v-if="showRight && !fullMap" class="w-[300px] shrink-0 overflow-hidden border-l border-outline-gray-2 bg-surface-gray-1">
+			<aside v-if="!fullMap && (narrow ? tab === 'np' : true)" class="shrink-0 overflow-hidden border-l border-rw-border bg-rw-page" :class="narrow ? 'w-full' : 'w-[300px] xl:w-[344px]'">
 				<NotPlannedPanel :items="notPlanned" :jobs="jobIndex" :colors="colors" :readonly="readonly" @open-job="(j) => (state.openJob = j)" @put="put" @drop="drop" @fix="fixAddress" />
 			</aside>
 		</div>
 
-		<section v-if="showTimeline && !fullMap && hasRoutes" class="h-[250px] shrink-0 border-t border-outline-gray-2 bg-surface-white" aria-label="Timeline">
-			<Timeline :date="state.date" :routes="state.routes" :technicians="state.technicians" :colors="colors" :jobs="jobIndex" :open-job="state.openJob" :scrub-sec="state.scrubSec"
-				@open-job="(j) => (state.openJob = j)" @move="drop" @scrub="(s) => (state.scrubSec = s)" />
+		<section v-if="!fullMap && hasRoutes && (narrow ? tab === 'timeline' : showTimeline)" class="flex shrink-0 flex-col border-t border-rw-border bg-rw-surface" :class="narrow ? 'min-h-0 flex-1' : tallTimeline ? 'h-[58vh]' : 'h-[clamp(200px,32vh,320px)]'" aria-label="Timeline">
+			<header v-if="!narrow" class="flex h-8 shrink-0 items-center gap-3 border-b border-rw-border px-3 text-xs text-rw-ink-3">
+				<span class="font-semibold text-rw-ink-2">Timeline</span>
+				<span class="flex items-center gap-1.5"><i class="inline-block h-2.5 w-4 rounded-sm bg-rw-surface-2 ring-1 ring-rw-border" />Working hours</span>
+				<span class="flex items-center gap-1.5"><i class="inline-block h-2.5 w-4 rounded-sm bg-rw-red-soft ring-1 ring-rw-border" />Overtime</span>
+				<span v-if="state.traffic.length" class="flex items-center gap-1.5"><i class="inline-block h-2.5 w-4 rounded-sm bg-rw-amber-soft ring-1 ring-rw-border" />Rush hour</span>
+				<button class="ml-auto grid h-6 w-6 place-items-center rounded hover:bg-rw-surface-2" :aria-label="tallTimeline ? 'Make the timeline smaller' : 'Make the timeline taller'" :title="tallTimeline ? 'Smaller' : 'Taller'" @click="tallTimeline = !tallTimeline"><Icon :name="tallTimeline ? 'chevron-down' : 'chevron-up'" :size="14" /></button>
+			</header>
+			<div class="min-h-0 flex-1">
+				<Timeline :date="state.date" :routes="state.routes" :technicians="state.technicians" :colors="colors" :jobs="jobIndex" :open-job="state.openJob" :scrub-sec="state.scrubSec" :traffic="state.traffic"
+					@open-job="(j) => (state.openJob = j)" @move="drop" @scrub="(s) => (state.scrubSec = s)" @focus="(t) => (state.focusTech = state.focusTech === t ? '' : t)" />
+			</div>
 		</section>
 
 		<Dialog v-model="showKeys" :options="{ title: 'Keyboard shortcuts', size: 'sm' }">
 			<template #body-content>
-				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm text-rw-ink">
 					<template v-for="[k, d] in [['← →', 'Previous / next day'], ['/', 'Search jobs'], ['P', 'Plan the day'], ['R', 'Re-plan (keeps locked jobs)'], ['F', 'Full map'], ['Ctrl+Z', 'Undo'], ['Ctrl+Shift+Z', 'Redo'], ['Shift + drag', 'Select jobs on the map'], ['Esc', 'Clear focus and selection']]" :key="k">
-						<dt class="font-mono text-xs"><kbd class="rounded border border-outline-gray-3 px-1.5 py-0.5">{{ k }}</kbd></dt><dd>{{ d }}</dd>
+						<dt><kbd class="rounded border border-rw-border px-1.5 py-0.5 font-mono text-xs">{{ k }}</kbd></dt><dd>{{ d }}</dd>
 					</template>
 				</dl>
 			</template>
 		</Dialog>
 		<Dialog :model-value="!!forceOffer" :options="{ title: 'This breaks a rule', size: 'sm', actions: [{ label: 'Do it anyway', variant: 'solid', theme: 'red', onClick: force }] }" @update:model-value="forceOffer = null">
 			<template #body-content>
-				<p class="text-sm text-ink-gray-7">The move is not allowed as planned. As a manager you can override it. The override is logged on the plan.</p>
+				<p class="text-sm text-rw-ink-2">The move is not allowed as planned. As a manager you can override it. The override is logged on the plan.</p>
 			</template>
 		</Dialog>
 	</div>

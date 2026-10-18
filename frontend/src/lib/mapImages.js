@@ -11,6 +11,14 @@ function canvas(draw) {
 	return c.getContext('2d').getImageData(0, 0, SIZE, SIZE);
 }
 
+function textColor(hex) {
+	const [r, g, b] = [1, 3, 5].map((i) => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	});
+	return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#111' : '#fff';
+}
+
 function disc(ctx, fill, ring = '#fff', lineWidth = 3) {
 	ctx.beginPath();
 	ctx.arc(SIZE / 2, SIZE / 2, SIZE / 2 - 3, 0, Math.PI * 2);
@@ -32,7 +40,7 @@ function label(ctx, text, color = '#fff', px = 20) {
 export const stopImage = (color, n, locked) =>
 	canvas((ctx) => {
 		disc(ctx, color, locked ? '#111' : '#fff', locked ? 4 : 3);
-		label(ctx, String(n), '#fff', n > 9 ? 17 : 20);
+		label(ctx, String(n), textColor(color), n > 9 ? 17 : 20);
 	});
 
 export const plannedLessImage = () =>

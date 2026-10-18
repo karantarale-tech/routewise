@@ -9,7 +9,7 @@ import { colorFor } from '@/lib/colors';
 import { along } from '@/lib/geo';
 import { decode } from '@/lib/polyline';
 import { useSocket } from '@/lib/socket';
-import { addDays, isoDay, toSec } from '@/lib/time';
+import { addDays, isoDay, mondayOf, toSec } from '@/lib/time';
 
 const state = reactive({
 	date: isoDay(new Date()),
@@ -20,6 +20,9 @@ const state = reactive({
 	notPlanned: [],
 	technicians: [],
 	jobs: [],
+	traffic: [],
+	stripStart: '',
+	attribution: '',
 	loading: false,
 	busy: false, // a plan run or edit is in progress
 	progress: null, // {phase, pct}
@@ -43,11 +46,14 @@ const onRoute = computed(() => new Set(state.routes.flatMap((r) => r.stops.filte
 const unplannedJobs = computed(() => state.jobs.filter((j) => !onRoute.value.has(j.name) && j.status !== 'Cancelled'));
 const revision = computed(() => state.plan?.revision ?? 0);
 const solving = computed(() => state.plan?.status === 'Planning');
+// Other days that have jobs but no plan yet
+const plannableDays = computed(() => state.days.filter((d) => d.jobs > 0 && d.date !== state.date && (!d.plan || ['Draft', 'Failed'].includes(d.plan.status))));
 
 async function init() {
 	const q = new URLSearchParams(window.location.search);
 	if (q.get('date')) state.date = q.get('date');
 	if (q.get('depot')) state.depot = q.get('depot');
+	state.stripStart = mondayOf(state.date);
 	state.depots = await call('routewise.api.board.depots', {}, { get: true });
 	state.depot = state.depot || window.default_depot || state.depots[0]?.name || '';
 	listen();
@@ -78,6 +84,8 @@ async function load(name = state.plan?.name) {
 	state.notPlanned = b.not_planned;
 	state.technicians = b.technicians;
 	state.jobs = b.jobs;
+	state.traffic = b.traffic || [];
+	state.attribution = b.attribution || '';
 	state.busy = b.plan.status === 'Planning';
 	if (!state.busy) state.progress = null;
 	subscribe(b.plan.name);
@@ -111,9 +119,35 @@ function syncPolling() {
 async function refreshDays() {
 	state.days = await call(
 		'routewise.api.board.day_strip',
-		{ start: addDays(state.date, -3), days: 14, depot: state.depot },
+		{ start: state.stripStart || mondayOf(state.date), days: 28, depot: state.depot },
 		{ get: true },
 	);
+	watchDays();
+}
+
+// While other days are being planned, keep the strip fresh.
+let dayTimer = null;
+function watchDays() {
+	const planning = state.days.some((d) => d.plan?.status === 'Planning');
+	if (planning && !dayTimer) dayTimer = setInterval(refreshDays, 5000);
+	else if (!planning && dayTimer) { clearInterval(dayTimer); dayTimer = null; }
+}
+
+async function planOtherDays() {
+	const dates = plannableDays.value.map((d) => d.date);
+	if (!dates.length) return;
+	try {
+		const started = await call('routewise.api.plan.run_days', { depot: state.depot, dates });
+		toast.success(`Planning ${started.length} day${started.length === 1 ? '' : 's'}. The day strip shows progress.`);
+		await refreshDays();
+	} catch (e) {
+		toast.error(e.message);
+	}
+}
+
+function setStripStart(iso) {
+	state.stripStart = iso;
+	refreshDays();
 }
 
 function setDay(iso) {
@@ -139,6 +173,16 @@ async function run(mode) {
 }
 
 const cancel = () => call('routewise.api.plan.cancel', { plan: state.plan.name });
+
+async function redrawRoads() {
+	try {
+		await call('routewise.api.plan.redraw_roads', { plan: state.plan.name });
+		toast.info('Redrawing the roads. This takes a moment.');
+		setTimeout(load, 8000);
+	} catch (e) {
+		toast.error(e.message);
+	}
+}
 
 async function publish() {
 	try {
@@ -251,6 +295,6 @@ function pointAt(route, sec) {
 
 export const usePlan = () => ({
 	state, jobIndex, colors, unplannedJobs, onRoute, revision, solving,
-	init, openDay, load, setDay, run, cancel, publish, unlockAll,
+	plannableDays, planOtherDays, redrawRoads, setStripStart, init, openDay, load, setDay, run, cancel, publish, unlockAll,
 	move, remove, setLocked, undo, redo, bestPosition, positionsAt,
 });

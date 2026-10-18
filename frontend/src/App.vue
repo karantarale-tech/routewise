@@ -16,24 +16,24 @@ const links = computed(() => [
 
 <template>
 	<FrappeUIProvider>
-		<div class="flex h-screen flex-col bg-surface-gray-1 text-ink-gray-8">
-			<header v-if="showNav" class="flex h-12 shrink-0 items-center gap-6 border-b border-outline-gray-2 bg-surface-white px-4">
+		<div class="flex h-screen flex-col bg-rw-page text-rw-ink">
+			<header v-if="showNav" class="flex h-12 shrink-0 items-center gap-2 border-b border-rw-border bg-rw-surface px-3 sm:gap-6 sm:px-4">
 				<router-link to="/" class="flex items-center gap-2 font-semibold tracking-tight">
-					<span class="grid h-6 w-6 place-items-center rounded-md bg-[#0072B2] text-white"><Icon name="route" :size="14" /></span>
-					RouteWise
+					<span class="grid h-6 w-6 place-items-center rounded-md bg-rw-accent text-white"><Icon name="route" :size="14" /></span>
+					<span class="hidden sm:inline">RouteWise</span>
 				</router-link>
 				<nav class="flex gap-1" aria-label="Main">
 					<router-link
 						v-for="l in links" :key="l.to" :to="l.to"
-						class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-ink-gray-6 hover:bg-surface-gray-2"
-						active-class="!bg-surface-gray-3 !text-ink-gray-9 font-medium"
+						class="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-rw-ink-2 hover:bg-rw-surface-2 sm:px-3"
+						active-class="!bg-rw-surface-3 !text-rw-ink font-medium"
 					>
-						<Icon :name="l.icon" /> {{ l.label }}
+						<Icon :name="l.icon" /> <span>{{ l.label }}</span>
 					</router-link>
 				</nav>
-				<div class="ml-auto flex items-center gap-2">
-					<a href="/app/routewise" class="rounded-md px-2 py-1 text-xs text-ink-gray-5 hover:bg-surface-gray-2">Open Desk</a>
-					<button class="grid h-8 w-8 place-items-center rounded-md hover:bg-surface-gray-2" :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'" @click="toggleTheme">
+				<div class="ml-auto flex shrink-0 items-center gap-1">
+					<a href="/app/routewise" class="rounded-md px-2 py-1 text-xs text-rw-ink-3 hover:bg-rw-surface-2">Desk</a>
+					<button class="grid h-9 w-9 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2" :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'" @click="toggleTheme">
 						<Icon :name="dark ? 'sun' : 'moon'" :size="16" />
 					</button>
 				</div>

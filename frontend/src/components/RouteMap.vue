@@ -1,7 +1,7 @@
 <script setup>
 import maplibregl from 'maplibre-gl';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { boot } from '@/lib/boot';
+import { BasemapAttribution, basemap, styleFor, transformRequest } from '@/lib/basemap';
 import { PRIORITY_STYLE } from '@/lib/colors';
 import { bounds, distanceToLine } from '@/lib/geo';
 import { arrowImage, depotImage, homeImage, imageOptions, plannedLessImage, stopImage } from '@/lib/mapImages';
@@ -11,7 +11,7 @@ import { dark } from '@/lib/theme';
 
 const props = defineProps({
 	routes: Array, unplanned: Array, colors: Object, technicians: Array, depot: Array,
-	focusTech: String, openJob: String, hoverJob: String, positions: Array, roadSource: String,
+	focusTech: String, openJob: String, hoverJob: String, positions: Array, roadSource: String, attribution: String,
 	bestPosition: Function,
 });
 const emit = defineEmits(['open-job', 'hover-job', 'drop', 'select', 'focus-tech']);
@@ -22,11 +22,12 @@ const dragInfo = ref(null); // {job, x, y, tech, preview}
 const box = ref(null);
 let map, loaded = false, paths = {}, popup;
 
-const styleUrl = () => (dark.value ? boot.map.dark : boot.map.light);
-
-onMounted(() => {
-	map = new maplibregl.Map({ container: el.value, style: styleUrl(), center: [0, 20], zoom: 2, attributionControl: { compact: true }, boxZoom: false });
+onMounted(async () => {
+	const style = await styleFor(dark.value);
+	if (!el.value) return;
+	map = new maplibregl.Map({ container: el.value, style, center: [0, 20], zoom: 2, attributionControl: false, transformRequest, boxZoom: false });
 	el.value.__map = map; // lets end-to-end tests find pin positions
+	map.addControl(new BasemapAttribution(), 'bottom-right'); // first, so it is the lowest in the corner
 	map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), 'bottom-right');
 	map.on('style.load', () => { loaded = true; addImages(); addSources(); sync(); });
 	map.on('styleimagemissing', (e) => makeStopImage(e.id));
@@ -35,7 +36,8 @@ onMounted(() => {
 });
 onBeforeUnmount(() => map?.remove());
 
-watch(dark, () => map?.setStyle(styleUrl()));
+const restyle = async () => { if (map) map.setStyle(await styleFor(dark.value)); };
+watch([dark, () => basemap.version], restyle);
 watch(() => [props.routes, props.unplanned, props.colors, props.focusTech, props.openJob, props.depot, props.technicians], () => loaded && sync(), { deep: true });
 watch(() => props.positions, () => loaded && setData('scrub', scrubFeatures()));
 watch(() => props.openJob, (j) => { if (j) flyToJob(j); });
@@ -271,13 +273,18 @@ const effect = computed(() => {
 	<div class="relative h-full w-full overflow-hidden">
 		<div ref="el" class="absolute inset-0" role="application" aria-label="Map of today's routes" />
 		<div ref="tooltip" class="hidden" />
-		<div v-if="box" class="pointer-events-none absolute border-2 border-[#0072B2] bg-[#0072B2]/10" :style="{ left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' }" />
-		<div v-if="dragInfo" class="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[130%] rounded-full bg-ink-gray-9 px-3 py-1 text-xs font-medium text-surface-white shadow-lg" :style="{ left: dragInfo.x + 'px', top: dragInfo.y + 'px' }">
+		<div v-if="box" class="pointer-events-none absolute border-2 border-rw-accent bg-rw-accent/10" :style="{ left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' }" />
+		<div v-if="dragInfo" class="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[130%] rounded-full bg-rw-inverse px-3 py-1 text-xs font-medium text-rw-inverse-ink shadow-rw-pop" :style="{ left: dragInfo.x + 'px', top: dragInfo.y + 'px' }">
 			{{ dragInfo.job }}
-			<span v-if="effect" :class="effect.bad ? 'text-red-300' : 'text-green-300'"> · {{ effect.text }}</span>
+			<span v-if="effect" :class="effect.bad ? 'text-rw-inverse-red' : 'text-rw-inverse-green'"> · {{ effect.text }}</span>
 		</div>
-		<div v-if="roadSource === 'Partly estimated'" class="absolute left-3 top-3 flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-1.5 text-xs text-amber-900 shadow">
-			Travel times are estimates. Connect a road service in Setup for real roads.
+		<div v-if="roadSource === 'Times only'" class="glass absolute left-1/2 top-14 z-10 max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-lg px-3 py-1.5 text-xs text-rw-ink-2">
+			Travel times are real. Route lines are straight, because the road service gives times only.
+		</div>
+		<div v-if="basemap.notice" class="glass-amber absolute bottom-12 left-1/2 z-10 max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-lg px-3 py-1.5 text-xs">{{ basemap.notice }}</div>
+		<div v-if="attribution" class="glass absolute bottom-9 left-3 z-10 rounded-md px-2 py-0.5 text-[11px] text-rw-ink-2">{{ attribution }}</div>
+		<div v-if="roadSource === 'Partly estimated'" class="absolute left-1/2 top-14 z-10 max-w-[calc(100%-1.5rem)] -translate-x-1/2 glass-amber rounded-lg px-3 py-1.5 text-xs">
+			Some roads are drawn as estimates. Use the ... menu > Redraw roads when the road service is back.
 		</div>
 	</div>
 </template>

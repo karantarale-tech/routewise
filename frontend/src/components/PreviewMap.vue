@@ -2,7 +2,7 @@
 // Small map used by the setup page: shows depots, a test route, and lets the user click to place a pin.
 import maplibregl from 'maplibre-gl';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { boot } from '@/lib/boot';
+import { BasemapAttribution, basemap, styleFor, transformRequest } from '@/lib/basemap';
 import { bounds } from '@/lib/geo';
 import { decode } from '@/lib/polyline';
 import { dark } from '@/lib/theme';
@@ -12,14 +12,17 @@ const emit = defineEmits(['pick']);
 const el = ref(null);
 let map, ready = false, pinMarker;
 
-onMounted(() => {
-	map = new maplibregl.Map({ container: el.value, style: dark.value ? boot.map.dark : boot.map.light, center: [0, 20], zoom: 1.5, attributionControl: { compact: true } });
+onMounted(async () => {
+	const style = await styleFor(dark.value);
+	if (!el.value) return;
+	map = new maplibregl.Map({ container: el.value, style, center: [0, 20], zoom: 1.5, attributionControl: false, transformRequest });
+	map.addControl(new BasemapAttribution(), 'bottom-right');
 	map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
 	map.on('style.load', () => { ready = true; draw(); });
 	map.on('click', (e) => props.pickable && emit('pick', { lat: e.lngLat.lat, lng: e.lngLat.lng }));
 });
 onBeforeUnmount(() => map?.remove());
-watch(dark, () => map?.setStyle(dark.value ? boot.map.dark : boot.map.light));
+watch([dark, () => basemap.version], async () => { if (map) map.setStyle(await styleFor(dark.value)); });
 watch(() => [props.points, props.shape, props.pin], () => ready && draw(), { deep: true });
 
 function draw() {
@@ -47,7 +50,7 @@ function set(id, features) {
 
 <template>
 	<!-- The map element keeps a fixed class: Vue must not rewrite the classes MapLibre adds to it. -->
-	<div class="h-full w-full" :class="pickable ? 'cursor-crosshair' : ''" role="img" aria-label="Map preview">
+	<div class="h-full w-full" :class="pickable ? 'cursor-crosshair' : ''" role="region" aria-label="Map preview">
 		<div ref="el" class="h-full w-full" />
 	</div>
 </template>

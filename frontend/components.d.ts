@@ -19,6 +19,7 @@ declare module 'vue' {
     Icon: typeof import('./src/components/Icon.vue')['default']
     JobCard: typeof import('./src/components/JobCard.vue')['default']
     KpiBar: typeof import('./src/components/KpiBar.vue')['default']
+    MoreMenu: typeof import('./src/components/MoreMenu.vue')['default']
     NotPlannedPanel: typeof import('./src/components/NotPlannedPanel.vue')['default']
     PreviewMap: typeof import('./src/components/PreviewMap.vue')['default']
     RouteMap: typeof import('./src/components/RouteMap.vue')['default']

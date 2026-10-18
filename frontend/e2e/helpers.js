@@ -3,10 +3,12 @@
 
 import { expect } from '@playwright/test';
 
+// Logins for the test site. The large US demo data creates these (see docs/testing.md).
 export const creds = {
-	manager: process.env.RW_E2E_MANAGER || 'rwtest.manager@example.com',
-	tech: process.env.RW_E2E_TECH || 'rwtest.tech@example.com',
-	password: process.env.RW_E2E_PASSWORD || 'Rw-test-9f3k!x',
+	manager: process.env.RW_E2E_MANAGER || 'rw.manager@test16.local',
+	dispatcher: process.env.RW_E2E_DISPATCHER || 'rw.dispatcher@test16.local',
+	tech: process.env.RW_E2E_TECH || 'rw.tech1@test16.local',
+	password: process.env.RW_E2E_PASSWORD || 'Rw-test16-Pass!1',
 };
 
 export async function login(context, user) {
@@ -18,7 +20,7 @@ export async function login(context, user) {
 export async function api(page, method, args = {}) {
 	return page.evaluate(async ([m, a]) => {
 		const res = await fetch(`/api/method/${m}`, {
-			method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': window.csrf_token || '' }, body: JSON.stringify(a),
+			method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': window.csrf_token || (window.frappe && frappe.csrf_token) || '' }, body: JSON.stringify(a),
 		});
 		return (await res.json()).message;
 	}, [method, args]);
@@ -31,25 +33,21 @@ export async function get(page, method, args = {}) {
 	}, [method, args]);
 }
 
-// Make sure the demo day exists and is planned. Returns its date.
-export async function ensureDemoPlan(page) {
-	let state = await get(page, 'routewise.api.setup.get_state');
-	if (!state.demo_data_loaded) await api(page, 'routewise.api.setup.load_demo');
+// The first day that has a plan in one of the given states. Works with any data set that has planned days.
+export async function findPlannedDay(page, states = ['Planned', 'Published']) {
 	const depots = await get(page, 'routewise.api.board.depots');
-	const days = await get(page, 'routewise.api.board.day_strip', { start: new Date().toISOString().slice(0, 10), days: 14, depot: 'Demo Depot' });
-	const day = days.find((d) => d.jobs > 0).date;
-	const plan = await api(page, 'routewise.api.board.open_plan', { date: day, depot: depots[0].name });
-	const board = await get(page, 'routewise.api.board.get_board', { plan });
-	if (!board.routes.length) {
-		await api(page, 'routewise.api.plan.run', { plan, mode: 'full' });
-		await expect.poll(async () => (await get(page, 'routewise.api.board.get_board', { plan })).plan.status, { timeout: 60_000 }).toBe('Planned');
+	const start = new Date().toISOString().slice(0, 10);
+	for (const depot of depots) {
+		const days = await get(page, 'routewise.api.board.day_strip', { start, days: 28, depot: depot.name });
+		const hit = days.find((d) => d.jobs > 0 && d.plan && states.includes(d.plan.status));
+		if (hit) return { day: hit.date, depot: depot.name, plan: hit.plan.name };
 	}
-	return { day, plan };
+	throw new Error('No planned day found. Load the large US demo data first.');
 }
 
 export const revision = async (page, plan) => (await get(page, 'routewise.api.board.get_board', { plan })).plan.revision;
 
-// Put a technician's route back to "nothing done yet", so a test can run again.
+// Put a technician's routes back to "nothing done yet", so a test can run again.
 export async function resetProgress(page, technician) {
 	const routes = await get(page, 'frappe.client.get_list', { doctype: 'Technician Route', filters: { technician }, fields: ['name'], limit_page_length: 50 });
 	for (const { name } of routes) {

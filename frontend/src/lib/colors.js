@@ -4,16 +4,28 @@
 // Colour-blind-safe palette, readable on light and dark maps.
 export const PALETTE = [
 	'#0072B2', '#E69F00', '#009E73', '#D55E00', '#CC79A7', '#56B4E9',
-	'#8E6C8A', '#2E8B57', '#B8860B', '#C0392B', '#5D6D7E', '#1ABC9C',
+	'#8E6C8A', '#278050', '#B8860B', '#C0392B', '#5D6D7E', '#1ABC9C',
 ];
+
+// Black or white text, whichever reads better on this background colour (WCAG relative luminance)
+export function textOn(hex) {
+	const [r, g, b] = [1, 3, 5].map((i) => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	});
+	const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	const onBlack = (L + 0.05) / 0.0556; // contrast of #111111 on this colour
+	const onWhite = 1.05 / (L + 0.05);
+	return onBlack > onWhite ? '#111111' : '#ffffff';
+}
 
 export const colorFor = (index, own) => own || PALETTE[index % PALETTE.length];
 
 export const PRIORITY_STYLE = {
-	Low: { label: 'Low', cls: 'text-ink-gray-5' },
-	Normal: { label: 'Normal', cls: 'text-ink-gray-7' },
-	High: { label: 'High', cls: 'text-ink-amber-3' },
-	Urgent: { label: 'Urgent', cls: 'text-ink-red-3' },
+	Low: { label: 'Low', cls: 'text-rw-ink-3' },
+	Normal: { label: 'Normal', cls: 'text-rw-ink-2' },
+	High: { label: 'High', cls: 'text-rw-amber-ink' },
+	Urgent: { label: 'Urgent', cls: 'text-rw-red-ink' },
 };
 
 // Plain words for reason codes, shown in the Not planned panel.

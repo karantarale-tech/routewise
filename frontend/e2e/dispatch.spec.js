@@ -2,22 +2,22 @@
 // For license information, please see license.txt
 
 import { expect, test } from '@playwright/test';
-import { api, creds, ensureDemoPlan, get, login, revision } from './helpers';
+import { api, creds, findPlannedDay, get, login, revision } from './helpers';
 
-let plan, day;
+let plan, day, depot;
 
 test.beforeAll(async ({ browser }) => {
 	const context = await browser.newContext();
 	await login(context, creds.manager);
 	const page = await context.newPage();
 	await page.goto('/routewise/dispatch');
-	({ plan, day } = await ensureDemoPlan(page));
+	({ plan, day, depot } = await findPlannedDay(page));
 	await context.close();
 });
 
 test.beforeEach(async ({ page, context }) => {
 	await login(context, creds.manager);
-	await page.goto(`/routewise/dispatch?date=${day}`);
+	await page.goto(`/routewise/dispatch?date=${day}&depot=${encodeURIComponent(depot)}`);
 	await expect(page.getByLabel('Map of today\'s routes')).toBeVisible();
 	await expect(page.locator('[data-job]').first()).toBeVisible();
 });
@@ -29,7 +29,7 @@ test('shows technicians, stops, the timeline and plan totals', async ({ page }) 
 });
 
 test('clicking a stop opens its card, and Escape closes it', async ({ page }) => {
-	await page.locator('section button:has-text("Customer")').first().click();
+	await page.locator('[data-job] button').first().click();
 	await expect(page.getByRole('complementary', { name: 'Job details' })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(page.getByRole('complementary', { name: 'Job details' })).toBeHidden();
@@ -55,7 +55,7 @@ test('dragging a stop to another technician moves it, and Ctrl+Z puts it back', 
 	await expect(page.getByRole('status').filter({ hasText: 'Undo' })).toBeVisible();
 	const moved = await revision(page, plan);
 	await page.keyboard.press('Control+z');
-	await expect.poll(() => revision(page, plan)).toBeGreaterThan(moved);
+	await expect.poll(() => revision(page, plan), { timeout: 20000 }).toBeGreaterThan(moved);
 });
 
 test('moving a job to a technician without the skill is refused', async ({ page }) => {

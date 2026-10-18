@@ -7,30 +7,168 @@
 @tailwind components;
 @tailwind utilities;
 
+/* One set of solid colors for the whole app. Nothing here is translucent. */
+:root {
+	--rw-page: #f5f6f8;
+	--rw-surface: #ffffff;
+	--rw-surface-2: #eff1f4;
+	--rw-surface-3: #e2e6eb;
+	--rw-border: #d3d9e0;
+	--rw-ink: #1a1d21;
+	--rw-ink-2: #3f4651;
+	--rw-ink-3: #5b6470;
+	--rw-accent: #0072b2;
+	--rw-accent-text: #005f94;
+	--rw-blue-soft: #e4f0f8;
+	--rw-blue-ink: #004f7c;
+	--rw-green-soft: #e1f3e8;
+	--rw-green-ink: #146035;
+	--rw-amber-soft: #fcefd0;
+	--rw-amber-ink: #744500;
+	--rw-red-soft: #fce6e3;
+	--rw-red-ink: #a02a1f;
+	--rw-inverse: #1a1d21;
+	--rw-inverse-ink: #ffffff;
+	--rw-inverse-link: #86c9f2;
+	--rw-inverse-red: #ffaaa2;
+	--rw-inverse-green: #86e0a8;
+	--rw-scroll: #c3cad3;
+	/* Tinted glass for floating elements: blurred, tinted, and never below about 78 % opaque so text stays readable */
+	--rw-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(222, 238, 250, 0.8));
+	--rw-glass-amber: linear-gradient(135deg, rgba(255, 248, 227, 0.92), rgba(252, 232, 178, 0.84));
+	--rw-glass-dark: linear-gradient(135deg, rgba(26, 29, 33, 0.9), rgba(16, 48, 72, 0.86));
+	--rw-glass-edge: rgba(24, 44, 64, 0.14);
+	--rw-glass-shine: rgba(255, 255, 255, 0.75);
+	--rw-glass-shadow: 0 8px 28px rgba(15, 30, 50, 0.18);
+}
+
+html[data-theme='dark'] {
+	--rw-page: #111316;
+	--rw-surface: #1b1e23;
+	--rw-surface-2: #242830;
+	--rw-surface-3: #2f343d;
+	--rw-border: #3b414b;
+	--rw-ink: #eceef1;
+	--rw-ink-2: #c1c7d0;
+	--rw-ink-3: #9ba4b0;
+	--rw-accent: #0072b2;
+	--rw-accent-text: #62b4e6;
+	--rw-blue-soft: #12324a;
+	--rw-blue-ink: #92cdf1;
+	--rw-green-soft: #12382a;
+	--rw-green-ink: #83dca6;
+	--rw-amber-soft: #402f0e;
+	--rw-amber-ink: #f3c86f;
+	--rw-red-soft: #462020;
+	--rw-red-ink: #f5a79f;
+	--rw-inverse: #eceef1;
+	--rw-inverse-ink: #111316;
+	--rw-inverse-link: #00507f;
+	--rw-inverse-red: #a02a1f;
+	--rw-inverse-green: #146035;
+	--rw-scroll: #4b535f;
+	--rw-glass: linear-gradient(135deg, rgba(40, 45, 54, 0.86), rgba(20, 52, 78, 0.8));
+	--rw-glass-amber: linear-gradient(135deg, rgba(70, 52, 16, 0.9), rgba(52, 38, 10, 0.84));
+	--rw-glass-dark: linear-gradient(135deg, rgba(236, 238, 241, 0.92), rgba(190, 220, 240, 0.88));
+	--rw-glass-edge: rgba(255, 255, 255, 0.14);
+	--rw-glass-shine: rgba(255, 255, 255, 0.12);
+	--rw-glass-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
 html { font-family: 'InterVariable', Inter, system-ui, sans-serif; }
 html[data-theme='dark'] { color-scheme: dark; }
 html[data-theme='light'] { color-scheme: light; }
+body { background: var(--rw-page); color: var(--rw-ink); }
 
-/* Map popups follow the theme */
-.maplibregl-popup-content { @apply rounded-lg p-0 shadow-xl; background: var(--rw-card, #fff); color: var(--rw-ink, #111); }
-html[data-theme='dark'] .maplibregl-popup-content { --rw-card: #1b1b1b; --rw-ink: #eee; }
-html[data-theme='dark'] .maplibregl-popup-tip { border-top-color: #1b1b1b; border-bottom-color: #1b1b1b; }
+/* Form controls follow the theme, so a search box is never bright white in dark mode */
+input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea {
+	background: var(--rw-surface);
+	color: var(--rw-ink);
+	border-color: var(--rw-border);
+}
+input::placeholder, textarea::placeholder { color: var(--rw-ink-3); opacity: 1; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+	outline: 2px solid var(--rw-accent-text);
+	outline-offset: 1px;
+}
+select option { background: var(--rw-surface); color: var(--rw-ink); }
 
-/* Timeline theme */
-.vis-timeline { border: 0; font-family: inherit; }
-.vis-item { border-radius: 6px; border-width: 1px; font-size: 11px; }
-.vis-item.vis-selected { box-shadow: 0 0 0 2px #0072B2; }
-.vis-item.drive { background: rgba(120, 120, 120, 0.18); border-color: transparent; color: transparent; }
-.vis-item.brk { background: repeating-linear-gradient(45deg, #9993, #9993 4px, transparent 4px, transparent 8px); border-color: #9996; color: #666; }
-.vis-item.late { border-color: #c0392b; box-shadow: inset 0 0 0 1px #c0392b; }
-.vis-panel.vis-background .vis-group { border-color: rgba(128, 128, 128, 0.2); }
-.vis-label { font-size: 12px; font-weight: 500; }
-html[data-theme='dark'] .vis-time-axis .vis-text { color: #bbb; }
-html[data-theme='dark'] .vis-label, html[data-theme='dark'] .vis-labelset .vis-label { color: #ddd; }
-html[data-theme='dark'] .vis-panel.vis-center, html[data-theme='dark'] .vis-panel.vis-left { border-color: #333; }
+/* Glass: floating panels over the map */
+.glass, .glass-amber, .glass-dark {
+	background: var(--rw-glass);
+	-webkit-backdrop-filter: blur(16px) saturate(1.5);
+	backdrop-filter: blur(16px) saturate(1.5);
+	border: 1px solid var(--rw-glass-edge);
+	box-shadow: inset 0 1px 0 var(--rw-glass-shine), var(--rw-glass-shadow);
+}
+.glass-amber { background: var(--rw-glass-amber); color: var(--rw-amber-ink); }
+.glass-dark { background: var(--rw-glass-dark); color: var(--rw-inverse-ink); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+	.glass { background: var(--rw-surface); }
+	.glass-amber { background: var(--rw-amber-soft); }
+	.glass-dark { background: var(--rw-inverse); }
+}
 
-/* Stop pins on the map are drawn as map layers; this is only for DOM markers */
-.rw-pulse { animation: rw-pulse 1.6s ease-out infinite; }
-@keyframes rw-pulse { 0% { box-shadow: 0 0 0 0 rgba(0, 114, 178, .5); } 100% { box-shadow: 0 0 0 14px rgba(0, 114, 178, 0); } }
+/* Base map attribution: Google asks for its name and data copyright in full, never covered by anything else */
+.rw-attrib { display: flex; align-items: center; gap: 6px; max-width: min(72vw, 560px); margin: 0 10px 10px 0 !important; padding: 2px 8px; border: 1px solid var(--rw-border); border-radius: 6px; background: var(--rw-surface); color: var(--rw-ink-2); font-size: 11px; line-height: 18px; }
+.rw-attrib a { color: inherit; text-decoration: underline; }
+.rw-attrib img { height: 18px; width: auto; }
+.rw-attrib strong { color: var(--rw-ink); }
 
-@media (prefers-reduced-motion: reduce) { .rw-pulse { animation: none; } * { scroll-behavior: auto !important; } }
+/* Map: glass controls, popups and attribution */
+.maplibregl-ctrl-group { background: var(--rw-glass); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); border: 1px solid var(--rw-glass-edge); box-shadow: inset 0 1px 0 var(--rw-glass-shine), var(--rw-glass-shadow); }
+.maplibregl-ctrl-group button { background: transparent; }
+.maplibregl-ctrl-group button + button { border-top: 1px solid var(--rw-border); }
+html[data-theme='dark'] .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
+.maplibregl-ctrl-attrib { background: var(--rw-glass) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: var(--rw-ink-2) !important; border: 1px solid var(--rw-glass-edge); border-radius: 6px; }
+.maplibregl-ctrl-attrib a { color: var(--rw-ink-2) !important; }
+.maplibregl-ctrl-attrib-button { background-color: transparent !important; }
+html[data-theme='dark'] .maplibregl-ctrl-attrib-button { filter: invert(1); }
+.maplibregl-popup-content { padding: 6px 10px; border-radius: 8px; background: var(--rw-inverse); color: var(--rw-inverse-ink); font-size: 12px; font-weight: 600; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--rw-inverse); }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--rw-inverse); }
+
+/* Scrollbars: thin and themed everywhere. Strips that scroll sideways hide it and use arrow buttons. */
+* { scrollbar-width: thin; scrollbar-color: var(--rw-scroll) transparent; }
+.rw-noscroll { scrollbar-width: none; }
+.rw-noscroll::-webkit-scrollbar { display: none; }
+
+/* Timeline: one row per technician, solid bars, no overlaps */
+.vis-timeline { border: 0; font-family: inherit; background: var(--rw-surface); color: var(--rw-ink); }
+.vis-panel.vis-center, .vis-panel.vis-left, .vis-panel.vis-top, .vis-panel.vis-bottom { border-color: var(--rw-border); }
+.vis-time-axis .vis-text { color: var(--rw-ink-3) !important; font-size: 11px; padding-left: 4px; }
+.vis-time-axis .vis-grid.vis-minor { border-color: transparent; }
+.vis-time-axis .vis-grid.vis-major { border-color: var(--rw-surface-3); }
+.vis-panel.vis-background .vis-group, .vis-foreground .vis-group, .vis-labelset .vis-label { border-color: var(--rw-surface-3) !important; }
+.vis-labelset .vis-label { background: var(--rw-surface); color: var(--rw-ink); font-size: 13px; }
+.vis-labelset .vis-label .vis-inner { padding: 0 10px; }
+.vis-labelset .vis-label:hover { background: var(--rw-surface-2); cursor: pointer; }
+.tl-name { color: var(--rw-ink); display: flex; align-items: center; gap: 8px; min-width: 150px; height: 100%; }
+.tl-name i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.tl-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.tl-n.muted { color: var(--rw-ink-3); font-weight: 400; }
+.tl-name em { font-style: normal; font-size: 11px; color: var(--rw-ink-3); flex: none; }
+
+.vis-item { border: 0; border-radius: 6px; font-size: 12px; background: transparent; color: inherit; }
+.vis-item.job { height: 24px; }
+.vis-item.job .vis-item-content { padding: 0; }
+.tl-job { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; }
+.tl-seq { font-weight: 700; flex: none; }
+.tl-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-lock { flex: none; margin-right: -2px; }
+.vis-item.vis-selected { box-shadow: 0 0 0 2px var(--rw-ink); }
+.vis-item.late { box-shadow: inset 0 0 0 2px var(--rw-red-ink); }
+.vis-item.drive, .vis-item.brk { height: 24px; background: transparent; border: 0; }
+.vis-item.drive .vis-item-content, .vis-item.brk .vis-item-content { display: flex; align-items: center; height: 24px; padding: 0; }
+.tl-line { flex: 1; height: 2px; border-radius: 2px; background: var(--rw-scroll); }
+.tl-brk { flex: 1; height: 16px; line-height: 14px; padding: 0 6px; border: 1px dashed var(--rw-ink-3); border-radius: 5px; color: var(--rw-ink-3); font-size: 11px; overflow: hidden; }
+.vis-item.vis-background.shift { background: var(--rw-surface-2); }
+.vis-item.vis-background.traffic { background: repeating-linear-gradient(135deg, var(--rw-amber-soft) 0 3px, transparent 3px 9px); }
+.vis-item.vis-background.ot { background: var(--rw-red-soft); }
+.vis-custom-time { background: var(--rw-accent-text); width: 2px; }
+.vis-tooltip { background: var(--rw-inverse); color: var(--rw-inverse-ink); border-radius: 6px; border: 0; padding: 6px 10px; font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+
+.rw-primary { background: var(--rw-accent) !important; color: #fff !important; }
+.rw-primary:hover { filter: brightness(1.1); }
