@@ -25,3 +25,8 @@ def hms(seconds):
 
 def minutes(seconds):
 	return round(seconds / 60)
+
+
+def auto_time_limit(jobs, technicians):
+	"""Seconds the solver may think. Bigger days need more, but nobody should wait more than two minutes."""
+	return min(120, max(10, round(8 + 0.35 * jobs + 0.5 * technicians)))

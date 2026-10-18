@@ -13,6 +13,7 @@ from routewise.planning import weights as W
 from routewise.planning.checks import UNREACHABLE
 from routewise.planning.insert import explain
 from routewise.planning.model import DAY, NotPlanned, Solution
+from routewise.planning.repair import repair
 from routewise.planning.timing import time_route
 
 
@@ -52,7 +53,7 @@ class OrToolsSolver:
 		ix = np.array(self.locs)
 		groups, evaluators = {}, []
 		for v, tech in enumerate(self.p.techs):
-			key = (tech.profile, tech.speed_factor)
+			key = (tech.profile, tech.speed_factor, self.p.traffic_factor(tech))
 			if key not in groups:
 				groups[key] = self._travel_matrix(tech, ix)
 			travel = groups[key]
@@ -66,7 +67,7 @@ class OrToolsSolver:
 	def _travel_matrix(self, tech, ix):
 		sec, _ = self.p.matrices[tech.profile]
 		m = np.minimum(np.array(sec, dtype=np.int64), UNREACHABLE)
-		return (m[np.ix_(ix, ix)] * tech.speed_factor).astype(np.int64)
+		return (m[np.ix_(ix, ix)] * tech.speed_factor * self.p.traffic_factor(tech)).astype(np.int64)
 
 	def _cost_matrix(self, v, tech, travel, w):
 		cost = (travel * w.driving).astype(np.int64)
@@ -117,7 +118,13 @@ class OrToolsSolver:
 		interval = solver.FixedDurationIntervalVar(
 			rule.earliest, rule.latest, rule.duration, False, f"break{v}"
 		)
-		self.time.SetBreakIntervalsOfVehicle([interval], v, self.service)
+		self.time.SetBreakIntervalsOfVehicle([interval], v, self._visit_durations())
+
+	def _visit_durations(self):
+		"""Service time of each routing INDEX (not node): a break may not overlap a visit.
+
+		OR-Tools numbers indexes differently from nodes when there is more than one vehicle."""
+		return [self.service[self.manager.IndexToNode(i)] for i in range(self.routing.Size())]
 
 	def _add_job_counter(self):
 		units = [0] * (2 * self.T) + [1] * len(self.jobs)
@@ -178,4 +185,5 @@ class OrToolsSolver:
 		routes = [time_route(self.p, t, order[t.id], locked) for t in self.p.techs]
 		planned = {j for ids in order.values() for j in ids}
 		dropped = [NotPlanned(j.id, "DOES_NOT_FIT") for j in self.jobs if j.id not in planned]
-		return Solution(routes, explain(self.p, routes, dropped), objective)
+		fixed = repair(self.p, Solution(routes, dropped, objective))
+		return Solution(fixed.routes, explain(self.p, fixed.routes, fixed.not_planned), objective)

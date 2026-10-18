@@ -118,3 +118,109 @@ class TestInsertAndLocks(UnitTestCase):
 			jobs,
 		)
 		self.assertEqual({r.tech_id: r.job_ids for r in sol.routes}["tr"], ["big"])
+
+
+class TestRepair(UnitTestCase):
+	"""A saved route must never break a hard rule, even if the solver and the timing code disagree."""
+
+	def problem(self, jobs, techs):
+		from routewise.planning.model import Problem
+		from routewise.tests.helpers import matrices
+
+		problem = Problem(techs, jobs, matrices(LINE), Weights())
+		from routewise.planning.checks import filter_jobs
+
+		filter_jobs(problem)
+		return problem
+
+	def test_a_missed_window_is_removed_and_reported(self):
+		from routewise.planning.model import Solution
+		from routewise.planning.repair import repair
+		from routewise.planning.timing import time_route
+
+		early = job("early", 1, duration=2 * H, window=(8 * H, 9 * H))
+		late = job("late", 2, duration=H, window=(9 * H, 9 * H + 600))  # cannot start in time after "early"
+		problem = self.problem([early, late], [tech("A")])
+		bad = Solution([time_route(problem, problem.techs[0], ["early", "late"])], [])
+		fixed = repair(problem, bad)
+		self.assertEqual(blocking(check_route(problem, fixed.routes[0])), [])
+		self.assertEqual(planned_ids(fixed), {"early"})
+		self.assertEqual([n.job_id for n in fixed.not_planned], ["late"])
+
+	def test_the_dropped_job_goes_to_another_technician_if_it_fits(self):
+		from routewise.planning.model import Solution
+		from routewise.planning.repair import repair
+		from routewise.planning.timing import time_route
+
+		early = job("early", 1, duration=2 * H, window=(8 * H, 9 * H))
+		late = job("late", 2, duration=H, window=(9 * H, 9 * H + 600))
+		problem = self.problem([early, late], [tech("A"), tech("B")])
+		bad = Solution(
+			[
+				time_route(problem, problem.techs[0], ["early", "late"]),
+				time_route(problem, problem.techs[1], []),
+			],
+			[],
+		)
+		fixed = repair(problem, bad)
+		self.assertEqual(planned_ids(fixed), {"early", "late"})
+		self.assertEqual(fixed.not_planned, [])
+
+	def test_a_good_solution_is_untouched(self):
+		from routewise.planning.model import Solution
+		from routewise.planning.repair import repair
+		from routewise.planning.timing import time_route
+
+		problem = self.problem([job("a", 1), job("b", 2)], [tech("A")])
+		good = Solution([time_route(problem, problem.techs[0], ["a", "b"])], [])
+		self.assertIs(repair(problem, good), good)
+
+	def test_a_break_is_taken_while_waiting_for_a_window(self):
+		"""The solver gets this break for free. The timing code must not add 30 minutes."""
+		from routewise.planning.timing import time_route
+
+		rule = BreakRule(12 * H, 13 * H + 1800, 1800)
+		windowed = job("w", 1, duration=H, window=(13 * H, 14 * H))
+		problem = self.problem([windowed], [tech("A", break_rule=rule)])
+		route = time_route(problem, problem.techs[0], ["w"])
+		stop = next(s for s in route.stops if s.kind == "job")
+		self.assertEqual(stop.start, 13 * H)  # on time, not 13:30
+		self.assertEqual(len([s for s in route.stops if s.kind == "break"]), 1)
+
+
+class TestSolverMatchesTiming(UnitTestCase):
+	"""Without the repair step, solved routes must already pass the rules after re-timing."""
+
+	def scenario(self, seed):
+		import random
+
+		rng = random.Random(seed)
+		rule = BreakRule(12 * H, 13 * H + 1800, 1800)
+		techs = [tech(f"T{i}", rng.choice([0, 1, 2]), break_rule=rule, max_overtime=H) for i in range(3)]
+		jobs = []
+		for k in range(14):
+			window = None
+			if rng.random() < 0.35:
+				start = rng.choice([8, 9, 10, 11, 13, 14])
+				window = (start * H, (start + 3) * H + 1800)
+			jobs.append(
+				job(
+					f"J{k}",
+					rng.randint(1, 5),
+					duration=rng.choice([45, 60, 90, 120, 180]) * 60,
+					window=window,
+				)
+			)
+		return techs, jobs
+
+	def test_no_route_breaks_a_rule_when_retimed(self):
+		from unittest import mock
+
+		bad = []
+		for seed in range(6):
+			techs, jobs = self.scenario(seed)
+			with mock.patch("routewise.planning.solver.repair", side_effect=lambda problem, sol: sol):
+				problem, sol = plan(LINE, techs, jobs, limit=1)
+			for route in sol.routes:
+				bad += [(seed, route.tech_id, v.code) for v in blocking(check_route(problem, route))]
+		self.assertEqual(bad, [])

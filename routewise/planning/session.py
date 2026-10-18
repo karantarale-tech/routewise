@@ -8,7 +8,7 @@ import frappe
 from routewise.planning import checks
 from routewise.planning.collect import collect
 from routewise.planning.model import NotPlanned
-from routewise.roads import factory
+from routewise.roads import factory, status
 from routewise.roads.matrix import MatrixBuilder
 
 
@@ -42,9 +42,17 @@ def fetch_matrices(got, s):
 	"""Road matrices per vehicle profile. Returns 'Roads' or 'Partly estimated'."""
 	engine, est = factory.get_engine(s), factory.get_estimator(s)
 	estimated = engine is None
+	errors = []
 	for profile in {t.profile for t in got.problem.techs}:
 		builder = MatrixBuilder(engine, factory.cache_prefix(engine, profile, s), est)
 		result = builder.build(got.points, profile)
 		got.problem.matrices[profile] = (result.seconds, result.metres)
 		estimated |= bool(result.estimated_pairs)
-	return "Partly estimated" if estimated else "Roads"
+		errors += result.errors
+		if engine and not result.estimated_pairs:
+			status.learn_estimates(got.points, result.seconds, result.metres)
+	if engine:
+		status.record(not errors, errors[0] if errors else "Road times received.")
+	if estimated:
+		return "Partly estimated"
+	return "Times only" if engine is not None and not engine.draws_routes else "Roads"

@@ -70,6 +70,7 @@ class Problem:
 	# technician id -> ordered job ids, for warm start and locks
 	initial_routes: dict = field(default_factory=dict)
 	locked_order: dict = field(default_factory=dict)
+	traffic: object = None  # TrafficProfile or None
 
 	def job(self, job_id):
 		return next(j for j in self.jobs if j.id == job_id)
@@ -77,9 +78,17 @@ class Problem:
 	def tech(self, tech_id):
 		return next(t for t in self.techs if t.id == tech_id)
 
-	def travel(self, tech, a, b):
+	def travel(self, tech, a, b, depart=None):
+		"""Seconds from a to b. With a departure time and a traffic profile, rush hours make it longer."""
 		sec, _ = self.matrices[tech.profile]
-		return int(sec[a][b] * tech.speed_factor)
+		free = sec[a][b] * tech.speed_factor
+		if depart is not None and self.traffic:
+			return self.traffic.drive(depart, free)
+		return int(free)
+
+	def traffic_factor(self, tech):
+		"""One average slow-down for the technician's working day. The solver cannot see the clock."""
+		return self.traffic.average(tech.shift_start, tech.shift_end) if self.traffic else 1.0
 
 	def metres(self, tech, a, b):
 		_, dist = self.matrices[tech.profile]

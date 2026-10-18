@@ -115,3 +115,15 @@ class Progress:
 
 	def _send(self, event, data):
 		frappe.publish_realtime(event, data, doctype="Route Plan", docname=self.plan)
+
+
+def redraw_roads(plan_name):
+	"""Draw the road shapes again, without planning. Used after the road service was down or over its limit."""
+	frappe.db.set_value(
+		"Route Plan",
+		plan_name,
+		"road_source",
+		factory.lines_source(shapes.draw_routes(plan_name)),
+	)
+	frappe.db.commit()
+	Progress(plan_name).done("Planned")

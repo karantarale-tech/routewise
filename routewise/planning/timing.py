@@ -40,6 +40,8 @@ class RouteTimer:
 		start = arrive
 		if job.window and start < job.window[0]:
 			start = job.window[0]
+		if self._break_fits_in_wait(arrive, start):
+			self._break_during_wait(job, arrive)
 		stop = Stop(
 			"job",
 			job.id,
@@ -57,13 +59,39 @@ class RouteTimer:
 		self._add(stop)
 		self.t, self.loc = stop.finish, job.loc
 
+	def _break_fits_in_wait(self, arrive, start):
+		"""The solver takes the break for free while a technician waits for a time window. Do the same."""
+		if not self.break_pending:
+			return False
+		rule = self.tech.break_rule
+		begin = max(arrive, rule.earliest)
+		return begin <= rule.latest and begin + rule.duration <= start
+
+	def _break_during_wait(self, job, arrive):
+		rule = self.tech.break_rule
+		begin = max(arrive, rule.earliest)
+		self._add(
+			Stop(
+				"break",
+				loc=job.loc,
+				arrive=arrive,
+				start=begin,
+				finish=begin + rule.duration,
+				wait=begin - arrive,
+			)
+		)
+		self.break_pending = False
+
 	def _maybe_break_before(self, job):
 		"""Take the break now if the next stop would end after the latest break start."""
 		if not self.break_pending:
 			return
 		rule = self.tech.break_rule
 		drive, _ = self._leg(job.loc)
-		start = max(self.t + drive, job.window[0] if job.window else 0)
+		arrive = self.t + drive
+		start = max(arrive, job.window[0] if job.window else 0)
+		if self._break_fits_in_wait(arrive, start):
+			return  # taken at the next job, during its wait
 		if self.t >= rule.earliest or start + job.duration > rule.latest:
 			self._take_break()
 
@@ -99,7 +127,7 @@ class RouteTimer:
 		r.overtime = max(0, end.arrive - self.tech.shift_end)
 
 	def _leg(self, loc):
-		return self.p.travel(self.tech, self.loc, loc), self.p.metres(self.tech, self.loc, loc)
+		return self.p.travel(self.tech, self.loc, loc, self.t), self.p.metres(self.tech, self.loc, loc)
 
 	def _add(self, stop):
 		self.route.stops.append(stop)

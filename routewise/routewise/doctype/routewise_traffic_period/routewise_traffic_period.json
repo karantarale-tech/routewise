@@ -1,0 +1,18 @@
+{
+ "doctype": "DocType",
+ "name": "RouteWise Traffic Period",
+ "module": "RouteWise",
+ "engine": "InnoDB",
+ "istable": 1,
+ "editable_grid": 1,
+ "fields": [
+  {"fieldname": "start_time", "fieldtype": "Time", "label": "From", "reqd": 1, "in_list_view": 1, "columns": 2},
+  {"fieldname": "end_time", "fieldtype": "Time", "label": "To", "reqd": 1, "in_list_view": 1, "columns": 2},
+  {"fieldname": "factor", "fieldtype": "Float", "label": "Slow-down (x)", "precision": "2", "default": "1.3", "reqd": 1, "in_list_view": 1, "columns": 2, "description": "1.3 means drives take 30 % longer than at free flow."},
+  {"fieldname": "source", "fieldtype": "Data", "label": "Source", "read_only": 1, "in_list_view": 1, "columns": 2}
+ ],
+ "field_order": ["start_time", "end_time", "factor", "source"],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

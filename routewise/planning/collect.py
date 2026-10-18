@@ -9,7 +9,8 @@ from frappe.utils import get_datetime, getdate
 
 from routewise.planning import weights as W
 from routewise.planning.model import BreakRule, Job, NotPlanned, Problem, Technician, Weights
-from routewise.planning.units import to_sec
+from routewise.planning.traffic import TrafficProfile
+from routewise.planning.units import auto_time_limit, to_sec
 
 PRIORITY = {"Low": 1, "Normal": 2, "High": 3, "Urgent": 4}
 PLANNABLE = ("Open", "Planned", "Scheduled")
@@ -24,6 +25,20 @@ class Collected:
 		self.points = []  # [(lat, lng)] indexed by location
 		self.early = []  # NotPlanned found while collecting (no pin, ...)
 		self.notes = {}  # technician id -> note shown on the plan
+
+
+def traffic_profile(settings, day):
+	"""The slow-downs to plan with on this day, or None when traffic is off (or the day is a weekend)."""
+	if (settings.get("traffic_mode") or "Off") == "Off":
+		return None
+	if settings.get("traffic_weekdays_only") and getdate(day).weekday() >= 5:
+		return None
+	rows = [
+		(to_sec(r.start_time, None), to_sec(r.end_time, None), r.factor)
+		for r in settings.get("traffic_periods") or []
+	]
+	profile = TrafficProfile.build(rows)
+	return profile if profile.periods else None
 
 
 def collect(plan, settings):
@@ -42,7 +57,14 @@ class Collector:
 		techs = self._technicians()
 		jobs = self._jobs({t.id for t in techs})
 		weights = self._weights()
-		self.out.problem = Problem(techs, jobs, {}, weights, time_limit=self.plan.time_limit_sec or 30)
+		self.out.problem = Problem(
+			techs,
+			jobs,
+			{},
+			weights,
+			time_limit=self.plan.time_limit_sec or auto_time_limit(len(jobs), len(techs)),
+		)
+		self.out.problem.traffic = traffic_profile(self.s, self.day)
 		self.out.problem.locked_order, self.out.problem.initial_routes = self._existing_routes()
 		return self.out
 
