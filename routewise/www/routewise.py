@@ -6,6 +6,8 @@
 import frappe
 from frappe.utils import get_system_timezone
 
+from routewise.api.maps import map_config
+
 no_cache = 1
 sitemap = 0
 
@@ -45,12 +47,7 @@ def get_boot():
 			"is_technician": "RouteWise Technician" in roles,
 			"setup_complete": bool(s.setup_complete),
 			"default_depot": s.default_depot,
-			"map": {
-				"light": s.tile_style_url_override
-				or f"https://tiles.openfreemap.org/styles/{(s.map_style or 'Positron').lower()}",
-				"dark": s.tile_style_url_override
-				or f"https://tiles.openfreemap.org/styles/{(s.dark_map_style or 'Dark').lower()}",
-			},
+			"map": map_config(s),
 			"units": s.units or "km",
 			"time_format": s.time_format or "24 h",
 			"socketio_port": frappe.conf.socketio_port or 9000,
