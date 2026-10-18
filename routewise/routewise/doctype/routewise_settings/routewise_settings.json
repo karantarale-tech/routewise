@@ -504,18 +504,6 @@
    "hidden": 1
   },
   {
-   "fieldname": "demo_data_loaded",
-   "fieldtype": "Check",
-   "label": "Demo Data Loaded",
-   "hidden": 1
-  },
-  {
-   "fieldname": "demo_registry",
-   "fieldtype": "Long Text",
-   "label": "Demo Registry",
-   "hidden": 1
-  },
-  {
    "fieldname": "check_stock",
    "fieldtype": "Check",
    "label": "Check Stock",
@@ -622,8 +610,6 @@
   "read_hrms_leave",
   "setup_complete",
   "setup_step",
-  "demo_data_loaded",
-  "demo_registry",
   "check_stock"
  ],
  "issingle": 1

@@ -35,7 +35,7 @@ You need Frappe and ERPNext version 16. HRMS is not required.
 
 ## First use
 
-1. Open the guided setup. Pick **Explore with demo data** to look around, or enter your own depot, technicians, and jobs.
+1. Open the guided setup. Enter your own depot, technicians, and jobs. The setup page shows what is already saved and what needs attention.
 2. Open **Dispatch**, pick a day, and click **Plan day**.
 3. Move jobs if needed. Click **Publish** when the plan is ready.
 4. Technicians open `/routewise/tech` on their phone.
@@ -58,7 +58,7 @@ yarn dev                   # Vite dev server, needs bench start
 yarn build                 # builds into routewise/public/frontend
 ```
 
-Run the tests on a test site, not on a site with real data. See [the testing guide](docs/testing.md) for the browser tests and the large US demo data:
+Run the tests on a test site, not on a site with real data. See [the testing guide](docs/testing.md).
 
 ```
 bench --site <test-site> run-tests --app routewise

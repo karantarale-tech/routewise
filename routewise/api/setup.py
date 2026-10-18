@@ -16,7 +16,7 @@ from routewise.roads.google_meter import Meter
 from routewise.roads.openrouteservice import OpenRouteService
 from routewise.roads.osrm import OSRM
 from routewise.roads.valhalla import Valhalla
-from routewise.setup import demo
+from routewise.setup.places import CENTERS
 from routewise.setup.templates import TEMPLATES
 
 PASSWORDS = ("ors_api_key", "google_api_key")
@@ -114,7 +114,6 @@ def get_state():
 		},
 		"setup_complete": s.setup_complete,
 		"setup_step": s.setup_step,
-		"demo_data_loaded": s.demo_data_loaded,
 		"hrms_installed": "hrms" in frappe.get_installed_apps(),
 		"templates": list(TEMPLATES),
 		"counts": counts(),
@@ -294,38 +293,6 @@ def save_depot(name: str, lat: float, lng: float, address_text: str = "", wareho
 
 
 @frappe.whitelist(methods=["POST"])
-def load_demo():
-	require_manager()
-	return demo.load()
-
-
-@frappe.whitelist(methods=["POST"])
-def load_large_demo():
-	"""20 US technicians and 15 days of jobs, planned. Runs in the background and takes several minutes."""
-	require_manager()
-	if frappe.db.get_single_value("RouteWise Settings", "demo_data_loaded"):
-		frappe.throw(_("Demo data is already loaded. Remove it first."))
-	frappe.enqueue(
-		"routewise.setup.demo_large.run", queue="long", timeout=7200, job_id="rw_large_demo", deduplicate=True
-	)
-	return {"started": True}
-
-
-@frappe.whitelist(methods=["POST"])
-def remove_large_demo():
-	require_manager()
-	frappe.enqueue("routewise.setup.demo_large.remove", queue="long", timeout=3600)
-	return {"started": True}
-
-
-@frappe.whitelist(methods=["POST"])
-def remove_demo():
-	require_manager()
-	demo.remove()
-	return {"ok": True}
-
-
-@frappe.whitelist(methods=["POST"])
 def complete():
 	require_manager()
 	frappe.db.set_single_value("RouteWise Settings", "setup_complete", 1)
@@ -356,7 +323,7 @@ def _two_points(points):
 	if points and len(points) >= 2:
 		return tuple(points[0]), tuple(points[1])
 	depot = frappe.db.get_value("Depot", {"latitude": ["!=", 0]}, ["latitude", "longitude"])
-	lat, lng = depot or demo.CENTERS.get(
-		(frappe.db.get_single_value("RouteWise Settings", "country_code") or "GB").upper(), demo.CENTERS["GB"]
+	lat, lng = depot or CENTERS.get(
+		(frappe.db.get_single_value("RouteWise Settings", "country_code") or "GB").upper(), CENTERS["GB"]
 	)
 	return (lat, lng), (lat + 0.02, lng + 0.03)

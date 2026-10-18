@@ -4,11 +4,6 @@
 frappe.ui.form.on("RouteWise Settings", {
 	refresh(frm) {
 		frm.add_custom_button(__("Open guided setup"), () => window.open("/routewise/setup", "_blank"));
-		if (frappe.user.has_role(["System Manager", "RouteWise Manager"])) {
-			const call = (method, msg) => frappe.call({ method, freeze: true, freeze_message: msg, callback: () => frappe.show_alert({ message: __("Started. This runs in the background and takes several minutes."), indicator: "blue" }, 8) });
-			frm.add_custom_button(__("Load large US demo data"), () => frappe.confirm(__("Create 3 depots, 20 technicians and 15 days of planned jobs? This takes several minutes."), () => call("routewise.api.setup.load_large_demo", __("Starting…"))), __("Demo data"));
-			frm.add_custom_button(__("Remove large US demo data"), () => frappe.confirm(__("Delete the large demo data?"), () => call("routewise.api.setup.remove_large_demo", __("Starting…"))), __("Demo data"));
-		}
 		if (frm.doc.traffic_mode && frm.doc.traffic_mode !== "Off") {
 			frm.add_custom_button(__("Use typical rush hours"), () => {
 				frm.clear_table("traffic_periods");

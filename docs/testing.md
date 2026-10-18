@@ -18,7 +18,7 @@ bench --site <test-site> run-tests --app routewise
 
 ## Browser tests
 
-The browser tests need a site with the large US demo data and three logins. The large demo creates the data. The logins are:
+The browser tests need a site with planned days and three logins. The sample data tool can create them. The logins are:
 
 | Login | Role |
 |---|---|
@@ -43,15 +43,8 @@ Use the address that nginx serves (port 80). The web server on port 8000 does no
 | `tech.spec.js` | The technician app, including the offline queue. |
 | `setup.spec.js` | The setup page, the service worker, and the depot map. |
 
-## Large US demo data
+## Sample data for a test site
 
-```
-bench --site <site> execute routewise.setup.demo_large.run       # create, plan, publish
-bench --site <site> execute routewise.setup.demo_large.remove    # delete it again
-```
-
-It creates 3 depots (Dallas, Fort Worth, Plano), 20 technicians, about 200 customers with US addresses, and 15 working days of jobs. A company holiday skips one day. Each technician's day is filled to about 95 percent. Every third day is overloaded, so some technicians work overtime and a few jobs are not planned. Some technicians have leave, training, or their own hours. The first 12 days are planned. The first 5 are published. The last 3 are open, so you can try **Plan other days**.
-
-You can also start it from RouteWise Settings, under **Demo data**.
-
-`bench execute` hides errors. If the data does not appear, run the same function in `bench --site <site> console`.
+The app has no demo code. A developer tool outside the repository can fill a test site with sample data:
+a small set, or a large US set (3 depots, 20 technicians, 15 working days, planned and partly published).
+It lives in `dev/routewise-demo` next to the bench, with its own README. Run it on a test site only.

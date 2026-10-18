@@ -3,7 +3,7 @@
 
 import { expect } from '@playwright/test';
 
-// Logins for the test site. The large US demo data creates these (see docs/testing.md).
+// Logins for the test site (see docs/testing.md).
 export const creds = {
 	manager: process.env.RW_E2E_MANAGER || 'rw.manager@test16.local',
 	dispatcher: process.env.RW_E2E_DISPATCHER || 'rw.dispatcher@test16.local',
@@ -42,7 +42,7 @@ export async function findPlannedDay(page, states = ['Planned', 'Published']) {
 		const hit = days.find((d) => d.jobs > 0 && d.plan && states.includes(d.plan.status));
 		if (hit) return { day: hit.date, depot: depot.name, plan: hit.plan.name };
 	}
-	throw new Error('No planned day found. Load the large US demo data first.');
+	throw new Error('No planned day found. Plan a day on the test site first (see docs/testing.md).');
 }
 
 export const revision = async (page, plan) => (await get(page, 'routewise.api.board.get_board', { plan })).plan.revision;

@@ -36,7 +36,7 @@ const groups = computed(() => {
 						<p class="mt-1 text-rw-ink-2">{{ n.detail }}</p>
 						<div class="mt-1.5 flex gap-1.5">
 							<button v-if="n.hint_technician && !readonly" class="rounded-md bg-rw-accent px-2 py-1 font-medium text-white hover:opacity-90" @click="emit('put', n)">
-								Put it there · {{ n.hint_technician.replace('Demo ', '') }} (+{{ n.hint_extra_min }} min)
+								Put it there · {{ n.hint_technician }} (+{{ n.hint_extra_min }} min)
 							</button>
 							<button v-if="n.reason === 'NO_PIN'" class="rounded-md border border-rw-border px-2 py-1 hover:bg-rw-surface-2" @click="emit('fix', n)">Fix address</button>
 						</div>
