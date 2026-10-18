@@ -18,7 +18,27 @@
    "label": "Road Profile",
    "options": "Car\nTruck",
    "default": "Car",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "description": "Truck uses truck road rules where the road service supports them."
+  },
+  {
+   "fieldname": "column_break",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "speed_factor",
+   "fieldtype": "Float",
+   "label": "Speed Factor",
+   "default": "1",
+   "in_list_view": 1,
+   "description": "1.0 = normal speed. 1.2 = 20% slower."
+  },
+  {
+   "fieldname": "size_section",
+   "fieldtype": "Section Break",
+   "label": "Size limits",
+   "depends_on": "eval:doc.road_profile=='Truck'"
   },
   {
    "fieldname": "height_m",
@@ -26,16 +46,14 @@
    "label": "Height (m)"
   },
   {
+   "fieldname": "size_col",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
    "fieldname": "weight_t",
    "fieldtype": "Float",
    "label": "Weight (t)"
-  },
-  {
-   "fieldname": "speed_factor",
-   "fieldtype": "Float",
-   "label": "Speed Factor",
-   "default": "1",
-   "description": "1.0 = normal speed. 1.2 = 20% slower."
   }
  ],
  "permissions": [
@@ -74,9 +92,12 @@
  "field_order": [
   "vehicle_type_name",
   "road_profile",
+  "column_break",
+  "speed_factor",
+  "size_section",
   "height_m",
-  "weight_t",
-  "speed_factor"
+  "size_col",
+  "weight_t"
  ],
  "autoname": "field:vehicle_type_name",
  "naming_rule": "By fieldname",

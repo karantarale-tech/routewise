@@ -49,3 +49,45 @@ def reasons(solution):
 
 
 __all__ = ["BreakRule", "H", "filter_jobs_for", "job", "matrices", "plan", "planned_ids", "reasons", "tech"]
+
+
+class SettingsGuard:
+	"""Mixin for tests that change RouteWise Settings: put every field and traffic row back afterwards.
+
+	The demo site keeps its real configuration in the same Single record, so a test must not leave changes."""
+
+	def setUp(self):
+		import frappe
+
+		super().setUp()
+		doc = frappe.get_doc("RouteWise Settings")
+		self._settings_before = {
+			f.fieldname: doc.get(f.fieldname)
+			for f in doc.meta.fields
+			if f.fieldtype not in ("Table", "Section Break", "Column Break", "Tab Break", "Password")
+		}
+		self._periods_before = [
+			{k: r.get(k) for k in ("start_time", "end_time", "factor", "source")} for r in doc.traffic_periods
+		]
+		self._passwords_before = {
+			f.fieldname: doc.get_password(f.fieldname, raise_exception=False)
+			for f in doc.meta.fields
+			if f.fieldtype == "Password"
+		}
+		self.addCleanup(self._restore_settings)
+
+	def _restore_settings(self):
+		import frappe
+
+		doc = frappe.get_doc("RouteWise Settings")
+		for key, value in self._settings_before.items():
+			doc.set(key, value)
+		doc.flags.ignore_validate = (
+			True  # the saved state may break a rule added later. Put it back as it was.
+		)
+		doc.set("traffic_periods", self._periods_before)
+		for field, value in self._passwords_before.items():  # a test that saved a key must not keep it
+			if doc.get_password(field, raise_exception=False) != value:
+				doc.set(field, value or "")
+		doc.save(ignore_permissions=True)
+		frappe.db.commit()

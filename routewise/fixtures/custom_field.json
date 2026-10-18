@@ -1,7 +1,89 @@
 [
- {"doctype": "Custom Field", "name": "Address-rw_section", "dt": "Address", "fieldname": "rw_section", "fieldtype": "Section Break", "label": "RouteWise map pin", "insert_after": "last_name", "collapsible": 1, "module": "RouteWise"},
- {"doctype": "Custom Field", "name": "Address-rw_latitude", "dt": "Address", "fieldname": "rw_latitude", "fieldtype": "Float", "label": "Latitude", "precision": "6", "insert_after": "rw_section", "module": "RouteWise"},
- {"doctype": "Custom Field", "name": "Address-rw_longitude", "dt": "Address", "fieldname": "rw_longitude", "fieldtype": "Float", "label": "Longitude", "precision": "6", "insert_after": "rw_latitude", "module": "RouteWise"},
- {"doctype": "Custom Field", "name": "Address-rw_pin_status", "dt": "Address", "fieldname": "rw_pin_status", "fieldtype": "Select", "label": "Pin status", "options": "Not set\nFound\nManual\nNot found\nOff-road", "default": "Not set", "insert_after": "rw_longitude", "module": "RouteWise"},
- {"doctype": "Custom Field", "name": "Address-rw_pin_note", "dt": "Address", "fieldname": "rw_pin_note", "fieldtype": "Small Text", "label": "Pin note", "read_only": 1, "insert_after": "rw_pin_status", "module": "RouteWise"}
+ {
+  "doctype": "Custom Field",
+  "name": "Address-rw_section",
+  "dt": "Address",
+  "fieldname": "rw_section",
+  "fieldtype": "Section Break",
+  "label": "Map pin (RouteWise)",
+  "insert_after": "links",
+  "module": "RouteWise",
+  "collapsible": 1,
+  "depends_on": "eval:!doc.__islocal"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Address-rw_latitude",
+  "dt": "Address",
+  "fieldname": "rw_latitude",
+  "fieldtype": "Float",
+  "label": "Latitude",
+  "insert_after": "rw_section",
+  "module": "RouteWise",
+  "precision": "6"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Address-rw_longitude",
+  "dt": "Address",
+  "fieldname": "rw_longitude",
+  "fieldtype": "Float",
+  "label": "Longitude",
+  "insert_after": "rw_latitude",
+  "module": "RouteWise",
+  "precision": "6"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Address-rw_pin_col",
+  "dt": "Address",
+  "fieldname": "rw_pin_col",
+  "fieldtype": "Column Break",
+  "label": "",
+  "insert_after": "rw_longitude",
+  "module": "RouteWise"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Address-rw_pin_status",
+  "dt": "Address",
+  "fieldname": "rw_pin_status",
+  "fieldtype": "Select",
+  "label": "Pin status",
+  "insert_after": "rw_pin_col",
+  "module": "RouteWise",
+  "options": "Not set\nFound\nManual\nNot found\nOff-road",
+  "default": "Not set",
+  "read_only": 1,
+  "in_list_view": 0,
+  "in_standard_filter": 1,
+  "description": "Use RouteWise > Set map pin to place the pin."
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Address-rw_pin_note",
+  "dt": "Address",
+  "fieldname": "rw_pin_note",
+  "fieldtype": "Small Text",
+  "label": "Pin note",
+  "insert_after": "rw_pin_status",
+  "module": "RouteWise",
+  "read_only": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Sales Order Item-rw_service_job",
+  "dt": "Sales Order Item",
+  "fieldname": "rw_service_job",
+  "fieldtype": "Link",
+  "label": "Service Job",
+  "insert_after": "delivery_date",
+  "module": "RouteWise",
+  "options": "Service Job",
+  "read_only": 1,
+  "no_copy": 1,
+  "print_hide": 1,
+  "report_hide": 1,
+  "description": "Made by RouteWise > Create Service Jobs."
+ }
 ]

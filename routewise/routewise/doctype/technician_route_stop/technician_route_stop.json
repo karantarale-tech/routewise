@@ -7,40 +7,45 @@
   {
    "fieldname": "seq",
    "fieldtype": "Int",
-   "label": "Seq",
-   "in_list_view": 1
+   "label": "Order",
+   "read_only": 1
   },
   {
    "fieldname": "stop_type",
    "fieldtype": "Select",
-   "label": "Stop Type",
+   "label": "Type",
    "options": "Start\nJob\nBreak\nEnd",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "columns": 1
   },
   {
    "fieldname": "service_job",
    "fieldtype": "Link",
    "label": "Service Job",
    "options": "Service Job",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "columns": 3
   },
   {
    "fieldname": "latitude",
    "fieldtype": "Float",
    "label": "Latitude",
-   "precision": "6"
+   "precision": "6",
+   "read_only": 1
   },
   {
    "fieldname": "longitude",
    "fieldtype": "Float",
    "label": "Longitude",
-   "precision": "6"
+   "precision": "6",
+   "read_only": 1
   },
   {
    "fieldname": "arrive",
    "fieldtype": "Time",
    "label": "Arrive",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "columns": 2
   },
   {
    "fieldname": "start",
@@ -51,7 +56,8 @@
    "fieldname": "finish",
    "fieldtype": "Time",
    "label": "Finish",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "columns": 2
   },
   {
    "fieldname": "wait_min",
@@ -85,7 +91,8 @@
    "fieldname": "locked",
    "fieldtype": "Check",
    "label": "Locked",
-   "in_list_view": 1
+   "in_list_view": 1,
+   "columns": 1
   },
   {
    "fieldname": "warnings",
@@ -96,7 +103,9 @@
    "fieldname": "done_status",
    "fieldtype": "Select",
    "label": "Done Status",
-   "options": "\nOn the way\nArrived\nDone\nCould not do"
+   "options": "\nOn the way\nArrived\nDone\nCould not do",
+   "in_list_view": 1,
+   "columns": 2
   },
   {
    "fieldname": "actual_arrive",

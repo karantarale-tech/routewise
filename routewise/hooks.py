@@ -19,6 +19,7 @@ after_migrate = [
 
 fixtures = [
 	{"dt": "Custom Field", "filters": [["module", "=", "RouteWise"]]},
+	{"dt": "Property Setter", "filters": [["module", "=", "RouteWise"]]},
 ]
 
 doc_events = {
@@ -29,6 +30,7 @@ scheduler_events = {
 	"cron": {
 		"*/10 * * * *": ["routewise.roads.pins.find_missing_pins"],
 		"*/15 * * * *": ["routewise.planning.auto.auto_plan_tomorrow"],
+		"0 3 1 * *": ["routewise.api.traffic.refresh_monthly"],
 	},
 }
 

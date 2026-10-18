@@ -92,11 +92,20 @@ Click **Where is everyone?** on the map to move through the day. A dot shows whe
 |---|---|
 | Plan day | Plans every job from the beginning. |
 | Re-plan | Plans again. Locked jobs keep their technician and order. |
-| Fill gaps | Adds jobs that are not planned to the current routes. It changes nothing else. |
-| Unlock all | Removes every lock. |
+| Fill gaps | Adds jobs that are not planned to the current routes. It changes nothing else. Find it in the **...** menu. |
+| Plan other days | Plans every other day in the day strip that has jobs but no plan. Find it in the **...** menu. |
+| Unlock all | Removes every lock. Find it in the **...** menu. |
 | Publish | Shows the routes to technicians and emails them. |
 
 After you publish, a change marks the route as changed. Click **Re-publish** to tell the technician.
+
+### The day strip
+
+The strip above the map shows 28 days. Each day shows its jobs, how full the technicians' hours are, and the state of its plan: gray = no plan yet, blue = planned, green = published. A day that is a holiday for the depot shows **Day off**.
+
+### On a phone or tablet
+
+On a narrow screen, Dispatch shows one pane at a time. Use the tabs under the toolbar: **Map**, **Technicians**, **Not planned**, and **Timeline**.
 
 ## Technician app
 
@@ -133,3 +142,41 @@ If the phone has no signal, the app keeps your status changes and sends them lat
 | Outside working hours | Change the time window or the hours. |
 | Does not fit | The working day is full. Add overtime, move a job, or use another day. |
 | Fits, but costs extra driving | Click **Put it there** if you accept the extra driving. |
+
+## Traffic
+
+Road services give free-flow times. RouteWise can slow drives down at rush hour, so a plan is not too hopeful.
+
+Open **RouteWise Settings > Traffic** and pick a mode:
+
+- **Off.** Drives take free-flow time.
+- **Manual.** Enter the time periods and a slow-down for each. A time with no row is planned at free flow. A slow-down of 1.3 means the drive takes 30 % longer. Press **Traffic > Use typical rush hours** for a start.
+- **Google typical traffic.** The same as HERE, with your Google key. See Google Maps in the self-hosting guide.
+- **HERE typical traffic.** Press **Traffic > Update from HERE**. RouteWise cuts the working day into steps (**Time step**, 60 minutes by default) and asks HERE how much slower a drive is in each step, based on past traffic. Every time of the day gets a slow-down, with no gaps. The table is replaced by the answer, and neighbouring steps with the same slow-down are joined. It repeats this on the 1st of each month at 03:00.
+
+Things to know:
+
+- This is typical traffic, not live traffic. It cannot know about today's accident.
+- You need a free HERE API key (platform.here.com) with Matrix Routing on. One update uses about 350 transactions with a 60-minute step (about 190 with 120 minutes). Check the limits of your HERE plan.
+- The factors apply to every depot and day. **Weekdays only** is on by default.
+- Dispatch shows a **Traffic** label, and the timeline shows the rush hours as hatched bands.
+- The planner uses the average slow-down of the working day. It then checks every route with the real time of day, and takes out a job that no longer fits.
+- Keep some spare time in the day as well. A day filled to 90 % copes with surprises better than a day filled to 100 %.
+
+## Settings that RouteWise works out for you
+
+You do not need to tune these. Each one has a sensible automatic value:
+
+| Setting | How it is set |
+|---|---|
+| Matrix block size | 0 = automatic. It uses the limit of your road service. Set it only if you raised the limit on your own Valhalla or OSRM server. |
+| Solver time limit | 0 = automatic. A day with more jobs and technicians gets more time (10 to 120 seconds). |
+| Estimate speed and detour factor | Used only when roads are not available. RouteWise learns them from the road times your road service already gave, and refreshes them every week. You can type your own values when you pick "Estimates only". |
+| Traffic slow-downs (HERE) | Fetched for the whole working day. See Traffic above. |
+| Road data version | Changes when you press **Roads > Clear saved road times** in RouteWise Settings. |
+
+The map can be OpenFreeMap (free, no limits) or Google Maps (a small free amount, then paid). See Google map tiles in the self-hosting guide.
+
+Fields that only matter for one choice are hidden until you pick it. For example, the server URL shows only for Valhalla and OSRM, and the HERE key only for HERE traffic.
+
+The setup page shows what is already set up. Each step in the list on the left has a one-line summary, such as "OpenRouteService · working" or "20 technicians". A step with an amber mark needs attention, for example when the road service refuses the key. RouteWise saves the result of the last road check, so you can see it without testing again.

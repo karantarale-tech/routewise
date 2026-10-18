@@ -21,20 +21,14 @@
   {
    "fieldname": "column_break",
    "fieldtype": "Column Break",
-   "label": "Column Break"
-  },
-  {
-   "fieldname": "warehouse",
-   "fieldtype": "Link",
-   "label": "Warehouse",
-   "options": "Warehouse",
-   "hidden": 1
+   "label": ""
   },
   {
    "fieldname": "holiday_list",
    "fieldtype": "Link",
    "label": "Holiday List",
-   "options": "Holiday List"
+   "options": "Holiday List",
+   "description": "Days on this list are not planned. Empty = the default in RouteWise Settings."
   },
   {
    "fieldname": "location_section",
@@ -45,13 +39,28 @@
    "fieldname": "address",
    "fieldtype": "Link",
    "label": "Address",
-   "options": "Address"
+   "options": "Address",
+   "description": "Use RouteWise > Set map pin to place the depot on the map."
+  },
+  {
+   "fieldname": "pin_status",
+   "fieldtype": "Select",
+   "label": "Pin Status",
+   "options": "Not set\nFound\nManual",
+   "default": "Not set",
+   "read_only": 1
+  },
+  {
+   "fieldname": "location_col",
+   "fieldtype": "Column Break",
+   "label": ""
   },
   {
    "fieldname": "latitude",
    "fieldtype": "Float",
    "label": "Latitude",
    "precision": "6",
+   "read_only": 1,
    "in_list_view": 1
   },
   {
@@ -59,14 +68,15 @@
    "fieldtype": "Float",
    "label": "Longitude",
    "precision": "6",
+   "read_only": 1,
    "in_list_view": 1
   },
   {
-   "fieldname": "pin_status",
-   "fieldtype": "Select",
-   "label": "Pin Status",
-   "options": "Not set\nFound\nManual",
-   "default": "Not set"
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "hidden": 1
   }
  ],
  "permissions": [
@@ -106,13 +116,14 @@
   "depot_name",
   "company",
   "column_break",
-  "warehouse",
   "holiday_list",
   "location_section",
   "address",
+  "pin_status",
+  "location_col",
   "latitude",
   "longitude",
-  "pin_status"
+  "warehouse"
  ],
  "autoname": "field:depot_name",
  "naming_rule": "By fieldname",

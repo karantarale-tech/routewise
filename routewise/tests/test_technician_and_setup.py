@@ -226,3 +226,61 @@ class TestEditKeepsProgress(TechnicianCase):
 		self.assertEqual(
 			frappe.db.get_value("Service Job", done_job, ["status", "technician"]), ("Done", "Test Ann")
 		)
+
+
+class TestPinLookups(PlanFlowCase):
+	"""Only addresses RouteWise uses are looked up. Other ERPNext addresses are never sent to a search service."""
+
+	def test_a_billing_address_is_never_looked_up(self):
+		frappe.db.set_single_value("RouteWise Settings", "setup_complete", 1)
+		addr = frappe.get_doc(
+			{
+				"doctype": "Address",
+				"address_title": "Test billing",
+				"address_type": "Billing",
+				"address_line1": "1 Test Way",
+				"city": "Test",
+				"country": "United States",
+				"rw_pin_status": "Found",
+				"rw_latitude": 1,
+				"rw_longitude": 1,
+			}
+		).insert()
+		with mock.patch("routewise.roads.pins.frappe.enqueue") as enqueue:
+			addr.address_line1 = "2 Test Way"
+			addr.save()
+		enqueue.assert_not_called()
+
+	def test_an_address_used_by_a_job_is_looked_up_when_it_changes(self):
+		frappe.db.set_single_value("RouteWise Settings", "setup_complete", 1)
+		job = frappe.get_doc("Service Job", self.jobs[0])
+		addr = frappe.get_doc("Address", job.address)
+		with mock.patch("routewise.roads.pins.frappe.enqueue") as enqueue:
+			addr.rw_pin_status = "Found"
+			addr.address_line1 = "99 Changed St"
+			addr.save()
+		enqueue.assert_called_once()
+
+	def test_a_job_with_an_address_without_a_pin_queues_a_lookup(self):
+		frappe.db.set_single_value("RouteWise Settings", "setup_complete", 1)
+		addr = frappe.get_doc(
+			{
+				"doctype": "Address",
+				"address_title": "Test nopin",
+				"address_type": "Shipping",
+				"address_line1": "5 Test Way",
+				"city": "Test",
+				"country": "United States",
+			}
+		).insert()
+		with mock.patch("routewise.roads.pins.frappe.enqueue") as enqueue:
+			frappe.get_doc(
+				{
+					"doctype": "Service Job",
+					"address": addr.name,
+					"job_date": DAY,
+					"depot": "Test Depot",
+					"description": "Test site pin",
+				}
+			).insert()
+		enqueue.assert_called_once()

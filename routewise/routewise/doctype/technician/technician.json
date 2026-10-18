@@ -5,6 +5,11 @@
  "engine": "InnoDB",
  "fields": [
   {
+   "fieldname": "tab_general",
+   "fieldtype": "Tab Break",
+   "label": "General"
+  },
+  {
    "fieldname": "technician_name",
    "fieldtype": "Data",
    "label": "Technician Name",
@@ -25,19 +30,20 @@
    "label": "Depot",
    "options": "Depot",
    "reqd": 1,
-   "in_list_view": 1
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "column_break",
    "fieldtype": "Column Break",
-   "label": "Column Break"
+   "label": ""
   },
   {
    "fieldname": "user",
    "fieldtype": "Link",
    "label": "User",
    "options": "User",
-   "description": "Login for the technician app."
+   "description": "The login for the technician app."
   },
   {
    "fieldname": "employee",
@@ -48,12 +54,13 @@
   {
    "fieldname": "color",
    "fieldtype": "Color",
-   "label": "Color"
+   "label": "Color",
+   "description": "Route color on the map. Empty = picked automatically."
   },
   {
    "fieldname": "skills_section",
    "fieldtype": "Section Break",
-   "label": "Skills"
+   "label": ""
   },
   {
    "fieldname": "skills",
@@ -62,67 +69,44 @@
    "options": "Technician Skill"
   },
   {
-   "fieldname": "hours_section",
+   "fieldname": "vehicle_section",
    "fieldtype": "Section Break",
-   "label": "Working hours"
+   "label": ""
   },
   {
-   "fieldname": "custom_hours",
-   "fieldtype": "Check",
-   "label": "Custom working hours",
-   "description": "Off = use the defaults in RouteWise Settings."
-  },
-  {
-   "fieldname": "holiday_list",
+   "fieldname": "vehicle_type",
    "fieldtype": "Link",
-   "label": "Holiday List",
-   "options": "Holiday List"
+   "label": "Vehicle Type",
+   "options": "Vehicle Type",
+   "in_list_view": 1
   },
   {
-   "fieldname": "hours_col",
+   "fieldname": "vehicle_col",
    "fieldtype": "Column Break",
-   "label": "Hours Col"
+   "label": ""
   },
   {
-   "fieldname": "work_start",
-   "fieldtype": "Time",
-   "label": "Work Start",
-   "depends_on": "custom_hours"
-  },
-  {
-   "fieldname": "work_end",
-   "fieldtype": "Time",
-   "label": "Work End",
-   "depends_on": "custom_hours"
-  },
-  {
-   "fieldname": "break_minutes",
+   "fieldname": "max_jobs_per_day",
    "fieldtype": "Int",
-   "label": "Break Minutes",
-   "depends_on": "custom_hours"
+   "label": "Max Jobs Per Day",
+   "description": "0 = no limit"
   },
   {
-   "fieldname": "break_after",
-   "fieldtype": "Time",
-   "label": "Break After",
-   "depends_on": "custom_hours"
+   "fieldname": "van_warehouse",
+   "fieldtype": "Link",
+   "label": "Van Warehouse",
+   "options": "Warehouse",
+   "hidden": 1
   },
   {
-   "fieldname": "break_before",
-   "fieldtype": "Time",
-   "label": "Break Before",
-   "depends_on": "custom_hours"
+   "fieldname": "tab_day",
+   "fieldtype": "Tab Break",
+   "label": "Working day"
   },
   {
-   "fieldname": "max_overtime_min",
-   "fieldtype": "Int",
-   "label": "Max overtime (min)",
-   "depends_on": "custom_hours"
-  },
-  {
-   "fieldname": "planning_section",
+   "fieldname": "start_section",
    "fieldtype": "Section Break",
-   "label": "Planning"
+   "label": "Where the day starts and ends"
   },
   {
    "fieldname": "start_from",
@@ -139,46 +123,91 @@
    "default": "Depot"
   },
   {
+   "fieldname": "start_col",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
    "fieldname": "home_address",
    "fieldtype": "Link",
    "label": "Home Address",
-   "options": "Address"
+   "options": "Address",
+   "depends_on": "eval:doc.start_from=='Home' || doc.end_at=='Home'"
   },
   {
    "fieldname": "home_latitude",
    "fieldtype": "Float",
    "label": "Home Latitude",
-   "precision": "6"
+   "precision": "6",
+   "read_only": 1,
+   "depends_on": "eval:doc.home_address"
   },
   {
    "fieldname": "home_longitude",
    "fieldtype": "Float",
    "label": "Home Longitude",
-   "precision": "6"
+   "precision": "6",
+   "read_only": 1,
+   "depends_on": "eval:doc.home_address"
   },
   {
-   "fieldname": "planning_col",
+   "fieldname": "hours_section",
+   "fieldtype": "Section Break",
+   "label": "Working hours"
+  },
+  {
+   "fieldname": "custom_hours",
+   "fieldtype": "Check",
+   "label": "Use my own hours",
+   "description": "Off = use the defaults in RouteWise Settings."
+  },
+  {
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "work_start",
+   "fieldtype": "Time",
+   "label": "Work Start",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "work_end",
+   "fieldtype": "Time",
+   "label": "Work End",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "hours_col",
    "fieldtype": "Column Break",
-   "label": "Planning Col"
+   "label": ""
   },
   {
-   "fieldname": "vehicle_type",
-   "fieldtype": "Link",
-   "label": "Vehicle Type",
-   "options": "Vehicle Type"
-  },
-  {
-   "fieldname": "van_warehouse",
-   "fieldtype": "Link",
-   "label": "Van Warehouse",
-   "options": "Warehouse",
-   "hidden": 1
-  },
-  {
-   "fieldname": "max_jobs_per_day",
+   "fieldname": "break_minutes",
    "fieldtype": "Int",
-   "label": "Max Jobs Per Day",
-   "description": "0 = no limit"
+   "label": "Break Minutes",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "break_after",
+   "fieldtype": "Time",
+   "label": "Break starts after",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "break_before",
+   "fieldtype": "Time",
+   "label": "Break starts before",
+   "depends_on": "custom_hours"
+  },
+  {
+   "fieldname": "max_overtime_min",
+   "fieldtype": "Int",
+   "label": "Longest overtime (min)",
+   "depends_on": "custom_hours"
   }
  ],
  "permissions": [
@@ -220,6 +249,7 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "field_order": [
+  "tab_general",
   "technician_name",
   "active",
   "depot",
@@ -229,28 +259,32 @@
   "color",
   "skills_section",
   "skills",
-  "hours_section",
-  "custom_hours",
-  "holiday_list",
-  "hours_col",
-  "work_start",
-  "work_end",
-  "break_minutes",
-  "break_after",
-  "break_before",
-  "max_overtime_min",
-  "planning_section",
+  "vehicle_section",
+  "vehicle_type",
+  "vehicle_col",
+  "max_jobs_per_day",
+  "van_warehouse",
+  "tab_day",
+  "start_section",
   "start_from",
   "end_at",
+  "start_col",
   "home_address",
   "home_latitude",
   "home_longitude",
-  "planning_col",
-  "vehicle_type",
-  "van_warehouse",
-  "max_jobs_per_day"
+  "hours_section",
+  "custom_hours",
+  "holiday_list",
+  "work_start",
+  "work_end",
+  "hours_col",
+  "break_minutes",
+  "break_after",
+  "break_before",
+  "max_overtime_min"
  ],
  "autoname": "field:technician_name",
  "naming_rule": "By fieldname",
- "quick_entry": 0
+ "quick_entry": 0,
+ "search_fields": "depot,vehicle_type"
 }

@@ -10,13 +10,7 @@
    "label": "Route Plan",
    "options": "Route Plan",
    "reqd": 1,
-   "in_list_view": 1,
-   "in_standard_filter": 1
-  },
-  {
-   "fieldname": "plan_date",
-   "fieldtype": "Date",
-   "label": "Plan Date",
+   "read_only": 1,
    "in_list_view": 1,
    "in_standard_filter": 1
   },
@@ -26,7 +20,134 @@
    "label": "Technician",
    "options": "Technician",
    "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "plan_date",
+   "fieldtype": "Date",
+   "label": "Plan Date",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Planned\nPublished\nDone",
+   "default": "Planned",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "job_count",
+   "fieldtype": "Int",
+   "label": "Jobs",
+   "read_only": 1,
    "in_list_view": 1
+  },
+  {
+   "fieldname": "overtime_min",
+   "fieldtype": "Int",
+   "label": "Overtime (min)",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "The day"
+  },
+  {
+   "fieldname": "start_time",
+   "fieldtype": "Time",
+   "label": "Start Time",
+   "read_only": 1
+  },
+  {
+   "fieldname": "end_time",
+   "fieldtype": "Time",
+   "label": "Back at",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shift_end",
+   "fieldtype": "Time",
+   "label": "Shift ends",
+   "read_only": 1
+  },
+  {
+   "fieldname": "totals_col",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "drive_min",
+   "fieldtype": "Int",
+   "label": "Driving (min)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "drive_km",
+   "fieldtype": "Float",
+   "label": "Driving (km)",
+   "precision": "1",
+   "read_only": 1
+  },
+  {
+   "fieldname": "work_min",
+   "fieldtype": "Int",
+   "label": "Working (min)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stops_section",
+   "fieldtype": "Section Break",
+   "label": ""
+  },
+  {
+   "fieldname": "stops",
+   "fieldtype": "Table",
+   "label": "Stops",
+   "options": "Technician Route Stop",
+   "read_only": 1
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "color",
+   "fieldtype": "Color",
+   "label": "Color",
+   "read_only": 1
+  },
+  {
+   "fieldname": "changed_after_publish",
+   "fieldtype": "Check",
+   "label": "Changed after publish",
+   "read_only": 1
+  },
+  {
+   "fieldname": "details_col",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "acknowledged_on",
+   "fieldtype": "Datetime",
+   "label": "Technician saw it on",
+   "read_only": 1
   },
   {
    "fieldname": "user",
@@ -36,113 +157,17 @@
    "read_only": 1
   },
   {
-   "fieldname": "column_break",
-   "fieldtype": "Column Break",
-   "label": "Column Break"
-  },
-  {
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "label": "Status",
-   "options": "Planned\nPublished\nDone",
-   "default": "Planned",
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "changed_after_publish",
-   "fieldtype": "Check",
-   "label": "Changed After Publish",
-   "read_only": 1
-  },
-  {
-   "fieldname": "acknowledged_on",
-   "fieldtype": "Datetime",
-   "label": "Acknowledged On",
-   "read_only": 1
-  },
-  {
-   "fieldname": "color",
-   "fieldtype": "Color",
-   "label": "Color"
-  },
-  {
    "fieldname": "profile",
    "fieldtype": "Data",
-   "label": "Profile",
+   "label": "Road profile",
    "read_only": 1
-  },
-  {
-   "fieldname": "totals_section",
-   "fieldtype": "Section Break",
-   "label": "Totals"
-  },
-  {
-   "fieldname": "start_time",
-   "fieldtype": "Time",
-   "label": "Start Time"
-  },
-  {
-   "fieldname": "end_time",
-   "fieldtype": "Time",
-   "label": "End Time"
-  },
-  {
-   "fieldname": "shift_end",
-   "fieldtype": "Time",
-   "label": "Shift End"
-  },
-  {
-   "fieldname": "job_count",
-   "fieldtype": "Int",
-   "label": "Job Count"
-  },
-  {
-   "fieldname": "totals_col",
-   "fieldtype": "Column Break",
-   "label": "Totals Col"
-  },
-  {
-   "fieldname": "drive_min",
-   "fieldtype": "Int",
-   "label": "Drive Min"
-  },
-  {
-   "fieldname": "drive_km",
-   "fieldtype": "Float",
-   "label": "Drive Km",
-   "precision": "1"
-  },
-  {
-   "fieldname": "work_min",
-   "fieldtype": "Int",
-   "label": "Work Min"
-  },
-  {
-   "fieldname": "overtime_min",
-   "fieldtype": "Int",
-   "label": "Overtime Min"
-  },
-  {
-   "fieldname": "stops_section",
-   "fieldtype": "Section Break",
-   "label": "Stops"
-  },
-  {
-   "fieldname": "stops",
-   "fieldtype": "Table",
-   "label": "Stops",
-   "options": "Technician Route Stop"
-  },
-  {
-   "fieldname": "load_section",
-   "fieldtype": "Section Break",
-   "label": "Load list"
   },
   {
    "fieldname": "load",
    "fieldtype": "Table",
    "label": "Load",
-   "options": "Technician Route Load"
+   "options": "Technician Route Load",
+   "hidden": 1
   }
  ],
  "permissions": [
@@ -185,32 +210,33 @@
    "read": 1
   }
  ],
- "sort_field": "modified",
+ "sort_field": "plan_date",
  "sort_order": "DESC",
  "field_order": [
   "route_plan",
-  "plan_date",
   "technician",
-  "user",
+  "plan_date",
   "column_break",
   "status",
-  "changed_after_publish",
-  "acknowledged_on",
-  "color",
-  "profile",
+  "job_count",
+  "overtime_min",
   "totals_section",
   "start_time",
   "end_time",
   "shift_end",
-  "job_count",
   "totals_col",
   "drive_min",
   "drive_km",
   "work_min",
-  "overtime_min",
   "stops_section",
   "stops",
-  "load_section",
+  "details_section",
+  "color",
+  "changed_after_publish",
+  "details_col",
+  "acknowledged_on",
+  "user",
+  "profile",
   "load"
  ],
  "autoname": "format:{route_plan}-{technician}",

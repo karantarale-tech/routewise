@@ -5,6 +5,11 @@
  "engine": "InnoDB",
  "fields": [
   {
+   "fieldname": "tab_job",
+   "fieldtype": "Tab Break",
+   "label": "Job"
+  },
+  {
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Naming Series",
@@ -25,17 +30,13 @@
    "fieldtype": "Link",
    "label": "Job Type",
    "options": "Service Job Type",
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "description",
-   "fieldtype": "Small Text",
-   "label": "Description"
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "column_break",
    "fieldtype": "Column Break",
-   "label": "Column Break"
+   "label": ""
   },
   {
    "fieldname": "status",
@@ -56,29 +57,17 @@
    "in_standard_filter": 1
   },
   {
-   "fieldname": "company",
-   "fieldtype": "Link",
-   "label": "Company",
-   "options": "Company"
-  },
-  {
-   "fieldname": "depot",
-   "fieldtype": "Link",
-   "label": "Depot",
-   "options": "Depot",
-   "in_standard_filter": 1
-  },
-  {
    "fieldname": "location_section",
    "fieldtype": "Section Break",
-   "label": "Location"
+   "label": "Where"
   },
   {
    "fieldname": "address",
    "fieldtype": "Link",
    "label": "Address",
    "options": "Address",
-   "reqd": 1
+   "reqd": 1,
+   "description": "The address needs a map pin. RouteWise looks it up, or use RouteWise > Set map pin."
   },
   {
    "fieldname": "contact_phone",
@@ -89,7 +78,7 @@
   {
    "fieldname": "location_col",
    "fieldtype": "Column Break",
-   "label": "Location Col"
+   "label": ""
   },
   {
    "fieldname": "latitude",
@@ -97,7 +86,8 @@
    "label": "Latitude",
    "precision": "6",
    "fetch_from": "address.rw_latitude",
-   "fetch_if_empty": 1
+   "fetch_if_empty": 1,
+   "read_only": 1
   },
   {
    "fieldname": "longitude",
@@ -105,7 +95,8 @@
    "label": "Longitude",
    "precision": "6",
    "fetch_from": "address.rw_longitude",
-   "fetch_if_empty": 1
+   "fetch_if_empty": 1,
+   "read_only": 1
   },
   {
    "fieldname": "when_section",
@@ -128,13 +119,13 @@
   {
    "fieldname": "when_col",
    "fieldtype": "Column Break",
-   "label": "When Col"
+   "label": ""
   },
   {
    "fieldname": "window_from",
    "fieldtype": "Time",
    "label": "Window From",
-   "description": "Service must start between these times. Empty = any time."
+   "description": "The job must start between these times. Empty = any time."
   },
   {
    "fieldname": "window_to",
@@ -149,15 +140,56 @@
    "reqd": 1
   },
   {
-   "fieldname": "needs_section",
+   "fieldname": "more_section",
    "fieldtype": "Section Break",
+   "label": "More details",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "preferred_technician",
+   "fieldtype": "Link",
+   "label": "Preferred Technician",
+   "options": "Technician",
+   "description": "Used when the style asks for the preferred technician."
+  },
+  {
+   "fieldname": "more_col",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "depot",
+   "fieldtype": "Link",
+   "label": "Depot",
+   "options": "Depot",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "tab_needs",
+   "fieldtype": "Tab Break",
    "label": "Needs"
   },
   {
    "fieldname": "skills",
    "fieldtype": "Table",
-   "label": "Skills",
+   "label": "Required skills",
    "options": "Service Job Skill"
+  },
+  {
+   "fieldname": "needs_section",
+   "fieldtype": "Section Break",
+   "label": ""
   },
   {
    "fieldname": "vehicle_type",
@@ -173,27 +205,10 @@
    "hidden": 1
   },
   {
-   "fieldname": "planning_section",
-   "fieldtype": "Section Break",
-   "label": "Planning"
-  },
-  {
-   "fieldname": "preferred_technician",
-   "fieldtype": "Link",
-   "label": "Preferred Technician",
-   "options": "Technician"
-  },
-  {
-   "fieldname": "locked",
-   "fieldtype": "Check",
-   "label": "Locked",
-   "read_only": 1,
-   "description": "Set when a dispatcher moves the job."
-  },
-  {
-   "fieldname": "result_section",
-   "fieldtype": "Section Break",
-   "label": "Result"
+   "fieldname": "tab_result",
+   "fieldtype": "Tab Break",
+   "label": "Plan and result",
+   "depends_on": "eval:!doc.__islocal"
   },
   {
    "fieldname": "route_plan",
@@ -223,29 +238,39 @@
    "read_only": 1
   },
   {
-   "fieldname": "done_section",
-   "fieldtype": "Section Break",
-   "label": "Done"
+   "fieldname": "result_col",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "locked",
+   "fieldtype": "Check",
+   "label": "Locked",
+   "read_only": 1,
+   "description": "Set when a dispatcher moves the job. Re-plan keeps it."
   },
   {
    "fieldname": "actual_start",
    "fieldtype": "Datetime",
-   "label": "Actual Start"
+   "label": "Actual Start",
+   "read_only": 1
   },
   {
    "fieldname": "actual_end",
    "fieldtype": "Datetime",
-   "label": "Actual End"
+   "label": "Actual End",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break",
+   "label": ""
   },
   {
    "fieldname": "notes",
    "fieldtype": "Small Text",
-   "label": "Notes"
-  },
-  {
-   "fieldname": "signature",
-   "fieldtype": "Signature",
-   "label": "Signature"
+   "label": "Technician notes",
+   "read_only": 1
   },
   {
    "fieldname": "source_doctype",
@@ -310,18 +335,16 @@
    "if_owner": 0
   }
  ],
- "sort_field": "modified",
+ "sort_field": "job_date",
  "sort_order": "DESC",
  "field_order": [
+  "tab_job",
   "naming_series",
   "customer",
   "job_type",
-  "description",
   "column_break",
   "status",
   "priority",
-  "company",
-  "depot",
   "location_section",
   "address",
   "contact_phone",
@@ -335,23 +358,28 @@
   "window_from",
   "window_to",
   "duration_min",
-  "needs_section",
+  "more_section",
+  "description",
+  "preferred_technician",
+  "more_col",
+  "company",
+  "depot",
+  "tab_needs",
   "skills",
+  "needs_section",
   "vehicle_type",
   "materials",
-  "planning_section",
-  "preferred_technician",
-  "locked",
-  "result_section",
+  "tab_result",
   "route_plan",
   "technician",
   "planned_start",
   "planned_end",
-  "done_section",
+  "result_col",
+  "locked",
   "actual_start",
   "actual_end",
+  "notes_section",
   "notes",
-  "signature",
   "source_doctype",
   "source_name",
   "source_row"

@@ -4,6 +4,9 @@
 frappe.ui.form.on("Sales Order", {
 	refresh(frm) {
 		if (frm.doc.docstatus !== 1) return;
+		frappe.db.count("Service Job", { source_doctype: "Sales Order", source_name: frm.doc.name }).then((n) => {
+			if (n) frm.dashboard.add_indicator(__("{0} service job(s)", [n]), "blue");
+		});
 		frm.add_custom_button(__("Create Service Jobs"), () => {
 			frappe.confirm(
 				__("Create one Service Job for each item line? The delivery date of the line is the job date."),

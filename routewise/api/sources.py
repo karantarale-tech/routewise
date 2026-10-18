@@ -51,7 +51,7 @@ def job_values(so, row, settings):
 
 
 def _why_not(so, row, done):
-	if row.name in done:
+	if row.name in done or row.get("rw_service_job"):
 		return _("A job already exists for this line.")
 	if not (so.get("shipping_address_name") or so.get("customer_address")):
 		return _("The Sales Order has no address.")
@@ -61,7 +61,9 @@ def _why_not(so, row, done):
 
 
 def _make_job(so, row, settings):
-	return frappe.get_doc(job_values(so, row, settings)).insert()
+	job = frappe.get_doc(job_values(so, row, settings)).insert()
+	frappe.db.set_value("Sales Order Item", row.name, "rw_service_job", job.name, update_modified=False)
+	return job
 
 
 def _description(so, row):

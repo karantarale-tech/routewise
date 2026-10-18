@@ -20,7 +20,7 @@
   },
   {
    "fieldname": "detail",
-   "fieldtype": "Small Text",
+   "fieldtype": "Data",
    "label": "Detail",
    "in_list_view": 1
   },

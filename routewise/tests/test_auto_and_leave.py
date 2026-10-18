@@ -62,8 +62,9 @@ class TestLeave(PlanFlowCase):
 class TestAutoPlan(PlanFlowCase):
 	def turn_on(self, time="00:00:00"):
 		frappe.db.set_single_value(
-			"RouteWise Settings", {"setup_complete": 1, "auto_plan": 1, "auto_plan_time": time}
-		)
+			"RouteWise Settings",
+			{"setup_complete": 1, "auto_plan": 1, "auto_plan_time": time, "default_holiday_list": ""},
+		)  # no holiday list: the test must not depend on tomorrow being a working day
 		frappe.cache.delete_value("document_cache::RouteWise Settings")
 		frappe.clear_document_cache("RouteWise Settings", "RouteWise Settings")
 

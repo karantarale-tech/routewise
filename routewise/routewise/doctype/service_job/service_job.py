@@ -6,6 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 
 from routewise.planning.units import to_sec
+from routewise.roads.pins import queue_lookup
 
 
 class ServiceJob(Document):
@@ -35,9 +36,15 @@ class ServiceJob(Document):
 			frappe.throw(_("Duration must be more than zero."))
 
 	def _fill_pin(self):
-		if self.address and not (self.latitude and self.longitude):
-			lat, lng = frappe.db.get_value("Address", self.address, ["rw_latitude", "rw_longitude"]) or (
-				None,
-				None,
-			)
-			self.latitude, self.longitude = lat, lng
+		"""Take the pin from the address. If the address has none yet, look it up in the background."""
+		if not self.address or (self.latitude and self.longitude):
+			return
+		row = frappe.db.get_value("Address", self.address, ["rw_latitude", "rw_longitude", "rw_pin_status"])
+		lat, lng, status = row or (None, None, None)
+		self.latitude, self.longitude = lat, lng
+		if (
+			not lat
+			and status in ("Not set", None, "")
+			and frappe.db.get_single_value("RouteWise Settings", "setup_complete")
+		):
+			queue_lookup(self.address)

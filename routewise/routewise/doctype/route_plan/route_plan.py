@@ -14,7 +14,7 @@ class RoutePlan(Document):
 	def before_insert(self):
 		s = frappe.get_cached_doc("RouteWise Settings")
 		self.planning_style = self.planning_style or s.planning_style or "Balanced"
-		self.time_limit_sec = self.time_limit_sec or s.time_limit_sec or 30
+		self.time_limit_sec = self.time_limit_sec or s.time_limit_sec or 0  # 0 = automatic
 		for field in STYLE_FIELDS:
 			if self.get(field) is None:
 				self.set(field, s.get(field))

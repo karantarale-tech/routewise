@@ -7,7 +7,7 @@ It gives each job to the right technician, puts each route in order, and draws t
 ## What you get
 
 - **Dispatch screen.** A map, a list per technician, a timeline, and a list of jobs that could not be planned, each with a reason.
-- **Real roads.** Travel times and route lines come from a road service (OpenRouteService or Valhalla). The map uses free OpenFreeMap tiles.
+- **Real roads.** Travel times and route lines come from a road service (OpenRouteService, Valhalla, OSRM or Google Maps). The map uses free OpenFreeMap tiles.
 - **Easy edits.** Drag a job onto a technician, a route, or the timeline. RouteWise checks the rules, shows the new times, and locks the job. Undo and redo work for every change.
 - **Technician app.** A phone page with the route, the next stop, directions, status buttons, and an offline queue.
 - **Jobs from Sales Orders.** One click on a submitted Sales Order makes one job for each item line, dated by its delivery date.
@@ -58,7 +58,7 @@ yarn dev                   # Vite dev server, needs bench start
 yarn build                 # builds into routewise/public/frontend
 ```
 
-Run the tests on a test site, not on a site with real data:
+Run the tests on a test site, not on a site with real data. See [the testing guide](docs/testing.md) for the browser tests and the large US demo data:
 
 ```
 bench --site <test-site> run-tests --app routewise

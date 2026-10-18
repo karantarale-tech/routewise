@@ -5,6 +5,8 @@
 
 import frappe
 
+from routewise.planning import jobs
+
 
 def _plan(name, ptype="write"):
 	frappe.has_permission("Route Plan", ptype, name, throw=True)
@@ -42,3 +44,36 @@ def set_style(plan: str, style: str, weights: dict | None = None):
 				doc.set(key, float(value))
 	doc.save()
 	return {"planning_style": doc.planning_style}
+
+
+@frappe.whitelist(methods=["POST"])
+def run_days(depot: str, dates: list):
+	"""Plan every listed day that has no plan yet (or a draft or failed one). Days run one after another."""
+	frappe.has_permission("Route Plan", "create", throw=True)
+	dates = frappe.parse_json(dates) if isinstance(dates, str) else dates
+	if not isinstance(dates, list):
+		frappe.throw(frappe._("Dates must be a list."))
+	started = []
+	for day in [d for d in dates if isinstance(d, str)][:31]:
+		name = frappe.db.get_value("Route Plan", {"plan_date": day, "depot": depot})
+		if not name:
+			name = frappe.get_doc({"doctype": "Route Plan", "plan_date": day, "depot": depot}).insert().name
+		if frappe.db.get_value("Route Plan", name, "status") in ("Draft", "Failed"):
+			jobs.enqueue_plan(name, "full")
+			started.append(name)
+	return started
+
+
+@frappe.whitelist(methods=["POST"])
+def redraw_roads(plan: str):
+	"""Fetch road shapes again for a plan whose roads were estimated. Keeps the order of every route."""
+	_plan(plan)
+	frappe.enqueue(
+		"routewise.planning.jobs.redraw_roads",
+		queue="short",
+		timeout=900,
+		plan_name=plan,
+		job_id=f"rw_redraw::{plan}",
+		deduplicate=True,
+	)
+	return {"started": True}

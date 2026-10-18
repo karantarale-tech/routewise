@@ -20,15 +20,15 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "column_break",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
    "fieldname": "vehicle_type",
    "fieldtype": "Link",
    "label": "Vehicle Type",
    "options": "Vehicle Type"
-  },
-  {
-   "fieldname": "column_break",
-   "fieldtype": "Column Break",
-   "label": "Column Break"
   },
   {
    "fieldname": "color",
@@ -38,12 +38,12 @@
   {
    "fieldname": "skills_section",
    "fieldtype": "Section Break",
-   "label": "Skills"
+   "label": ""
   },
   {
    "fieldname": "skills",
    "fieldtype": "Table",
-   "label": "Skills",
+   "label": "Skills needed",
    "options": "Service Job Type Skill"
   }
  ],
@@ -83,8 +83,8 @@
  "field_order": [
   "job_type_name",
   "default_duration_min",
-  "vehicle_type",
   "column_break",
+  "vehicle_type",
   "color",
   "skills_section",
   "skills"

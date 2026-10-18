@@ -200,6 +200,17 @@ def _engine():
 		return None
 
 
+def _country_name():
+	"""Country name for the code set in RouteWise Settings (the company's country if none)."""
+	code = (frappe.db.get_single_value("RouteWise Settings", "country_code") or "").upper()
+	name = frappe.db.get_value("Country", {"code": code.lower()}, "name") if code else None
+	return (
+		name
+		or frappe.db.get_value("Company", frappe.defaults.get_global_default("company"), "country")
+		or "United States"
+	)
+
+
 def _address(title, lat, lng):
 	doc = frappe.get_doc(
 		{
@@ -208,10 +219,7 @@ def _address(title, lat, lng):
 			"address_type": "Shipping",
 			"address_line1": title,
 			"city": "Demo City",
-			"country": frappe.db.get_value(
-				"Company", frappe.defaults.get_global_default("company"), "country"
-			)
-			or "United Kingdom",
+			"country": _country_name(),
 			"rw_latitude": round(lat, 6),
 			"rw_longitude": round(lng, 6),
 			"rw_pin_status": "Manual",
@@ -232,8 +240,9 @@ def _customer_defaults():
 
 
 def _next_day():
+	"""The next working day after today: tomorrow, or the coming Monday over a weekend."""
 	day = getdate(add_days(nowdate(), 1))
-	return add_days(day, 2 - day.weekday()) if day.weekday() >= 5 else day
+	return add_days(day, 7 - day.weekday()) if day.weekday() >= 5 else day
 
 
 def _insert(doctype, values):

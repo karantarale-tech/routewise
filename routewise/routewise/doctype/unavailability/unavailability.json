@@ -18,26 +18,8 @@
    "label": "Technician",
    "options": "Technician",
    "reqd": 1,
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "from_datetime",
-   "fieldtype": "Datetime",
-   "label": "From Datetime",
-   "reqd": 1,
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "to_datetime",
-   "fieldtype": "Datetime",
-   "label": "To Datetime",
-   "reqd": 1,
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "column_break",
-   "fieldtype": "Column Break",
-   "label": "Column Break"
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "reason",
@@ -45,6 +27,26 @@
    "label": "Reason",
    "options": "Leave\nTraining\nMaintenance\nOther",
    "default": "Leave",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "from_datetime",
+   "fieldtype": "Datetime",
+   "label": "From",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "to_datetime",
+   "fieldtype": "Datetime",
+   "label": "To",
+   "reqd": 1,
    "in_list_view": 1
   },
   {
@@ -53,13 +55,13 @@
    "label": "Source",
    "options": "Manual\nHRMS\nPlan",
    "default": "Manual",
-   "read_only": 1
+   "hidden": 1
   },
   {
    "fieldname": "source_name",
    "fieldtype": "Data",
    "label": "Source Name",
-   "read_only": 1
+   "hidden": 1
   }
  ],
  "permissions": [
@@ -98,15 +100,15 @@
    "email": 1
   }
  ],
- "sort_field": "modified",
+ "sort_field": "from_datetime",
  "sort_order": "DESC",
  "field_order": [
   "naming_series",
   "technician",
+  "reason",
+  "column_break",
   "from_datetime",
   "to_datetime",
-  "column_break",
-  "reason",
   "source",
   "source_name"
  ],
