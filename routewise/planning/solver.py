@@ -73,8 +73,9 @@ class OrToolsSolver:
 		cost = (travel * w.driving).astype(np.int64)
 		extra = np.zeros(len(self.locs), dtype=np.int64)
 		for i, job in enumerate(self.jobs):
-			if job.preferred and job.preferred != tech.id:
-				extra[2 * self.T + i] = W.preferred_cost(w)
+			if job.preferred and job.preferred != tech.person:
+				extra[2 * self.T + i] += W.preferred_cost(w)
+			extra[2 * self.T + i] += W.day_cost(job, tech.day)
 		return cost + extra[None, :]
 
 	def _add_job_rules(self):

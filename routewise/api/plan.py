@@ -5,7 +5,7 @@
 
 import frappe
 
-from routewise.planning import jobs
+from routewise.planning import compare, jobs, week_job
 
 
 def _plan(name, ptype="write"):
@@ -76,4 +76,29 @@ def redraw_roads(plan: str):
 		job_id=f"rw_redraw::{plan}",
 		deduplicate=True,
 	)
+	return {"started": True}
+
+
+@frappe.whitelist(methods=["POST"])
+def compare_plans(plan: str):
+	"""Solve the day in every planning style. The result arrives as a `routewise_alternatives` event."""
+	_plan(plan)
+	compare.enqueue_compare(plan)
+	return {"started": True}
+
+
+@frappe.whitelist(methods=["GET"])
+def alternatives(plan: str):
+	"""The last comparison for this plan (kept one hour), or null."""
+	_plan(plan, "read")
+	return compare.get_summary(plan)
+
+
+@frappe.whitelist(methods=["POST"])
+def plan_week(depot: str, start: str, days: int = 3):
+	"""Plan `days` days from `start` in one solve. Jobs that do not fit one day move to a later day."""
+	frappe.has_permission("Route Plan", "create", throw=True)
+	if not frappe.db.exists("Depot", depot):
+		frappe.throw(frappe._("Depot not found."))
+	week_job.enqueue_week(depot, frappe.utils.getdate(start), days)
 	return {"started": True}

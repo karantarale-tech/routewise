@@ -36,6 +36,8 @@ export const REASONS = {
 	NO_ROAD: 'No road to this job',
 	OUTSIDE_HOURS: 'Outside working hours',
 	DOES_NOT_FIT: 'Does not fit',
+	DOES_NOT_FIT_HORIZON: 'No room before the due date',
+	NOBODY_WORKING: 'Nobody works on its days',
 	NOT_WORTH_IT: 'Fits, but costs extra driving',
 	UNASSIGNED: 'Removed from the plan',
 	NEW: 'Not planned yet',

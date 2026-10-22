@@ -5,6 +5,7 @@ import { call } from '@/lib/api';
 import { boot } from '@/lib/boot';
 import { addDays, fmtTime, toSec } from '@/lib/time';
 import { usePlan } from '@/stores/plan';
+import ComparePlans from '@/components/ComparePlans.vue';
 import DayStrip from '@/components/DayStrip.vue';
 import DispatchToolbar from '@/components/DispatchToolbar.vue';
 import Icon from '@/components/Icon.vue';
@@ -38,7 +39,8 @@ onMounted(async () => {
 onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); });
 
 const hasRoutes = computed(() => state.routes.length > 0);
-const readonly = computed(() => state.busy);
+const working = computed(() => state.busy || state.weekRun);
+const readonly = computed(() => working.value);
 const notPlanned = computed(() => {
 	const known = new Set(state.notPlanned.map((n) => n.job));
 	const fresh = store.unplannedJobs.value.filter((j) => !known.has(j.name)).map((j) => ({ job: j.name, reason: 'NEW', detail: 'Added after the last plan.' }));
@@ -134,14 +136,14 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec('10:00'
 	<div class="flex h-full min-h-0 flex-col bg-rw-page">
 		<template v-if="!fullMap">
 			<DispatchToolbar
-				v-model:query="query" :date="state.date" :depot="state.depot" :depots="state.depots" :plan="state.plan" :busy="state.busy" :has-routes="hasRoutes"
+				v-model:query="query" :date="state.date" :depot="state.depot" :depots="state.depots" :plan="state.plan" :busy="working" :has-routes="hasRoutes"
 				:narrow="narrow" :show-days="showDays" :show-timeline="showTimeline" :plannable="store.plannableDays.value.length"
 				@day="(n) => store.setDay(addDays(state.date, n))" @depot="(d) => { state.depot = d; store.openDay(); }" @style="setStyle"
 				@run="store.run" @cancel="store.cancel" @publish="store.publish" @undo="undo" @redo="redo" @unlock="store.unlockAll" @search="search" @shortcuts="showKeys = true"
-				@toggle-days="showDays = !showDays" @toggle-timeline="showTimeline = !showTimeline" @plan-days="store.planOtherDays" @redraw="store.redrawRoads"
+				@toggle-days="showDays = !showDays" @toggle-timeline="showTimeline = !showTimeline" @plan-days="store.planOtherDays" @redraw="store.redrawRoads" @compare="store.openCompare" @plan-week="store.planWeek"
 			/>
 			<DayStrip v-if="showDays && state.stripStart" :days="state.days" :current="state.date" :start="state.stripStart" :cols="narrow ? 7 : 14" @pick="store.setDay" @shift="store.setStripStart" />
-			<KpiBar :plan="state.plan" :progress="state.progress" :busy="state.busy" :traffic="state.traffic" />
+			<KpiBar :plan="state.plan" :progress="state.progress" :busy="working" :traffic="state.traffic" />
 			<div v-if="narrow" class="flex gap-1 overflow-x-auto border-b border-rw-border bg-rw-surface px-2 py-1" role="tablist" aria-label="Dispatch panes">
 				<button v-for="t in tabs" :key="t.id" role="tab" :aria-selected="tab === t.id" class="shrink-0 rounded-md px-3 py-1.5 text-sm" :class="tab === t.id ? 'bg-rw-surface-3 font-semibold text-rw-ink' : 'text-rw-ink-2 hover:bg-rw-surface-2'" @click="tab = t.id">
 					{{ t.label }}<span v-if="t.n != null" class="ml-1.5 text-rw-ink-3">{{ t.n }}</span>
@@ -212,6 +214,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec('10:00'
 			</div>
 		</section>
 
+		<ComparePlans :compare="store.compare" :busy="state.busy" @use="(i) => store.useAlternative(i).then(afterEdit)" @again="store.startCompare" @close="store.compare.open = false" />
 		<Dialog v-model="showKeys" :options="{ title: 'Keyboard shortcuts', size: 'sm' }">
 			<template #body-content>
 				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm text-rw-ink">

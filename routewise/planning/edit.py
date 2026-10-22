@@ -54,6 +54,16 @@ def set_locked(plan_name, revision, jobs, locked):
 	return Editor(state).commit("Locked" if locked else "Unlocked", True, only_stops=True)
 
 
+def apply_orders(plan_name, revision, orders, not_planned, summary):
+	"""Replace the routes with a stored plan (Compare plans). Same rules, undo and locks as any edit."""
+	state = _open(plan_name, revision)
+	editor = Editor(state)
+	for tech in state.problem.techs:
+		state.orders[tech.id] = list(orders.get(tech.id, []))
+	editor.removed = [NotPlanned(**n) for n in not_planned]
+	return editor.commit(summary, force=False)
+
+
 def best_position(plan_name, job_id, technician=None):
 	"""Preview for a drag: where would this job fit best? No changes are saved."""
 	state = PlanState(plan_name)

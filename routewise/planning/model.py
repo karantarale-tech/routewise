@@ -33,6 +33,12 @@ class Technician:
 	speed_factor: float = 1.0
 	max_jobs: int = 0  # 0 = no limit
 	break_rule: BreakRule | None = None
+	# Week planning: one Technician per person per day. `id` is unique, `person` is the real technician.
+	day: int = 0  # days after the first planned day
+	person: str = ""
+
+	def __post_init__(self):
+		self.person = self.person or self.id
 
 
 @dataclass
@@ -48,6 +54,7 @@ class Job:
 	locked_to: str = ""  # technician id
 	due_boost: int = 0  # 1 = due today, 2 = overdue
 	allowed: list[str] | None = None  # filled by checks
+	days: tuple[int, ...] | None = None  # week planning: days it may be done on. None = any
 
 
 @dataclass
@@ -113,6 +120,7 @@ class Stop:
 @dataclass
 class Route:
 	tech_id: str
+	day: int = 0
 	stops: list = field(default_factory=list)
 	drive: int = 0
 	metres: int = 0

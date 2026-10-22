@@ -9,14 +9,17 @@ const props = defineProps({
 	date: String, depot: String, depots: Array, plan: Object, busy: Boolean, hasRoutes: Boolean, query: String, narrow: Boolean,
 	showDays: Boolean, showTimeline: Boolean, plannable: Number,
 });
-const emit = defineEmits(['day', 'depot', 'style', 'run', 'cancel', 'publish', 'undo', 'redo', 'unlock', 'search', 'update:query', 'shortcuts', 'toggle-days', 'toggle-timeline', 'plan-days', 'redraw']);
+const emit = defineEmits(['day', 'depot', 'style', 'run', 'cancel', 'publish', 'undo', 'redo', 'unlock', 'search', 'update:query', 'shortcuts', 'toggle-days', 'toggle-timeline', 'plan-days', 'redraw', 'compare', 'plan-week']);
 const styles = ['Balanced', 'Least driving', 'Important jobs first', 'Fair workload'];
 const published = computed(() => props.plan?.status === 'Published');
 const menu = computed(() => [
 	{ label: 'Fill gaps (keep everything else)', onSelect: () => emit('run', 'fill'), disabled: props.busy, hidden: !props.hasRoutes },
+	{ label: 'Compare plans (try every style)', onSelect: () => emit('compare'), disabled: props.busy, hidden: !props.hasRoutes },
 	{ label: 'Unlock all jobs', onSelect: () => emit('unlock'), disabled: props.busy, hidden: !props.hasRoutes },
 	{ label: 'Redraw roads (travel times were estimated)', onSelect: () => emit('redraw'), disabled: props.busy, hidden: props.plan?.road_source !== 'Partly estimated' },
 	{ label: props.plannable ? `Plan the ${props.plannable} other days with jobs` : 'Plan other days with jobs', onSelect: () => emit('plan-days'), disabled: props.busy || !props.plannable },
+	{ label: 'Plan the next 3 days together', onSelect: () => emit('plan-week', 3), disabled: props.busy },
+	{ label: 'Plan the next 7 days together', onSelect: () => emit('plan-week', 7), disabled: props.busy },
 	{ label: 'Day strip', onSelect: () => emit('toggle-days'), checked: props.showDays },
 	{ label: 'Timeline', onSelect: () => emit('toggle-timeline'), checked: props.showTimeline },
 	{ label: 'Keyboard shortcuts', onSelect: () => emit('shortcuts'), key: '?' },
