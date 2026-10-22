@@ -69,6 +69,30 @@ Set a time window when the customer needs a visit at certain hours. RouteWise st
 
 Change the style, then click **Re-plan**.
 
+### Compare plans
+
+Not sure which style to use? Open the **...** menu and click **Compare plans**. RouteWise plans the same day once in each style. It takes about as long as one plan. Each card shows the result:
+
+- jobs planned and not planned;
+- driving and overtime, with the change against your current plan (green = better, red = worse);
+- the gap between the busiest and the least busy technician.
+
+Styles that give the same routes share one card. Click **Use this plan** to apply one. You can undo it like any other change. Nothing changes until you click. If someone changes the plan in the meantime, the cards are refused. Compare again.
+
+### Plan several days together
+
+Use this when one day has more work than it can hold. In the **...** menu click **Plan the next 3 days together** or **Plan the next 7 days together**. The days start at the day you are viewing.
+
+- RouteWise makes a plan for each day that has technicians, and plans all of them in one run.
+- A job that does not fit today moves to the next day that has room. It never moves past its **Due date**, and never before its **Job date**.
+- Urgent jobs stay on the first day when there is room. Low-priority jobs move first.
+- A job that moved keeps its place on the later day. **Plan day** or **Re-plan** on the first day does not pull it back.
+- A published day is not changed. Jobs on it stay where they are.
+- Locked jobs keep their technician and their day.
+- A job with no room before its due date is listed as **No room before the due date**.
+- Each technician starts and ends every day at the usual place. There are no overnight stays.
+- Rush hours use the settings of the first day.
+
 ## Change a plan
 
 Every change checks the rules and shows the effect. A moved job becomes **locked**. A locked job stays with its technician when you click **Re-plan**.
@@ -93,6 +117,8 @@ Click **Where is everyone?** on the map to move through the day. A dot shows whe
 | Plan day | Plans every job from the beginning. |
 | Re-plan | Plans again. Locked jobs keep their technician and order. |
 | Fill gaps | Adds jobs that are not planned to the current routes. It changes nothing else. Find it in the **...** menu. |
+| Compare plans | Plans the day in every style and shows the results side by side. Find it in the **...** menu. |
+| Plan 3 or 7 days together | Plans several days in one run and moves jobs that do not fit to a later day. Find it in the **...** menu. |
 | Plan other days | Plans every other day in the day strip that has jobs but no plan. Find it in the **...** menu. |
 | Unlock all | Removes every lock. Find it in the **...** menu. |
 | Publish | Shows the routes to technicians and emails them. |
@@ -140,6 +166,8 @@ If the phone has no signal, the app keeps your status changes and sends them lat
 | No matching vehicle | Give a technician the vehicle type. |
 | No road to this job | Check the pin. It may be in the water or off the road network. |
 | Outside working hours | Change the time window or the hours. |
+| No room before the due date | Every day up to the due date is full. Add overtime, move a job, or change the due date. |
+| Nobody works on its days | Nobody works on the days this job can be done. Change the dates or the technicians' days off. |
 | Does not fit | The working day is full. Add overtime, move a job, or use another day. |
 | Fits, but costs extra driving | Click **Put it there** if you accept the extra driving. |
 

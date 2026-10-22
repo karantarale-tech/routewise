@@ -19,7 +19,7 @@ class RouteTimer:
 		self.p = problem
 		self.tech = tech
 		self.locked = locked
-		self.route = Route(tech_id=tech.id)
+		self.route = Route(tech_id=tech.id, day=tech.day)
 		self.t = tech.shift_start
 		self.loc = tech.start_loc
 		self.break_pending = tech.break_rule is not None

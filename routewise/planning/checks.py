@@ -26,7 +26,9 @@ class JobCheck:
 		self.job = job
 
 	def run(self):
-		techs = self.p.techs
+		techs = self._days_open()
+		if not techs:
+			return self._no("NOBODY_WORKING", "Nobody works on the days this job can be done")
 		with_skill = [t for t in techs if self.job.skills <= t.skills]
 		if not with_skill:
 			return self._no("NO_SKILL", "No technician has the required skills")
@@ -40,6 +42,11 @@ class JobCheck:
 		if self.job.locked_to:
 			self.job.allowed = [self.job.locked_to] if self.job.locked_to in self.job.allowed else []
 		return self._timing_reason(with_vehicle)
+
+	def _days_open(self):
+		"""Technicians on the days this job may be done (week planning). All of them for a single day."""
+		days = self.job.days
+		return [t for t in self.p.techs if days is None or t.day in days]
 
 	def _timing_reason(self, techs):
 		fits, reachable = [], []

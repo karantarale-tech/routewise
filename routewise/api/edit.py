@@ -5,6 +5,7 @@
 
 import frappe
 
+from routewise.planning import compare
 from routewise.planning import edit as editor
 
 
@@ -70,3 +71,10 @@ def _ids(jobs):
 		frappe.throw(frappe._("Jobs must be a list."))
 	names = [j for j in jobs if isinstance(j, str)]
 	return [n for n in names if frappe.db.exists("Service Job", n)]
+
+
+@frappe.whitelist(methods=["POST"])
+def apply_alternative(plan: str, index: int, revision: int):
+	"""Use one of the plans from Compare plans. Undo works like any edit."""
+	_writable(plan)
+	return _announce(plan, compare.apply_candidate(plan, int(index), revision))

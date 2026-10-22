@@ -12,6 +12,7 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AddressSearch: typeof import('./src/components/AddressSearch.vue')['default']
+    ComparePlans: typeof import('./src/components/ComparePlans.vue')['default']
     DayStrip: typeof import('./src/components/DayStrip.vue')['default']
     DispatchToolbar: typeof import('./src/components/DispatchToolbar.vue')['default']
     DragList: typeof import('./src/components/DragList.vue')['default']

@@ -14,6 +14,7 @@ PRESETS = {
 
 DROP_BASE = 2 * 3600  # one priority step is worth about two hours of driving
 PREFERRED_COST = 600  # 10 min of driving per weight unit
+DAY_DELAY = 4 * 3600  # one day of waiting costs about 4 hours of driving, times the priority factor
 
 
 def preset(name):
@@ -29,9 +30,17 @@ def drive_cost(w, seconds):
 	return int(w.driving * seconds)
 
 
+def priority_factor(job):
+	return min(PRIORITY_FACTOR.get(job.priority + job.due_boost, 50), PRIORITY_FACTOR[4])
+
+
+def day_cost(job, day):
+	"""Why a job goes on the first possible day: later days cost more, urgent jobs most."""
+	return day * DAY_DELAY * priority_factor(job)
+
+
 def drop_penalty(w, job):
-	factor = PRIORITY_FACTOR.get(job.priority + job.due_boost, 50)
-	factor = min(factor, PRIORITY_FACTOR[4])
+	factor = priority_factor(job)
 	if job.locked_to:
 		factor = PRIORITY_FACTOR[4] * 10
 	return int(max(w.important, 1) * factor * DROP_BASE)

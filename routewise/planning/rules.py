@@ -46,7 +46,7 @@ def _job_rules(tech, jobs):
 			out.append(Violation("VEHICLE_TYPE_MISMATCH", BLOCKING, job.id))
 		if job.allowed is not None and tech.id not in job.allowed:
 			out.append(Violation("NOT_ALLOWED", BLOCKING, job.id))
-		if job.preferred and job.preferred != tech.id:
+		if job.preferred and job.preferred != tech.person:
 			out.append(Violation("NOT_PREFERRED_TECH", WARNING, job.id))
 	return out
 

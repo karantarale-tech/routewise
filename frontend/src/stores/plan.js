@@ -25,6 +25,7 @@ const state = reactive({
 	attribution: '',
 	loading: false,
 	busy: false, // a plan run or edit is in progress
+	weekRun: false, // Plan week is running. It spans several plans, so the plan status cannot show it
 	progress: null, // {phase, pct}
 	days: [],
 	selected: new Set(), // selected job ids
@@ -34,6 +35,9 @@ const state = reactive({
 	scrubSec: null, // time-of-day scrubber, seconds
 	lastResult: null, // {text, undo} for the toast
 });
+
+// Compare plans: the same day solved in every planning style
+const compare = reactive({ open: false, loading: false, data: null, error: '' });
 
 const jobIndex = computed(() => Object.fromEntries(state.jobs.map((j) => [j.name, j])));
 const colors = computed(() => {
@@ -184,6 +188,60 @@ async function redrawRoads() {
 	}
 }
 
+// ---- plan week ----
+async function planWeek(days) {
+	state.weekRun = true;
+	state.progress = { phase: 'collect', pct: 2 };
+	try {
+		await call('routewise.api.plan.plan_week', { depot: state.depot, start: state.date, days });
+	} catch (e) {
+		state.weekRun = false;
+		state.progress = null;
+		toast.error(e.message);
+	}
+}
+
+async function weekEvent(d) {
+	if (d.depot !== state.depot) return;
+	if (!d.status) {
+		state.progress = d;
+		return;
+	}
+	state.weekRun = false;
+	state.progress = null;
+	if (d.status === 'Failed') toast.error(d.error || 'Planning failed');
+	else toast.success(`Planned ${d.plans.length} days together`);
+	await openDay();
+	refreshDays();
+}
+
+// ---- compare plans ----
+async function openCompare() {
+	compare.open = true;
+	compare.error = '';
+	const saved = await call('routewise.api.plan.alternatives', { plan: state.plan.name }, { get: true });
+	compare.data = saved?.revision === revision.value ? saved : null;
+	if (!compare.data) await startCompare();
+}
+
+async function startCompare() {
+	compare.loading = true;
+	compare.error = '';
+	compare.data = null;
+	try {
+		await call('routewise.api.plan.compare_plans', { plan: state.plan.name });
+	} catch (e) {
+		compare.loading = false;
+		compare.error = e.message;
+	}
+}
+
+async function useAlternative(index) {
+	const done = await edit('apply_alternative', { index }, 'Applied a compared plan');
+	if (done) compare.open = false;
+	return done;
+}
+
 async function publish() {
 	try {
 		const r = await call('routewise.api.plan.publish', { plan: state.plan.name });
@@ -261,6 +319,13 @@ function listen() {
 		if (d.status === 'Failed') toast.error(state.plan.last_error || 'Planning failed');
 		else toast.success(`Planned ${state.plan.jobs_planned} of ${state.plan.jobs_total} jobs`);
 	});
+	socket.on('routewise_week', weekEvent);
+	socket.on('routewise_alternatives', (d) => {
+		if (d.plan !== state.plan?.name || (!d.summary && !d.error)) return;
+		compare.loading = false;
+		compare.error = d.error || '';
+		compare.data = d.summary || null;
+	});
 	socket.on('routewise_plan_updated', (d) => {
 		if (d.plan === state.plan?.name && d.revision !== revision.value && d.by !== window.user) load();
 	});
@@ -294,7 +359,8 @@ function pointAt(route, sec) {
 }
 
 export const usePlan = () => ({
-	state, jobIndex, colors, unplannedJobs, onRoute, revision, solving,
+	state, compare, jobIndex, colors, unplannedJobs, onRoute, revision, solving,
 	plannableDays, planOtherDays, redrawRoads, setStripStart, init, openDay, load, setDay, run, cancel, publish, unlockAll,
+	openCompare, startCompare, useAlternative, planWeek,
 	move, remove, setLocked, undo, redo, bestPosition, positionsAt,
 });

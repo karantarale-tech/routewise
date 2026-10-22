@@ -46,17 +46,20 @@ def collect(plan, settings):
 
 
 class Collector:
-	def __init__(self, plan, s):
+	def __init__(self, plan, s, shared=None):
+		"""`shared` = (loc_ids, points) of another Collector: week planning gives all days one set of locations."""
 		self.plan, self.s = plan, s
 		self.out = Collected()
 		self.loc_ids = {}
+		if shared:
+			self.loc_ids, self.out.points = shared
 		self.depot = frappe.get_cached_doc("Depot", plan.depot)
 		self.day = getdate(plan.plan_date)
 
 	def run(self):
-		techs = self._technicians()
+		techs = self.technicians()
 		jobs = self._jobs({t.id for t in techs})
-		weights = self._weights()
+		weights = self.weights()
 		self.out.problem = Problem(
 			techs,
 			jobs,
@@ -65,11 +68,11 @@ class Collector:
 			time_limit=self.plan.time_limit_sec or auto_time_limit(len(jobs), len(techs)),
 		)
 		self.out.problem.traffic = traffic_profile(self.s, self.day)
-		self.out.problem.locked_order, self.out.problem.initial_routes = self._existing_routes()
+		self.out.problem.locked_order, self.out.problem.initial_routes = self.existing_routes()
 		return self.out
 
 	# --- technicians ---
-	def _technicians(self):
+	def technicians(self):
 		rows = {r.technician: r for r in self.plan.technicians if r.include}
 		names = list(rows) or frappe.get_all(
 			"Technician", {"depot": self.plan.depot, "active": 1}, pluck="name"
@@ -203,12 +206,13 @@ class Collector:
 	def _jobs(self, tech_ids):
 		rows = frappe.get_all(
 			"Service Job",
-			{"job_date": self.plan.plan_date, "status": ["in", PLANNABLE + STARTED]},
-			["name", "status", "route_plan"],
+			filters={"status": ["in", PLANNABLE + STARTED]},
+			or_filters=[{"job_date": self.plan.plan_date}, {"route_plan": self.plan.name}],
+			fields=["name", "status", "route_plan"],
 			order_by="name",
 		)
 		# Started jobs only matter when they sit on this plan's routes.
-		rows = [r.name for r in rows if r.status in PLANNABLE or r.route_plan == self.plan.name]
+		rows = [r.name for r in rows if self._belongs_here(r)]
 		jobs = []
 		for name in rows:
 			job = self._job(frappe.get_doc("Service Job", name), tech_ids)
@@ -216,7 +220,20 @@ class Collector:
 				jobs.append(job)
 		return jobs
 
-	def _job(self, doc, tech_ids):
+	def _belongs_here(self, row):
+		"""A job that Plan week put on another day's plan stays there."""
+		if row.route_plan == self.plan.name:
+			return True
+		if row.status not in PLANNABLE:
+			return False
+		if not row.route_plan:
+			return True
+		return frappe.db.get_value("Route Plan", row.route_plan, "plan_date") == self.day
+
+	def job(self, doc, tech_ids, day=None):
+		return self._job(doc, tech_ids, day)
+
+	def _job(self, doc, tech_ids, day=None):
 		if doc.depot and doc.depot != self.plan.depot:
 			return None
 		if not (doc.latitude and doc.longitude):
@@ -237,14 +254,14 @@ class Collector:
 			vehicle_type=doc.vehicle_type or "",
 			preferred=doc.preferred_technician or "",
 			locked_to=locked,
-			due_boost=self._due_boost(doc),
+			due_boost=self._due_boost(doc, day or self.day),
 		)
 
-	def _due_boost(self, doc):
+	def _due_boost(self, doc, day):
 		if not doc.due_date:
 			return 0
 		due = getdate(doc.due_date)
-		return 2 if due < self.day else 1 if due == self.day else 0
+		return 2 if due < day else 1 if due == day else 0
 
 	# --- shared ---
 	def _loc(self, lat, lng):
@@ -254,13 +271,13 @@ class Collector:
 			self.out.points.append(key)
 		return self.loc_ids[key]
 
-	def _weights(self):
+	def weights(self):
 		p = self.plan
 		if p.planning_style and p.planning_style != "Custom":
 			return W.preset(p.planning_style)
 		return W.clamp(Weights(p.w_driving, p.w_important, p.w_overtime, p.w_even, p.w_preferred))
 
-	def _existing_routes(self):
+	def existing_routes(self):
 		"""Current stops of this plan: used to keep locked order and to warm-start Re-plan."""
 		locked, initial = {}, {}
 		for r in frappe.get_all("Technician Route", {"route_plan": self.plan.name}, pluck="name"):
