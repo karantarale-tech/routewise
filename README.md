@@ -42,6 +42,8 @@ You need Frappe and ERPNext version 16. HRMS is not required.
 
 See [the user guide](docs/user-guide.md) for the details. To run your own road service, see [self-hosting](docs/self-hosting.md).
 
+All documentation is indexed in [docs/README.md](docs/README.md): a functional part for users ([docs/functional](docs/functional/README.md)) and a developer part ([docs/developer](docs/developer/README.md)).
+
 ## Requirements and limits
 
 - A road service for real road times. Without one, RouteWise uses straight-line estimates and shows a banner.
