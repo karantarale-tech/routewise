@@ -10,12 +10,11 @@ from frappe.utils import get_url, getdate
 PRINT_FORMAT = "Technician Route Sheet"
 
 
-def route_published(route):
-	"""Queue the email. A mail problem must never block publishing."""
+def route_published(route, changed=False):
+	"""Queue the email. `changed`: the technician already had this route. A mail problem must never block publishing."""
 	if not route.user or not frappe.db.get_value("User", route.user, "enabled"):
 		return
 	day = getdate(route.plan_date).strftime("%A %d %B")
-	changed = bool(route.changed_after_publish)
 	subject = (
 		_("Your route for {0} was updated").format(day) if changed else _("Your route for {0}").format(day)
 	)

@@ -322,4 +322,4 @@ class TestGoogleSettings(SettingsGuard, IntegrationTestCase):
 		state = setup.get_state()
 		self.assertIn("google_key_hint", state["settings"])
 		self.assertNotIn("google_api_key", state["settings"])
-		self.assertEqual(set(state["google"]), {"used", "limit"})
+		self.assertEqual(set(state["google"]), {"used", "limit", "tiles_used", "tiles_limit"})

@@ -6,8 +6,10 @@
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
+from routewise.api.tech import position_key
 from routewise.planning.collect import traffic_profile
 from routewise.planning.units import to_sec
+from routewise.routewise.doctype.route_plan import route_plan
 
 
 def _attribution():
@@ -48,14 +50,7 @@ def depots():
 def open_plan(date: str, depot: str):
 	"""Find or create the plan for a day and depot."""
 	frappe.has_permission("Route Plan", "create", throw=True)
-	name = frappe.db.get_value("Route Plan", {"plan_date": date, "depot": depot})
-	if name:
-		return name
-	try:
-		return frappe.get_doc({"doctype": "Route Plan", "plan_date": date, "depot": depot}).insert().name
-	except frappe.DuplicateEntryError, frappe.ValidationError:
-		# Someone else opened the same day a moment ago.
-		return frappe.db.get_value("Route Plan", {"plan_date": date, "depot": depot})
+	return route_plan.open_plan(date, depot)
 
 
 @frappe.whitelist(methods=["GET"])
@@ -167,6 +162,7 @@ def _route(doc):
 		"end_time": str(doc.end_time),
 		"shift_end": str(doc.shift_end or ""),
 		"stops": stops,
+		"position": frappe.cache.get_value(position_key(doc.name)),
 	}
 
 

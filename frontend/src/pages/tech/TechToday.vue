@@ -86,7 +86,6 @@ const statusText = { 'On the way': 'On the way', Arrived: 'Arrived', Done: 'Done
 		<template #actions>
 			<span v-if="state.offline" class="rounded-full bg-rw-amber-soft px-2 py-0.5 text-xs text-rw-amber-ink">Offline</span>
 			<span v-if="state.pending" class="rounded-full bg-rw-blue-soft px-2 py-0.5 text-xs text-rw-blue-ink">{{ state.pending }} to sync</span>
-			<router-link v-if="state.route?.load?.length" to="/tech/load" class="grid h-9 w-9 place-items-center rounded-full hover:bg-rw-surface-2" aria-label="Load list"><Icon name="box" :size="18" /></router-link>
 		</template>
 
 		<div v-if="state.route?.changed" class="flex items-center gap-3 bg-rw-amber-soft px-4 py-2 text-sm text-rw-amber-ink" role="alert">

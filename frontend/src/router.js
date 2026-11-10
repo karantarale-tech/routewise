@@ -15,7 +15,6 @@ const routes = [
 	{ path: '/tech', name: 'Tech', component: () => import('@/pages/tech/TechToday.vue') },
 	{ path: '/tech/stop/:seq', name: 'TechStop', component: () => import('@/pages/tech/TechStop.vue'), props: true },
 	{ path: '/tech/directions/:seq', name: 'TechDirections', component: () => import('@/pages/tech/TechDirections.vue'), props: true },
-	{ path: '/tech/load', name: 'TechLoad', component: () => import('@/pages/tech/TechLoad.vue') },
 	{ path: '/:pathMatch(.*)*', redirect: '/' },
 ];
 

@@ -458,6 +458,38 @@
    "options": "RouteWise Traffic Period"
   },
   {
+   "fieldname": "tab_customers",
+   "fieldtype": "Tab Break",
+   "label": "Customers"
+  },
+  {
+   "fieldname": "notify_customers",
+   "fieldtype": "Check",
+   "label": "Send visit updates to customers",
+   "description": "An email when the visit is scheduled and when the technician is on the way. Each message has a link to a page that shows the arrival time."
+  },
+  {
+   "fieldname": "eta_window_min",
+   "fieldtype": "Int",
+   "label": "Arrival window (minutes)",
+   "default": "60",
+   "depends_on": "eval:doc.notify_customers",
+   "description": "Customers see a window, not an exact time: 'between 10:00 and 11:00'."
+  },
+  {
+   "fieldname": "notify_done",
+   "fieldtype": "Check",
+   "label": "Also send a message when the job is done",
+   "depends_on": "eval:doc.notify_customers"
+  },
+  {
+   "fieldname": "notify_sms",
+   "fieldtype": "Check",
+   "label": "Also send a text message",
+   "depends_on": "eval:doc.notify_customers",
+   "description": "Needs a gateway in SMS Settings and a phone number on the job."
+  },
+  {
    "fieldname": "tab_auto",
    "fieldtype": "Tab Break",
    "label": "Automation"
@@ -501,12 +533,6 @@
    "fieldname": "setup_step",
    "fieldtype": "Data",
    "label": "Setup Step",
-   "hidden": 1
-  },
-  {
-   "fieldname": "check_stock",
-   "fieldtype": "Check",
-   "label": "Check Stock",
    "hidden": 1
   }
  ],
@@ -602,6 +628,11 @@
   "traffic_updated_on",
   "traffic_periods_section",
   "traffic_periods",
+  "tab_customers",
+  "notify_customers",
+  "eta_window_min",
+  "notify_done",
+  "notify_sms",
   "tab_auto",
   "auto_plan",
   "auto_plan_time",
@@ -609,8 +640,7 @@
   "auto_col",
   "read_hrms_leave",
   "setup_complete",
-  "setup_step",
-  "check_stock"
+  "setup_step"
  ],
  "issingle": 1
 }

@@ -45,6 +45,7 @@ has_permission = {
 }
 
 website_route_rules = [
+	{"from_route": "/track/<token>", "to_route": "track"},
 	{"from_route": "/routewise/<path:app_path>", "to_route": "routewise"},
 	{"from_route": "/routewise", "to_route": "routewise"},
 ]
