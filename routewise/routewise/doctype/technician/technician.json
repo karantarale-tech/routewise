@@ -92,13 +92,6 @@
    "description": "0 = no limit"
   },
   {
-   "fieldname": "van_warehouse",
-   "fieldtype": "Link",
-   "label": "Van Warehouse",
-   "options": "Warehouse",
-   "hidden": 1
-  },
-  {
    "fieldname": "tab_day",
    "fieldtype": "Tab Break",
    "label": "Working day"
@@ -263,7 +256,6 @@
   "vehicle_type",
   "vehicle_col",
   "max_jobs_per_day",
-  "van_warehouse",
   "tab_day",
   "start_section",
   "start_from",

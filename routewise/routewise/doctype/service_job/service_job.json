@@ -76,6 +76,13 @@
    "options": "Phone"
   },
   {
+   "fieldname": "contact_email",
+   "fieldtype": "Data",
+   "options": "Email",
+   "label": "Contact Email",
+   "description": "Visit updates go here. Empty: the customer's own email is used."
+  },
+  {
    "fieldname": "location_col",
    "fieldtype": "Column Break",
    "label": ""
@@ -198,13 +205,6 @@
    "options": "Vehicle Type"
   },
   {
-   "fieldname": "materials",
-   "fieldtype": "Table",
-   "label": "Materials",
-   "options": "Service Job Material",
-   "hidden": 1
-  },
-  {
    "fieldname": "tab_result",
    "fieldtype": "Tab Break",
    "label": "Plan and result",
@@ -271,6 +271,42 @@
    "fieldtype": "Small Text",
    "label": "Technician notes",
    "read_only": 1
+  },
+  {
+   "fieldname": "proof_section",
+   "fieldtype": "Section Break",
+   "label": "Proof of service"
+  },
+  {
+   "fieldname": "signed_by",
+   "fieldtype": "Data",
+   "label": "Signed By",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "signature",
+   "fieldtype": "Attach Image",
+   "label": "Signature",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tracking_token",
+   "fieldtype": "Data",
+   "label": "Tracking Token",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "notified_window",
+   "fieldtype": "Data",
+   "label": "Notified Window",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "source_doctype",
@@ -348,6 +384,7 @@
   "location_section",
   "address",
   "contact_phone",
+  "contact_email",
   "location_col",
   "latitude",
   "longitude",
@@ -368,7 +405,6 @@
   "skills",
   "needs_section",
   "vehicle_type",
-  "materials",
   "tab_result",
   "route_plan",
   "technician",
@@ -380,6 +416,11 @@
   "actual_end",
   "notes_section",
   "notes",
+  "proof_section",
+  "signed_by",
+  "signature",
+  "tracking_token",
+  "notified_window",
   "source_doctype",
   "source_name",
   "source_row"

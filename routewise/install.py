@@ -3,19 +3,15 @@
 
 import frappe
 
-ROLES = ("RouteWise Manager", "RouteWise Dispatcher", "RouteWise Technician")
+from routewise.permissions import DISPATCH_ROLES, ROLES, TECHNICIAN
 
-
-STAFF = ("RouteWise Manager", "RouteWise Dispatcher")
-# What staff need on ERPNext doctypes: fix pins on addresses, pick customers, read stock and people.
+# What staff need on ERPNext doctypes: fix pins on addresses, pick customers, read people and holidays.
 ERPNEXT_ACCESS = {
 	"Address": ("read", "write", "create"),
 	"Customer": ("read",),
 	"Sales Order": ("read",),
 	"Holiday List": ("read",),
 	"Employee": ("read",),
-	"Warehouse": ("read",),
-	"Item": ("read",),
 }
 
 
@@ -30,7 +26,7 @@ def ensure_permissions():
 	from frappe.permissions import add_permission, update_permission_property
 
 	for doctype, rights in ERPNEXT_ACCESS.items():
-		for role in STAFF:
+		for role in DISPATCH_ROLES:
 			add_permission(doctype, role, 0)
 			for right in rights:
 				update_permission_property(doctype, role, 0, right, 1)
@@ -51,7 +47,7 @@ def create_roles():
 			continue
 		role = frappe.new_doc("Role")
 		role.role_name = name
-		role.desk_access = 0 if name == "RouteWise Technician" else 1
+		role.desk_access = 0 if name == TECHNICIAN else 1
 		role.insert(ignore_permissions=True)
 
 

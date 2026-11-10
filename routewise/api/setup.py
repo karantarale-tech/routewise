@@ -64,8 +64,11 @@ EDITABLE = (
 	"traffic_mode",
 	"traffic_step_min",
 	"traffic_weekdays_only",
-	"check_stock",
 	"read_hrms_leave",
+	"notify_customers",
+	"eta_window_min",
+	"notify_done",
+	"notify_sms",
 	"auto_plan",
 	"auto_plan_time",
 	"auto_publish",
@@ -260,7 +263,7 @@ def _invite(row):
 
 
 @frappe.whitelist(methods=["POST"])
-def save_depot(name: str, lat: float, lng: float, address_text: str = "", warehouse: str | None = None):
+def save_depot(name: str, lat: float, lng: float, address_text: str = ""):
 	"""Create the depot with its address and pin. The wizard calls this once per depot."""
 	require_manager()
 	company = frappe.db.get_single_value("RouteWise Settings", "company")
@@ -286,7 +289,6 @@ def save_depot(name: str, lat: float, lng: float, address_text: str = "", wareho
 			"latitude": lat,
 			"longitude": lng,
 			"pin_status": "Manual",
-			"warehouse": warehouse,
 		}
 	).insert()
 	return depot.name

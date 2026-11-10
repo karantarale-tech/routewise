@@ -3,6 +3,8 @@ import { toast } from 'frappe-ui';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import Icon from '@/components/Icon.vue';
+import SignaturePad from '@/components/SignaturePad.vue';
+import { shrink } from '@/lib/photo';
 import { navLinks } from '@/lib/navigate';
 import { fmtTime } from '@/lib/time';
 import { useTechRoute } from '@/stores/techRoute';
@@ -18,8 +20,25 @@ const reason = ref('');
 const late = ref(0);
 const REASONS = ['Customer not home', 'Cannot access the site', 'Missing parts', 'Needs another visit', 'Other'];
 
+const proof = computed(() => stop.value?.proof || { photos: 0, signed: false });
+const signing = ref(false);
+const signature = ref('');
+const signedBy = ref('');
+
+async function addPhoto(e) {
+	const file = e.target.files?.[0];
+	e.target.value = '';
+	if (!file) return;
+	try {
+		await tr.addProof(props.seq, 'photo', await shrink(file));
+	} catch (err) {
+		toast.error('That picture could not be read.');
+	}
+}
+
 async function finish(status) {
 	if (status === 'Could not do' && !reason.value) return toast.error('Pick a reason first.');
+	if (status === 'Done' && signature.value) await tr.addProof(props.seq, 'signature', signature.value, signedBy.value);
 	await tr.setStatus(props.seq, status, status === 'Could not do' ? `${reason.value}. ${note.value}`.trim() : note.value);
 	router.replace('/tech');
 }
@@ -61,6 +80,20 @@ async function sendLate(min) {
 			<section class="rounded-2xl bg-rw-surface p-4 ">
 				<label class="block text-sm font-semibold" for="note">Notes</label>
 				<textarea id="note" v-model="note" rows="3" class="mt-1 w-full rounded-lg border border-rw-border bg-rw-surface p-2 text-sm" placeholder="What was done? Anything the office should know?" />
+				<div class="mt-3 flex gap-2">
+					<label class="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-rw-border text-sm font-medium">
+						<Icon name="camera" /> {{ proof.photos ? `${proof.photos} photo${proof.photos > 1 ? 's' : ''} · add` : 'Add photo' }}
+						<input type="file" accept="image/*" capture="environment" class="sr-only" @change="addPhoto" />
+					</label>
+					<button type="button" class="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border text-sm font-medium" :class="signature || proof.signed ? 'border-rw-green-ink text-rw-green-ink' : 'border-rw-border'" :aria-expanded="signing" @click="signing = !signing">
+						<Icon :name="signature || proof.signed ? 'check' : 'pen'" /> {{ signature || proof.signed ? 'Signed' : 'Signature' }}
+					</button>
+				</div>
+				<div v-if="signing" class="mt-3 space-y-2">
+					<input v-model="signedBy" type="text" maxlength="140" autocomplete="off" placeholder="Name of the person who signs" aria-label="Name of the person who signs" class="h-11 w-full rounded-lg border border-rw-border px-3 text-sm" />
+					<SignaturePad @change="(d) => (signature = d)" />
+					<p class="text-xs text-rw-ink-3">The signature is saved when you tap Done.</p>
+				</div>
 				<div class="mt-3 grid grid-cols-2 gap-2">
 					<button v-if="stop.done_status !== 'On the way' && stop.done_status !== 'Arrived'" class="col-span-2 rounded-xl bg-green-700 py-3 font-medium text-white" @click="tr.setStatus(stop.seq, 'On the way')">On my way</button>
 					<button v-if="stop.done_status === 'On the way'" class="col-span-2 rounded-xl bg-green-700 py-3 font-medium text-white" @click="tr.setStatus(stop.seq, 'Arrived')">I have arrived</button>

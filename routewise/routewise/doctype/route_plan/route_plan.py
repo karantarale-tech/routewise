@@ -5,9 +5,26 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from routewise.customers import notify as customer
 from routewise.planning import jobs, notify, weights
 
 STYLE_FIELDS = ("w_driving", "w_important", "w_overtime", "w_even", "w_preferred")
+
+
+def open_plan(date, depot):
+	"""The plan for a day and depot. Makes it when missing. There is one plan per day and depot."""
+	key = {"plan_date": date, "depot": depot}
+	name = frappe.db.get_value("Route Plan", key)
+	if name:
+		return name
+	try:
+		return frappe.get_doc({"doctype": "Route Plan", **key}).insert().name
+	except frappe.DuplicateEntryError, frappe.ValidationError:
+		# Someone else opened the same day a moment ago.
+		name = frappe.db.get_value("Route Plan", key)
+		if not name:
+			raise
+		return name
 
 
 class RoutePlan(Document):
@@ -96,16 +113,25 @@ class RoutePlan(Document):
 			route = frappe.get_doc("Technician Route", name)
 			if route.status == "Published" and not route.changed_after_publish:
 				continue
+			changed = bool(route.changed_after_publish)
 			route.db_set({"status": "Published", "changed_after_publish": 0, "acknowledged_on": None})
-			for stop in route.stops:
-				if stop.service_job:
-					frappe.db.set_value(
-						"Service Job", stop.service_job, "status", "Scheduled", update_modified=False
-					)
+			self._schedule_jobs(route)
+			customer.route_published(route)
 			if route.user:
 				users.append(route.user)
-				notify.route_published(route)
+				notify.route_published(route, changed)
 		return users
+
+	def _schedule_jobs(self, route):
+		"""Planned jobs become Scheduled. A job the technician already started keeps its status."""
+		jobs_on_route = [s.service_job for s in route.stops if s.service_job]
+		frappe.db.set_value(
+			"Service Job",
+			{"name": ["in", jobs_on_route or [""]], "status": ["in", ["Open", "Planned"]]},
+			"status",
+			"Scheduled",
+			update_modified=False,
+		)
 
 	def _route_names(self):
 		return frappe.get_all("Technician Route", {"route_plan": self.name}, pluck="name") or [""]

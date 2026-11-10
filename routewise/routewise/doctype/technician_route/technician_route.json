@@ -161,13 +161,6 @@
    "fieldtype": "Data",
    "label": "Road profile",
    "read_only": 1
-  },
-  {
-   "fieldname": "load",
-   "fieldtype": "Table",
-   "label": "Load",
-   "options": "Technician Route Load",
-   "hidden": 1
   }
  ],
  "permissions": [
@@ -236,8 +229,7 @@
   "details_col",
   "acknowledged_on",
   "user",
-  "profile",
-  "load"
+  "profile"
  ],
  "autoname": "format:{route_plan}-{technician}",
  "naming_rule": "Expression"

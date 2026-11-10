@@ -6,12 +6,11 @@
 import frappe
 from frappe.utils import get_system_timezone
 
+from routewise import permissions
 from routewise.api.maps import map_config
 
 no_cache = 1
 sitemap = 0
-
-STAFF = ("System Manager", "RouteWise Manager", "RouteWise Dispatcher")
 
 
 def get_context(context):
@@ -42,9 +41,9 @@ def get_boot():
 			"user": frappe.session.user,
 			"user_fullname": frappe.utils.get_fullname(),
 			"roles": roles,
-			"is_staff": any(r in roles for r in STAFF),
-			"is_manager": any(r in roles for r in ("System Manager", "RouteWise Manager")),
-			"is_technician": "RouteWise Technician" in roles,
+			"is_staff": permissions.is_staff(),
+			"is_manager": permissions.is_manager(),
+			"is_technician": permissions.TECHNICIAN in roles,
 			"setup_complete": bool(s.setup_complete),
 			"default_depot": s.default_depot,
 			"map": map_config(s),

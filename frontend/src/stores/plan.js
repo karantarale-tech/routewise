@@ -33,6 +33,7 @@ const state = reactive({
 	hoverJob: '',
 	openJob: '',
 	scrubSec: null, // time-of-day scrubber, seconds
+	live: {}, // technician -> {lat, lng, at}: where the technician app last was
 	lastResult: null, // {text, undo} for the toast
 });
 
@@ -90,6 +91,7 @@ async function load(name = state.plan?.name) {
 	state.jobs = b.jobs;
 	state.traffic = b.traffic || [];
 	state.attribution = b.attribution || '';
+	state.live = Object.fromEntries(b.routes.filter((r) => r.position).map((r) => [r.technician, r.position]));
 	state.busy = b.plan.status === 'Planning';
 	if (!state.busy) state.progress = null;
 	subscribe(b.plan.name);
@@ -330,6 +332,9 @@ function listen() {
 		if (d.plan === state.plan?.name && d.revision !== revision.value && d.by !== window.user) load();
 	});
 	socket.on('routewise_stop_status', () => load());
+	socket.on('routewise_position', (d) => {
+		if (state.routes.some((r) => r.name === d.route)) state.live = { ...state.live, [d.technician]: d };
+	});
 }
 
 // ---- time scrubber: where is each technician at `sec`? ----
@@ -341,6 +346,11 @@ function positionsAt(sec) {
 	}
 	return out;
 }
+
+// Where each technician's phone last was. Only for today's plan, and only while the app reports.
+const livePositions = computed(() =>
+	Object.entries(state.live).map(([tech, p]) => ({ tech, color: colors.value[tech], point: [p.lng, p.lat] })),
+);
 
 function pointAt(route, sec) {
 	const stops = route.stops;
@@ -362,5 +372,5 @@ export const usePlan = () => ({
 	state, compare, jobIndex, colors, unplannedJobs, onRoute, revision, solving,
 	plannableDays, planOtherDays, redrawRoads, setStripStart, init, openDay, load, setDay, run, cancel, publish, unlockAll,
 	openCompare, startCompare, useAlternative, planWeek,
-	move, remove, setLocked, undo, redo, bestPosition, positionsAt,
+	move, remove, setLocked, undo, redo, bestPosition, positionsAt, livePositions,
 });

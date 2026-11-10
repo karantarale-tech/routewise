@@ -222,12 +222,6 @@
    "hidden": 1
   },
   {
-   "fieldname": "solve_job_id",
-   "fieldtype": "Data",
-   "label": "Solve Job Id",
-   "hidden": 1
-  },
-  {
    "fieldname": "snapshot_cursor",
    "fieldtype": "Data",
    "label": "Snapshot Cursor",
@@ -307,7 +301,6 @@
   "details_section",
   "revision",
   "company",
-  "solve_job_id",
   "snapshot_cursor"
  ],
  "autoname": "format:RP-{plan_date}-{##}",

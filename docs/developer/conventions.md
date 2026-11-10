@@ -32,7 +32,7 @@
 - Change a standard DocType only with a Custom Field or Property Setter that has `module = RouteWise`, shipped as a fixture. Never make them in code at runtime.
 - Custom Fields use the `rw_` prefix.
 - DocType JSON comes from a generator script or is written by hand. A column break has an empty label. A section does not repeat the label of its table. Use Tab Breaks on long forms. Hide technical fields or make them read-only.
-- Hide the fields of a feature that is not built (stock, equipment). Do not show a control that does nothing.
+- Do not add fields or DocTypes for a feature that is not built. Do not show a control that does nothing.
 - Run `bench --site <site> migrate` after a DocType or fixture change.
 
 ## Frontend

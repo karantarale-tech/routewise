@@ -11,11 +11,11 @@ const routes = [
 	},
 	{ path: '/setup/:step?', name: 'Setup', component: () => import('@/pages/setup/SetupLayout.vue'), meta: { staff: true } },
 	{ path: '/dispatch', name: 'Dispatch', component: () => import('@/pages/dispatch/Dispatch.vue'), meta: { staff: true } },
+	{ path: '/insights', name: 'Insights', component: () => import('@/pages/insights/Insights.vue'), meta: { staff: true } },
 	{ path: '/pin', name: 'Pin', component: () => import('@/pages/PinPage.vue'), meta: { staff: true } },
 	{ path: '/tech', name: 'Tech', component: () => import('@/pages/tech/TechToday.vue') },
 	{ path: '/tech/stop/:seq', name: 'TechStop', component: () => import('@/pages/tech/TechStop.vue'), props: true },
 	{ path: '/tech/directions/:seq', name: 'TechDirections', component: () => import('@/pages/tech/TechDirections.vue'), props: true },
-	{ path: '/tech/load', name: 'TechLoad', component: () => import('@/pages/tech/TechLoad.vue') },
 	{ path: '/:pathMatch(.*)*', redirect: '/' },
 ];
 

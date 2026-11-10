@@ -5,26 +5,30 @@
 
 import frappe
 
-STAFF = ("System Manager", "RouteWise Manager", "RouteWise Dispatcher")
+TECHNICIAN = "RouteWise Technician"
+DISPATCH_ROLES = ("RouteWise Manager", "RouteWise Dispatcher")
+ROLES = (*DISPATCH_ROLES, TECHNICIAN)
+MANAGERS = ("System Manager", "RouteWise Manager")
+STAFF = ("System Manager", *DISPATCH_ROLES)
 
 
 def technician_route_conditions(user=None):
 	user = user or frappe.session.user
-	if _is_staff(user):
+	if is_staff(user):
 		return ""
 	return f"(`tabTechnician Route`.`user` = {frappe.db.escape(user)} and `tabTechnician Route`.`status` != 'Planned')"
 
 
 def technician_route_has_permission(doc, ptype=None, user=None):
 	user = user or frappe.session.user
-	if _is_staff(user):
+	if is_staff(user):
 		return True
 	return ptype == "read" and doc.user == user and doc.status != "Planned"
 
 
 def service_job_conditions(user=None):
 	user = user or frappe.session.user
-	if _is_staff(user) or "RouteWise Technician" not in frappe.get_roles(user):
+	if is_staff(user) or TECHNICIAN not in frappe.get_roles(user):
 		return ""
 	return (
 		"`tabService Job`.`name` in (select s.service_job from `tabTechnician Route Stop` s "
@@ -36,7 +40,7 @@ def service_job_conditions(user=None):
 def service_job_has_permission(doc, ptype=None, user=None):
 	user = user or frappe.session.user
 	# A controller can only deny. Returning None would deny too, so say True for everyone but technicians.
-	if _is_staff(user) or "RouteWise Technician" not in frappe.get_roles(user):
+	if is_staff(user) or TECHNICIAN not in frappe.get_roles(user):
 		return True
 	if ptype != "read":
 		return False
@@ -54,18 +58,22 @@ def _own_routes(user):
 	]
 
 
-def _is_staff(user):
+def is_staff(user=None):
+	user = user or frappe.session.user
 	return user == "Administrator" or any(r in frappe.get_roles(user) for r in STAFF)
+
+
+def is_manager(user=None):
+	user = user or frappe.session.user
+	return user == "Administrator" or any(r in frappe.get_roles(user) for r in MANAGERS)
 
 
 def check_app_permission():
 	"""Show the RouteWise app on the apps screen to staff and technicians."""
-	if frappe.session.user == "Administrator":
-		return True
-	return any(r in frappe.get_roles() for r in (*STAFF, "RouteWise Technician"))
+	return is_staff() or TECHNICIAN in frappe.get_roles()
 
 
 def require_manager():
 	"""Setup and settings are for RouteWise Managers (and System Managers) only."""
-	if not any(r in frappe.get_roles() for r in ("System Manager", "RouteWise Manager")):
+	if not is_manager():
 		frappe.throw(frappe._("Only a RouteWise Manager can change the setup."), frappe.PermissionError)

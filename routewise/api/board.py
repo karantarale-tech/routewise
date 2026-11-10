@@ -6,8 +6,11 @@
 import frappe
 from frappe.utils import add_days, getdate, nowdate
 
+from routewise.api.tech import position_key
+from routewise.customers import tracking
 from routewise.planning.collect import traffic_profile
 from routewise.planning.units import to_sec
+from routewise.routewise.doctype.route_plan import route_plan
 
 
 def _attribution():
@@ -39,6 +42,13 @@ def get_board(plan: str):
 
 
 @frappe.whitelist(methods=["GET"])
+def tracking_link(job: str):
+	"""The customer's tracking page for a job, for a dispatcher to send by hand."""
+	frappe.has_permission("Service Job", "read", job, throw=True)
+	return tracking.tracking_url(job)
+
+
+@frappe.whitelist(methods=["GET"])
 def depots():
 	frappe.has_permission("Depot", "read", throw=True)
 	return frappe.get_list("Depot", fields=["name", "latitude", "longitude"], order_by="name")
@@ -48,14 +58,7 @@ def depots():
 def open_plan(date: str, depot: str):
 	"""Find or create the plan for a day and depot."""
 	frappe.has_permission("Route Plan", "create", throw=True)
-	name = frappe.db.get_value("Route Plan", {"plan_date": date, "depot": depot})
-	if name:
-		return name
-	try:
-		return frappe.get_doc({"doctype": "Route Plan", "plan_date": date, "depot": depot}).insert().name
-	except frappe.DuplicateEntryError, frappe.ValidationError:
-		# Someone else opened the same day a moment ago.
-		return frappe.db.get_value("Route Plan", {"plan_date": date, "depot": depot})
+	return route_plan.open_plan(date, depot)
 
 
 @frappe.whitelist(methods=["GET"])
@@ -167,6 +170,7 @@ def _route(doc):
 		"end_time": str(doc.end_time),
 		"shift_end": str(doc.shift_end or ""),
 		"stops": stops,
+		"position": frappe.cache.get_value(position_key(doc.name)),
 	}
 
 
@@ -187,6 +191,7 @@ def _stop(s):
 		"locked": s.locked,
 		"warnings": s.warnings,
 		"done_status": s.done_status,
+		"late_min": s.late_min,
 	}
 
 

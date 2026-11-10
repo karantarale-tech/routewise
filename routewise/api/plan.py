@@ -6,6 +6,7 @@
 import frappe
 
 from routewise.planning import compare, jobs, week_job
+from routewise.routewise.doctype.route_plan.route_plan import open_plan
 
 
 def _plan(name, ptype="write"):
@@ -55,9 +56,7 @@ def run_days(depot: str, dates: list):
 		frappe.throw(frappe._("Dates must be a list."))
 	started = []
 	for day in [d for d in dates if isinstance(d, str)][:31]:
-		name = frappe.db.get_value("Route Plan", {"plan_date": day, "depot": depot})
-		if not name:
-			name = frappe.get_doc({"doctype": "Route Plan", "plan_date": day, "depot": depot}).insert().name
+		name = open_plan(day, depot)
 		if frappe.db.get_value("Route Plan", name, "status") in ("Draft", "Failed"):
 			jobs.enqueue_plan(name, "full")
 			started.append(name)

@@ -50,7 +50,8 @@ const open = computed(() => state.openJob);
 const openJobData = computed(() => jobIndex.value[open.value]);
 const openStop = computed(() => state.routes.flatMap((r) => r.stops).find((s) => s.job === open.value));
 const openTech = computed(() => state.routes.find((r) => r.stops.some((s) => s.job === open.value))?.technician);
-const positions = computed(() => (state.scrubSec == null ? [] : store.positionsAt(state.scrubSec)));
+// The scrubber shows the plan at a time of day. Without it the map shows where the technicians are now.
+const positions = computed(() => (state.scrubSec == null ? store.livePositions.value : store.positionsAt(state.scrubSec)));
 const empty = computed(() => !state.loading && state.plan && !state.jobs.length);
 
 // ---- edits ----

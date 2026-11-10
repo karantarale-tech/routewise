@@ -11,6 +11,7 @@ import json
 
 import frappe
 
+from routewise.permissions import is_manager
 from routewise.planning import shapes
 from routewise.planning.insert import Inserter
 from routewise.planning.model import NotPlanned, Solution
@@ -18,8 +19,6 @@ from routewise.planning.rules import BLOCKING, check_route
 from routewise.planning.save import save_solution
 from routewise.planning.session import PlanState
 from routewise.planning.timing import time_route
-
-FORCE_ROLES = ("System Manager", "RouteWise Manager")
 
 
 class EditError(frappe.ValidationError):
@@ -123,7 +122,7 @@ class Editor:
 		stored = {j.id: j.locked_to for j in self.p.jobs}
 		routes = self._time_all(stored)
 		blocked = self._blocked(routes, locked)
-		if blocked and not (force and _may_force()):
+		if blocked and not (force and is_manager()):
 			return {"ok": False, "blocked": blocked}
 		if blocked:
 			self._log_override(blocked)
@@ -195,10 +194,6 @@ def _open(plan_name, revision):
 	if revision is not None and int(revision) != current.revision:
 		raise EditError("The plan was changed by someone else. Reload and try again.")
 	return PlanState(plan_name)
-
-
-def _may_force():
-	return any(r in frappe.get_roles() for r in FORCE_ROLES)
 
 
 def _step(plan_name, revision, direction):

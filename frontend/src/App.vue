@@ -10,6 +10,7 @@ const route = useRoute();
 const showNav = computed(() => boot.isStaff && !route.path.startsWith('/tech'));
 const links = computed(() => [
 	{ to: '/dispatch', label: 'Dispatch', icon: 'route' },
+	{ to: '/insights', label: 'Insights', icon: 'chart' },
 	...(boot.isManager ? [{ to: '/setup', label: 'Setup', icon: 'settings' }] : []),
 ]);
 </script>

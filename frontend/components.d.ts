@@ -26,6 +26,7 @@ declare module 'vue' {
     RouteMap: typeof import('./src/components/RouteMap.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SignaturePad: typeof import('./src/components/SignaturePad.vue')['default']
     TechnicianRail: typeof import('./src/components/TechnicianRail.vue')['default']
     Timeline: typeof import('./src/components/Timeline.vue')['default']
   }

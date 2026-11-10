@@ -14,20 +14,26 @@ These are the things RouteWise does not do today.
 
 ## Equipment and stock
 
-The equipment and stock features are not built. Their fields exist in the data model but are hidden: job materials, van warehouse, depot warehouse, the stock check, and the load list.
+RouteWise does not check equipment or stock. It does not know what is in a van.
 
 ## Technician app
 
 - Offline use and installing on the phone need HTTPS.
-- Photos and signatures are not supported.
+- The live position works only while the app is open. There is no location history.
 
 ## Job sources
 
 Jobs can be made from Sales Orders. Issues and Maintenance Visits are not supported as sources.
 
-## Reports
+## Customer updates
 
-There are no RouteWise reports or dashboards yet.
+- The tracking page shows an arrival window. It has no map.
+- The arrival window follows the plan and the **Running late** button. It does not follow the live position.
+
+## Insights
+
+- Insights compare planned and recorded arrival times. Driving time and distance are the planned values, because RouteWise does not record the driven route.
+- There are no Desk reports.
 
 ## Road services
 

@@ -25,6 +25,7 @@ Start at [functional/README.md](functional/README.md).
 | [Statuses](functional/statuses.md) | The life of a job, a plan, and a route |
 | [Not planned reasons](functional/not-planned-reasons.md) | Every reason code, and what to do |
 | [Roads, maps, and traffic](functional/roads-maps-traffic.md) | Road services, map tiles, rush hours |
+| [Customer updates, proof, live position, insights](functional/customers-proof-insights.md) | Messages and tracking page, photos and signature, live dots, the Insights page |
 | [Limits](functional/limits.md) | What RouteWise does not do |
 
 ## Developer documentation
