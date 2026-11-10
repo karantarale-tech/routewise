@@ -53,7 +53,19 @@ async function applyOutbox() {
 }
 
 // Updates saved by an older version of the app have no method: they are status updates.
-const outbox = async () => ((await get(OUTBOX_KEY)) || []).map((q) => (q.method ? q : { method: 'update_stop_status', args: q }));
+const outbox = async () => ((await get(OUTBOX_KEY)) || []).map((q, i) => (q.method ? q : { id: `old${i}`, method: 'update_stop_status', args: q }));
+
+// Adding and removing both read the queue, change it and write it back. One at a time, or a quick
+// second tap is lost when the first one is written back.
+let turn = Promise.resolve();
+function changeOutbox(change) {
+	turn = turn.then(async () => {
+		const queue = change(await outbox());
+		await set(OUTBOX_KEY, queue);
+		state.pending = queue.length;
+	});
+	return turn;
+}
 
 function showProof(stop, kind) {
 	stop.proof = stop.proof || { photos: 0, signed: false };
@@ -63,16 +75,14 @@ function showProof(stop, kind) {
 
 // Every change goes to the queue first, then to the server. Without signal it waits in the queue.
 async function send(method, args) {
-	const queue = await outbox();
-	queue.push({ method, args: { route: state.route.name, ...args } });
-	await set(OUTBOX_KEY, queue);
-	state.pending = queue.length;
+	const entry = { id: newKey(), method, args: { route: state.route.name, ...args } };
+	await changeOutbox((queue) => [...queue, entry]);
 	await set(ROUTE_KEY, JSON.parse(JSON.stringify(state.route)));
 	flush();
 }
 
 const stopAt = (seq) => stops.value.find((s) => s.seq === Number(seq));
-const now = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
+const now = () => new Date().toISOString(); // UTC: the server turns it into its own time zone
 const newKey = () => Math.random().toString(36).slice(2, 12).padEnd(8, '0');
 
 async function setStatus(seq, status, note = '') {
@@ -95,19 +105,17 @@ async function flush() {
 	if (flushing) return;
 	flushing = true;
 	try {
-		let queue = await outbox();
-		while (queue.length) {
-			const q = queue[0];
+		// Read the queue again each round: new entries arrive while one is on its way.
+		for (let q = (await outbox())[0]; q; q = (await outbox())[0]) {
 			try {
 				await call(`routewise.api.tech.${q.method}`, q.args);
 			} catch (e) {
 				// Offline or a server fault: keep the queue. A refusal (4xx) cannot succeed later: drop it.
 				if (!e.status || e.status >= 500) break;
 			}
-			queue = queue.slice(1);
-			await set(OUTBOX_KEY, queue);
+			const sent = q.id;
+			await changeOutbox((queue) => queue.filter((x) => x.id !== sent));
 		}
-		state.pending = queue.length;
 	} finally {
 		flushing = false;
 	}

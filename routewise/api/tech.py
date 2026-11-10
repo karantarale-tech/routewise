@@ -4,10 +4,12 @@
 """Endpoints for the technician app. Every call is scoped to the caller's own route."""
 
 import json
+from datetime import UTC
+from zoneinfo import ZoneInfo
 
 import frappe
 from frappe import _
-from frappe.utils import add_to_date, cint, flt, get_datetime, now_datetime, nowdate
+from frappe.utils import add_to_date, cint, flt, get_datetime, get_system_timezone, now_datetime, nowdate
 
 from routewise import proof
 from routewise.customers import notify as customer
@@ -159,10 +161,18 @@ def _when(at):
 	A clock that is wrong by more than a day is not trusted."""
 	now = now_datetime()
 	try:
-		when = get_datetime(at) if at else now
+		when = _site_time(at) if at else now
 	except ValueError, TypeError:
 		return now
 	return when if add_to_date(now, days=-1) <= when <= add_to_date(now, minutes=5) else now
+
+
+def _site_time(at):
+	"""The app sends UTC. Frappe stores times in the site's time zone, without a zone."""
+	when = get_datetime(at)
+	if when.tzinfo is None:
+		when = when.replace(tzinfo=UTC)
+	return when.astimezone(ZoneInfo(get_system_timezone())).replace(tzinfo=None)
 
 
 def _apply_status(stop, status, when, note):

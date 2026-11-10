@@ -189,7 +189,7 @@ def _open(plan_name, revision):
 	current = frappe.db.get_value(
 		"Route Plan", plan_name, ["revision", "status"], as_dict=True, for_update=True
 	)
-	if current.status in ("Planning",):
+	if current.status == "Planning":
 		raise EditError("The plan is being calculated. Please wait.")
 	if revision is not None and int(revision) != current.revision:
 		raise EditError("The plan was changed by someone else. Reload and try again.")

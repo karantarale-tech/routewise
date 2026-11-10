@@ -34,14 +34,21 @@ const tiles = computed(() => {
 	if (!t) return [];
 	return [
 		{ label: 'Jobs done', value: `${t.done}`, note: `of ${t.jobs} published · ${pct(t.completion_pct)}` },
-		{ label: 'On time', value: pct(t.on_time_pct), note: t.timed ? `${t.timed} arrivals recorded` : 'No arrivals recorded yet' },
+		{ label: 'On time', value: pct(t.on_time_pct), note: t.timed ? `${t.timed} arrival${t.timed === 1 ? '' : 's'} recorded` : 'No arrivals recorded yet' },
 		{ label: 'Could not do', value: `${t.failed}`, note: t.jobs ? `${Math.round((100 * t.failed) / t.jobs)}% of jobs` : '' },
 		{ label: 'Driving per job', value: fmtDuration(t.drive_min_per_job), note: `${fmtDist(t.drive_km)} in total` },
 		{ label: 'Jobs per route', value: `${t.jobs_per_route}`, note: `${t.routes} routes` },
 		{ label: 'Overtime', value: fmtDuration(t.overtime_min), note: 'planned' },
 	];
 });
-const days = computed(() => state.data?.days || []);
+// Every day of the range, also the days without a route, so the chart reads as a calendar.
+const days = computed(() => {
+	if (!state.data) return [];
+	const known = Object.fromEntries(state.data.days.map((d) => [d.date, d]));
+	const out = [];
+	for (let day = state.data.start; day <= state.data.end; day = addDays(day, 1)) out.push(known[day] || { date: day, jobs: 0, done: 0, failed: 0 });
+	return out;
+});
 const peak = computed(() => Math.max(1, ...days.value.map((d) => d.jobs)));
 const technicians = computed(() => [...(state.data?.technicians || [])].sort((a, b) => b.jobs - a.jobs));
 const empty = computed(() => !state.loading && !state.error && !totals.value?.jobs);

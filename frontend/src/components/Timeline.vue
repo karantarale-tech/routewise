@@ -75,6 +75,12 @@ watch(() => props.scrubSec, (s) => {
 
 const jobCount = (tech) => (props.routes || []).find((r) => r.technician === tech)?.stops.filter((s) => s.type === 'Job').length || 0;
 
+// With more rows than fit, vis-timeline starts at the last row. It has no public call to scroll up.
+function showFirstRow() {
+	timeline._setScrollTop?.(0);
+	timeline._redraw?.();
+}
+
 function render() {
 	if (!ready) return;
 	const techs = [...(props.technicians || [])].sort((a, b) => a.name.localeCompare(b.name));
@@ -87,6 +93,7 @@ function render() {
 	items.clear();
 	items.add(buildItems());
 	const shown = items.get().filter((i) => i.id.startsWith('job:'));
+	setTimeout(showFirstRow, 250); // after vis-timeline has drawn the rows
 	if (shown.length) timeline.setWindow(new Date(Math.min(...shown.map((i) => +i.start)) - 30 * 60000), new Date(Math.max(...shown.map((i) => +i.end)) + 30 * 60000), { animation: false });
 }
 
@@ -111,9 +118,9 @@ function buildItems() {
 				const late = s.warnings?.includes('WINDOW');
 				out.push({
 					id: `job:${s.job}`, group: r.technician, start: at(toSec(s.start)), end: at(toSec(s.finish)),
-					className: `job${late ? ' late' : ''}`, style: `background:${color};color:${textOn(color)}`,
+					className: `job${late ? ' late' : ''}${['Done', 'Could not do'].includes(s.done_status) ? ' finished' : ''}`, style: `background:${color};color:${textOn(color)}`,
 					content: jobBar(n, name, s.locked),
-					title: `${esc(name)}<br>${esc(s.job)} · ${fmtTime(s.start)} – ${fmtTime(s.finish)}${late ? '<br>Misses its time window' : ''}`,
+					title: `${esc(name)}<br>${esc(s.job)} · ${fmtTime(s.start)} – ${fmtTime(s.finish)}${late ? '<br>Misses its time window' : ''}${s.done_status ? `<br>${esc(s.done_status)}` : ''}`,
 				});
 			} else if (s.type === 'Break') {
 				out.push({ id: `brk:${r.name}:${s.seq}`, group: r.technician, start: at(toSec(s.start)), end: at(toSec(s.finish)), className: 'brk', editable: false, content: node('div', 'tl-brk', 'Break'), title: `Break ${fmtTime(s.start)} – ${fmtTime(s.finish)}` });
