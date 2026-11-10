@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import base64
+from datetime import datetime
 from unittest import mock
 
 import frappe
@@ -31,6 +32,19 @@ class TestArrivalWindow(UnitTestCase):
 		self.assertEqual(tracking.clock(14 * 3600 + 1800), "14:30")
 		self.assertEqual(tracking.clock(14 * 3600 + 1800, "12 h"), "2:30 PM")
 		self.assertEqual(tracking.clock(0, "12 h"), "12:00 AM")
+
+
+class TestTapTime(UnitTestCase):
+	def test_the_apps_utc_time_becomes_site_time(self):
+		with mock.patch("routewise.api.tech.get_system_timezone", return_value="America/Chicago"):
+			self.assertEqual(tech._site_time("2026-11-10T20:00:00.000Z"), datetime(2026, 11, 10, 14, 0))
+			self.assertEqual(tech._site_time("2026-11-10 20:00:00"), datetime(2026, 11, 10, 14, 0))
+
+	def test_a_clock_that_is_far_off_is_not_used(self):
+		self.assertLess(
+			abs((tech._when("2001-01-01T00:00:00Z") - frappe.utils.now_datetime()).total_seconds()), 5
+		)
+		self.assertLess(abs((tech._when("not a time") - frappe.utils.now_datetime()).total_seconds()), 5)
 
 
 class CustomerCase(SettingsGuard, TechnicianCase):

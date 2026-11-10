@@ -11,6 +11,10 @@ const emit = defineEmits(['focus', 'open-job', 'drop', 'lock', 'hover-job']);
 const byTech = computed(() => Object.fromEntries((props.routes || []).map((r) => [r.technician, r])));
 const sorted = computed(() => [...(props.technicians || [])].sort((a, b) => a.name.localeCompare(b.name)));
 
+// What the technician reported from the app
+const LIVE = { 'On the way': 'On the way', Arrived: 'On site' };
+const finished = (s) => ['Done', 'Could not do'].includes(s.done_status);
+
 const jobStops = (tech) => (byTech.value[tech]?.stops || []).filter((s) => s.type === 'Job');
 function load(tech) {
 	const r = byTech.value[tech];
@@ -42,9 +46,10 @@ const count = (tech) => { const n = jobStops(tech).length; return `${n} ${n === 
 			</button>
 			<DragList :tech="t.name" :disabled="readonly" class="px-1.5 pb-1.5" @drop="emit('drop', $event)">
 				<div v-for="(s, i) in jobStops(t.name)" :key="s.job" :data-job="s.job" class="group grid grid-cols-[1.25rem_minmax(0,1fr)_4.25rem_1rem] items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm" :class="openJob === s.job || hoverJob === s.job ? 'bg-rw-surface-2' : 'hover:bg-rw-surface-2'" @mouseenter="emit('hover-job', s.job)" @mouseleave="emit('hover-job', '')">
-					<span data-handle class="grid h-5 w-5 cursor-grab place-items-center rounded-full text-xs font-semibold" :style="{ background: colors[t.name], color: textOn(colors[t.name] || '#0072B2') }" title="Drag to move">{{ i + 1 }}</span>
-					<button class="truncate text-left text-rw-ink" :title="jobs[s.job]?.customer_name || s.job" @click="emit('open-job', s.job)">{{ jobs[s.job]?.customer_name || s.job }}</button>
-					<span class="text-right text-xs tabular-nums text-rw-ink-3">{{ fmtTime(s.arrive) }}</span>
+					<span data-handle class="grid h-5 w-5 cursor-grab place-items-center rounded-full text-xs font-semibold" :style="{ background: colors[t.name], color: textOn(colors[t.name] || '#0072B2') }" title="Drag to move"><Icon v-if="s.done_status === 'Done'" name="check" :size="12" /><Icon v-else-if="s.done_status === 'Could not do'" name="x" :size="12" /><template v-else>{{ i + 1 }}</template></span>
+					<button class="truncate text-left" :class="finished(s) ? 'text-rw-ink-3' : 'text-rw-ink'" :title="jobs[s.job]?.customer_name || s.job" @click="emit('open-job', s.job)">{{ jobs[s.job]?.customer_name || s.job }}</button>
+					<span v-if="LIVE[s.done_status]" class="text-right text-xs font-medium text-rw-accent-text">{{ LIVE[s.done_status] }}</span>
+					<span v-else class="text-right text-xs tabular-nums text-rw-ink-3">{{ fmtTime(s.arrive) }}</span>
 					<span class="grid place-items-center">
 						<span v-if="s.warnings" class="text-rw-amber-ink" title="Misses its time window"><Icon name="alert" :size="12" /></span>
 						<button v-else class="text-rw-ink-3 hover:text-rw-ink" :class="s.locked ? '!text-rw-ink' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'" :aria-label="s.locked ? 'Unlock job' : 'Lock job'" @click="emit('lock', s.job, !s.locked)"><Icon :name="s.locked ? 'lock' : 'unlock'" :size="12" /></button>

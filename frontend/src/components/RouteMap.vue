@@ -41,6 +41,8 @@ watch([dark, () => basemap.version], restyle);
 watch(() => [props.routes, props.unplanned, props.colors, props.focusTech, props.openJob, props.depot, props.technicians], () => loaded && sync(), { deep: true });
 watch(() => props.positions, () => loaded && setData('scrub', scrubFeatures()));
 watch(() => props.openJob, (j) => { if (j) flyToJob(j); });
+// Another depot is another area: show it.
+watch(() => props.depot?.join(), () => { fitted = false; if (loaded) sync(); });
 
 // ---------- images ----------
 function addImages() {
@@ -83,7 +85,7 @@ function sync() {
 	setData('places', placeFeatures());
 	setData('scrub', scrubFeatures());
 	map.setFilter('stops-ring', ['==', ['get', 'job'], props.openJob || '']);
-	if (!fitted && (props.routes?.length || props.unplanned?.length)) fit();
+	if (!fitted && (props.routes?.length || props.unplanned?.length || props.depot?.[0])) fit();
 }
 
 const isDim = (tech) => !!props.focusTech && props.focusTech !== tech;
@@ -138,7 +140,8 @@ function fit(tech) {
 	if (props.depot?.[0] && !tech) pts.push([props.depot[1], props.depot[0]]);
 	if (!pts.length) return;
 	fitted = true;
-	map.fitBounds(bounds(pts), { padding: 70, maxZoom: 15, duration: 600 });
+	// A day without jobs shows the depot's area, not one street corner.
+	map.fitBounds(bounds(pts), { padding: 70, maxZoom: pts.length > 1 ? 15 : 10, duration: 600 });
 }
 function flyToJob(id) {
 	const s = (props.routes || []).flatMap((r) => r.stops).find((x) => x.job === id);

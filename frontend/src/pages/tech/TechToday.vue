@@ -82,14 +82,14 @@ const statusText = { 'On the way': 'On the way', Arrived: 'Arrived', Done: 'Done
 </script>
 
 <template>
-	<TechShell :title="`${dayLabel} · ${doneCount} of ${jobStops.length} done`">
+	<TechShell :title="state.route ? `${dayLabel} · ${doneCount} of ${jobStops.length} done` : 'My route'">
 		<template #actions>
 			<span v-if="state.offline" class="rounded-full bg-rw-amber-soft px-2 py-0.5 text-xs text-rw-amber-ink">Offline</span>
 			<span v-if="state.pending" class="rounded-full bg-rw-blue-soft px-2 py-0.5 text-xs text-rw-blue-ink">{{ state.pending }} to sync</span>
 		</template>
 
 		<div v-if="state.route?.changed" class="flex items-center gap-3 bg-rw-amber-soft px-4 py-2 text-sm text-rw-amber-ink" role="alert">
-			<Icon name="alert" /> Your route was changed.
+			<Icon name="alert" /> Dispatch sent you this route. Check the stops.
 			<button class="ml-auto rounded-md bg-rw-amber-ink px-3 py-1 text-xs font-medium text-rw-amber-soft" @click="tr.acknowledge">OK</button>
 		</div>
 
@@ -110,9 +110,9 @@ const statusText = { 'On the way': 'On the way', Arrived: 'Arrived', Done: 'Done
 				<p class="mt-1 text-sm"><Icon name="clock" :size="14" class="mr-1 inline" />Arrive {{ fmtTime(next.arrive) }} · {{ fmtDuration(next.drive_min) }} · {{ fmtDist(next.km) }}
 					<span v-if="next.job?.window_from" class="text-rw-ink-3"> · window {{ fmtTime(next.job.window_from) }}–{{ fmtTime(next.job.window_to) }}</span></p>
 				<div class="mt-3 grid grid-cols-2 gap-2">
-					<button class="flex h-12 items-center justify-center gap-2 rounded-xl bg-rw-accent font-medium text-white" @click="navOpen = !navOpen"><Icon name="navigation" /> Navigate</button>
+					<button class="col-span-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-rw-accent font-medium text-white" :aria-expanded="navOpen" @click="navOpen = !navOpen"><Icon name="navigation" /> Navigate</button>
 					<a v-if="next.job?.contact_phone" :href="`tel:${next.job.contact_phone}`" class="flex h-12 items-center justify-center gap-2 rounded-xl border border-rw-border font-medium"><Icon name="phone" /> Call</a>
-					<router-link :to="`/tech/stop/${next.seq}`" class="flex h-12 items-center justify-center rounded-xl border border-rw-border font-medium" :class="next.job?.contact_phone ? '' : 'col-span-1'">Details</router-link>
+					<router-link :to="`/tech/stop/${next.seq}`" class="flex h-12 items-center justify-center rounded-xl border border-rw-border font-medium" :class="next.job?.contact_phone ? '' : 'col-span-2'">Details</router-link>
 				</div>
 				<div v-if="navOpen" class="mt-2 flex gap-2">
 					<a v-for="l in links" :key="l.label" :href="l.href" target="_blank" rel="noopener" class="flex-1 rounded-lg border border-rw-border py-2 text-center text-sm">{{ l.label }}</a>

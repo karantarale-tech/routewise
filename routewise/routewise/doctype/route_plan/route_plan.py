@@ -86,15 +86,18 @@ class RoutePlan(Document):
 	@frappe.whitelist(methods=["POST"])
 	def publish(self):
 		self.check_permission("write")
+		if self.status == "Planning":
+			frappe.throw(_("The plan is still being calculated. Try again in a moment."))
 		if self.status not in ("Planned", "Published"):
 			frappe.throw(_("Plan the day before you publish."))
-		changed = self._publish_routes()
+		published = self._publish_routes()
 		self.db_set("status", "Published")
-		for user in changed:
+		users = [user for user in published if user]
+		for user in users:
 			frappe.publish_realtime(
 				"routewise_route_changed", {"plan": self.name}, user=user, after_commit=True
 			)
-		return {"routes": len(changed)}
+		return {"routes": len(published), "without_login": len(published) - len(users)}
 
 	@frappe.whitelist(methods=["POST"])
 	def unlock_all(self):
@@ -108,6 +111,7 @@ class RoutePlan(Document):
 		)
 
 	def _publish_routes(self):
+		"""Publish every new or changed route. Returns the login of each one (None: the technician has no login)."""
 		users = []
 		for name in self._route_names():
 			route = frappe.get_doc("Technician Route", name)
@@ -117,8 +121,8 @@ class RoutePlan(Document):
 			route.db_set({"status": "Published", "changed_after_publish": 0, "acknowledged_on": None})
 			self._schedule_jobs(route)
 			customer.route_published(route)
+			users.append(route.user or None)
 			if route.user:
-				users.append(route.user)
 				notify.route_published(route, changed)
 		return users
 

@@ -50,7 +50,7 @@ const colors = computed(() => {
 const onRoute = computed(() => new Set(state.routes.flatMap((r) => r.stops.filter((s) => s.job).map((s) => s.job))));
 const unplannedJobs = computed(() => state.jobs.filter((j) => !onRoute.value.has(j.name) && j.status !== 'Cancelled'));
 const revision = computed(() => state.plan?.revision ?? 0);
-const solving = computed(() => state.plan?.status === 'Planning');
+const solving = computed(() => state.busy);
 // Other days that have jobs but no plan yet
 const plannableDays = computed(() => state.days.filter((d) => d.jobs > 0 && d.date !== state.date && (!d.plan || ['Draft', 'Failed'].includes(d.plan.status))));
 
@@ -247,7 +247,9 @@ async function useAlternative(index) {
 async function publish() {
 	try {
 		const r = await call('routewise.api.plan.publish', { plan: state.plan.name });
-		toast.success(`Published to ${r.routes} technician${r.routes === 1 ? '' : 's'}`);
+		const n = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+		if (r.without_login) toast.warning(`Published ${n(r.routes, 'route')}. ${n(r.without_login, 'technician')} without a login cannot open the app: add a login on the Technician.`);
+		else toast.success(r.routes ? `Published ${n(r.routes, 'route')}` : 'Nothing changed since the last publish');
 		await load();
 	} catch (e) {
 		toast.error(e.message);

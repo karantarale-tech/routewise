@@ -43,7 +43,7 @@ const working = computed(() => state.busy || state.weekRun);
 const readonly = computed(() => working.value);
 const notPlanned = computed(() => {
 	const known = new Set(state.notPlanned.map((n) => n.job));
-	const fresh = store.unplannedJobs.value.filter((j) => !known.has(j.name)).map((j) => ({ job: j.name, reason: 'NEW', detail: 'Added after the last plan.' }));
+	const fresh = store.unplannedJobs.value.filter((j) => !known.has(j.name)).map((j) => ({ job: j.name, reason: 'NEW', detail: hasRoutes.value ? 'Added after the last plan.' : 'Click Plan day to give it a place.' }));
 	return [...state.notPlanned.filter((n) => store.unplannedJobs.value.some((j) => j.name === n.job)), ...fresh];
 });
 const open = computed(() => state.openJob);
@@ -120,6 +120,8 @@ function onKey(e) {
 	else if (e.key === 'Escape') { state.openJob = ''; state.focusTech = ''; state.selected = new Set(); state.scrubSec = null; }
 }
 watch([fullMap, showTimeline, tallTimeline, narrow, tab], () => setTimeout(() => mapRef.value?.resize(), 80));
+// The first routes of a day bring the timeline in, so the map is smaller: show every route again.
+watch(hasRoutes, (now) => { if (now) setTimeout(() => { mapRef.value?.resize(); mapRef.value?.fit(); }, 150); });
 // A job opened from a list should be seen on the map
 watch(() => state.openJob, (j) => { if (j && narrow.value && tab.value !== 'map') tab.value = 'map'; });
 const tabs = computed(() => [

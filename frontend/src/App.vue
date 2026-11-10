@@ -29,11 +29,11 @@ const links = computed(() => [
 						class="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-rw-ink-2 hover:bg-rw-surface-2 sm:px-3"
 						active-class="!bg-rw-surface-3 !text-rw-ink font-medium"
 					>
-						<Icon :name="l.icon" /> <span>{{ l.label }}</span>
+						<Icon :name="l.icon" /> <span class="max-[420px]:sr-only">{{ l.label }}</span>
 					</router-link>
 				</nav>
 				<div class="ml-auto flex shrink-0 items-center gap-1">
-					<a href="/app/routewise" class="rounded-md px-2 py-1 text-xs text-rw-ink-3 hover:bg-rw-surface-2">Desk</a>
+					<a href="/app/routewise" class="hidden rounded-md px-2 py-1 text-xs text-rw-ink-3 hover:bg-rw-surface-2 sm:block">Desk</a>
 					<button class="grid h-9 w-9 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2" :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'" @click="toggleTheme">
 						<Icon :name="dark ? 'sun' : 'moon'" :size="16" />
 					</button>

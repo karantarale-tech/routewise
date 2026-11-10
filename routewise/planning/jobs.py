@@ -65,10 +65,14 @@ def run(plan_name, mode, progress):
 	action = {"full": "Plan", "replan": "Re-plan", "fill": "Fill gaps"}[mode]
 	before = (plan.drive_min or 0, plan.jobs_planned or 0)
 	save_solution(plan, got, solution, road_source, action)
+	# The routes are saved, but the run still writes the road lines. Until then nobody may edit or publish.
+	final = {"status": plan.status}
+	frappe.db.set_value("Route Plan", plan_name, "status", "Planning", update_modified=False)
 	frappe.db.commit()
 	progress.step("draw", 92)
 	if not shapes.draw_routes(plan_name):
-		frappe.db.set_value("Route Plan", plan_name, "road_source", "Partly estimated")
+		final["road_source"] = "Partly estimated"
+	frappe.db.set_value("Route Plan", plan_name, final)
 	frappe.db.commit()
 	progress.done("Planned", {"before": before})
 
