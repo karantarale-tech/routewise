@@ -7,6 +7,7 @@ import frappe
 from frappe.utils import add_days, getdate, nowdate
 
 from routewise.api.tech import position_key
+from routewise.customers import tracking
 from routewise.planning.collect import traffic_profile
 from routewise.planning.units import to_sec
 from routewise.routewise.doctype.route_plan import route_plan
@@ -38,6 +39,13 @@ def get_board(plan: str):
 		"traffic": _traffic(doc),
 		"attribution": _attribution(),
 	}
+
+
+@frappe.whitelist(methods=["GET"])
+def tracking_link(job: str):
+	"""The customer's tracking page for a job, for a dispatcher to send by hand."""
+	frappe.has_permission("Service Job", "read", job, throw=True)
+	return tracking.tracking_url(job)
 
 
 @frappe.whitelist(methods=["GET"])
@@ -183,6 +191,7 @@ def _stop(s):
 		"locked": s.locked,
 		"warnings": s.warnings,
 		"done_status": s.done_status,
+		"late_min": s.late_min,
 	}
 
 

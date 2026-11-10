@@ -89,6 +89,7 @@ Every method needs RouteWise Manager or System Manager (`permissions.require_man
 | `routewise.api.maps.report_tiles` | POST | `count`: Google tiles the browser loaded. Returns `{used, limit, allowed}`. |
 | `routewise.api.traffic.update_traffic` | POST | Fetches typical traffic from HERE or Google now |
 | `routewise.api.traffic.save_traffic` | POST | Saves the traffic mode and periods |
+| `routewise.api.board.tracking_link` | GET | `job`: the URL of the customer's tracking page. Needs read permission on the job. |
 | `routewise.api.insights.summary` | GET | `start`, `end`, `depot`: totals, days and technicians for published routes. 92 days at most. Needs read permission on Route Plan. |
 | `routewise.api.sources.create_jobs_from_sales_order` | POST | `sales_order`: one job per item line. Safe to repeat. |
 
