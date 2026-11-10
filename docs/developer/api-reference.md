@@ -52,6 +52,8 @@ Every call is limited to the caller's own route. A caller without an active Tech
 | `update_stop_status` | POST | `route`, `seq`, `status`, `at`, `note` | Status: On the way, Arrived, Done, Could not do. Safe to repeat. Updates the stop and the job. Publishes `routewise_stop_status`. |
 | `running_late` | POST | `route`, `seq`, `minutes` | Sets `late_min` |
 | `acknowledge_route` | POST | `route` | Sets `acknowledged_on` |
+| `add_proof` | POST | `route`, `seq`, `kind`, `data`, `key`, `signed_by` | `kind` is `photo` or `signature`. `data` is a JPEG or PNG as base64 or a data URL, 3 MB at most. Safe to repeat with the same `key`. |
+| `report_position` | POST | `route`, `lat`, `lng` | Today's route only. Kept in the cache for 15 minutes (`rw:pos:{route}`). Publishes `routewise_position`. |
 
 ## Pins (`routewise.api.geo`)
 
@@ -75,7 +77,7 @@ Every method needs RouteWise Manager or System Manager (`permissions.require_man
 | `apply_template` | POST | `name` | Adds a trade template's skills and job types |
 | `employees_to_import` | GET | | Employees that are not technicians |
 | `create_technicians` | POST | `rows` | Makes technicians and invites their users |
-| `save_depot` | POST | `name`, `lat`, `lng`, `address_text`, `warehouse` | Makes or updates a depot and its address |
+| `save_depot` | POST | `name`, `lat`, `lng`, `address_text` | Makes or updates a depot and its address |
 | `complete` | POST | | Sets `setup_complete` |
 
 ## Other
@@ -87,6 +89,7 @@ Every method needs RouteWise Manager or System Manager (`permissions.require_man
 | `routewise.api.maps.report_tiles` | POST | `count`: Google tiles the browser loaded. Returns `{used, limit, allowed}`. |
 | `routewise.api.traffic.update_traffic` | POST | Fetches typical traffic from HERE or Google now |
 | `routewise.api.traffic.save_traffic` | POST | Saves the traffic mode and periods |
+| `routewise.api.insights.summary` | GET | `start`, `end`, `depot`: totals, days and technicians for published routes. 92 days at most. Needs read permission on Route Plan. |
 | `routewise.api.sources.create_jobs_from_sales_order` | POST | `sales_order`: one job per item line. Safe to repeat. |
 
 ## Document methods
@@ -99,3 +102,7 @@ Every method needs RouteWise Manager or System Manager (`permissions.require_man
 | `cancel_plan()` | Sets the cancel flag |
 | `publish()` | See `api.plan.publish` |
 | `unlock_all()` | See `api.plan.unlock_all` |
+
+## Public page
+
+`/track/<token>` (`www/track.py`) needs no login. `customers/tracking.py` finds the job by its `tracking_token` and returns only what a customer may know: status, day, arrival window, the technician's first name and the number of visits before this one. A link is refused 7 days after the job date.

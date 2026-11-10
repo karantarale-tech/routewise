@@ -28,9 +28,8 @@ The technician opens `/routewise/tech` on the phone and signs in. The page can b
 | Screen | What it shows |
 |---|---|
 | Today | The route on a map, and the **Next stop** card. Without a route today, the next published route. |
-| Stop | The job details: customer, address, phone, window, description. The status buttons. |
+| Stop | The job details: customer, address, phone, window, description. The status buttons, **Add photo** and **Signature**. |
 | Directions | Turn-by-turn steps from the road service, and a **Navigate** button that opens the phone's map app. |
-| Load | The items to load before the day starts. Not used until the stock feature is built. |
 
 ### Reporting progress
 
@@ -48,7 +47,7 @@ The first time a technician opens a new or changed route, RouteWise records that
 
 ### No signal
 
-The app keeps working without a signal. It stores each status change on the phone and sends it when the signal comes back. Sending the same change twice is safe.
+The app keeps working without a signal. It stores each status change, photo and signature on the phone and sends it when the signal comes back. Sending the same change twice is safe.
 
 Offline use needs HTTPS. Browsers do not run the offline part of the app on plain HTTP.
 

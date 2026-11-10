@@ -15,11 +15,11 @@ The app in `frontend/` is Vue 3 with Vue Router, Frappe UI, and Tailwind CSS, bu
 | `/routewise/` | Redirect: technicians to `/tech`, a Manager before setup is complete to `/setup`, everyone else to `/dispatch` | Everyone |
 | `/routewise/setup/:step?` | `pages/setup/SetupLayout.vue` and `steps/*` | Staff |
 | `/routewise/dispatch` | `pages/dispatch/Dispatch.vue` | Staff |
+| `/routewise/insights` | `pages/insights/Insights.vue` | Staff |
 | `/routewise/pin` | `pages/PinPage.vue`, full-screen pin editor for Desk forms | Staff |
 | `/routewise/tech` | `pages/tech/TechToday.vue` | Technicians |
 | `/routewise/tech/stop/:seq` | `TechStop.vue` | Technicians |
 | `/routewise/tech/directions/:seq` | `TechDirections.vue` | Technicians |
-| `/routewise/tech/load` | `TechLoad.vue` | Technicians |
 
 ### Stores
 
@@ -27,7 +27,7 @@ The app in `frontend/` is Vue 3 with Vue Router, Frappe UI, and Tailwind CSS, bu
 |---|---|---|
 | `stores/plan.js` | Dispatch | `state` (plan, routes, jobs, days, selection, progress, busy, weekRun), `compare`, and every action: run, cancel, publish, edits, undo, Compare plans, Plan week. Listens to the realtime events. |
 | `stores/setup.js` | Setup | `STEPS`, the `status` computed with a one-line summary per step, load and save |
-| `stores/techRoute.js` | Technician app | The route, an offline copy, and the outbox of status changes |
+| `stores/techRoute.js` | Technician app | The route, an offline copy, and the outbox. An outbox entry is `{method, args}` for `update_stop_status` or `add_proof`. Also reports the position. |
 
 All edits in `plan.js` go through one `edit(method, args, summary)` function. It sends the current revision, reloads the board, and shows the drive-time change.
 

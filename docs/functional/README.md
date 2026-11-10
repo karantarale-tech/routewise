@@ -13,7 +13,9 @@ RouteWise runs inside ERPNext. It does these things:
 5. It draws each route on a map, on real roads.
 6. It lets a dispatcher change the result by drag and drop. Every change is checked against the rules.
 7. It publishes the routes to the technicians' phones and emails them a route sheet.
-8. It records what the technicians do during the day.
+8. It records what the technicians do during the day, with photos and a signature as proof.
+9. It tells customers when the technician comes, and gives them a page to follow the visit.
+10. It shows what was planned against what happened.
 
 The planner is Google OR-Tools, a free optimization library. It runs on the ERPNext server. No data goes to an outside planning service.
 
@@ -66,4 +68,5 @@ RouteWise uses these words with one meaning each.
 - [Statuses](statuses.md)
 - [Not planned reasons](not-planned-reasons.md)
 - [Roads, maps, and traffic](roads-maps-traffic.md)
+- [Customer updates, proof of service, live position and insights](customers-proof-insights.md)
 - [Limits](limits.md)

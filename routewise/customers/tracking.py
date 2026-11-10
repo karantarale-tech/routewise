@@ -61,7 +61,8 @@ def visit(job, settings=None):
 	stop = _published_stop(job)
 	out = {
 		"status": job.status,
-		"step": STEPS.index(job.status) if job.status in STEPS else -1,
+		# Without a published stop there is no time to show yet, so there are no progress steps either.
+		"step": STEPS.index(job.status) if job.status in STEPS and (stop or job.status == "Done") else -1,
 		"steps": STEPS,
 		"date": getdate(job.job_date),
 		"company": job.company or s.company or "",

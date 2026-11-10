@@ -22,7 +22,7 @@ let map, here = null, watchId;
 onMounted(async () => {
 	tr.start();
 	await tr.load();
-	if (navigator.geolocation) watchId = navigator.geolocation.watchPosition((p) => { here = [p.coords.longitude, p.coords.latitude]; drawHere(); }, () => {}, { enableHighAccuracy: true });
+	if (navigator.geolocation) watchId = navigator.geolocation.watchPosition((p) => { here = [p.coords.longitude, p.coords.latitude]; drawHere(); tr.reportPosition(p.coords.latitude, p.coords.longitude); }, () => {}, { enableHighAccuracy: true });
 });
 onBeforeUnmount(() => { map?.remove(); if (watchId) navigator.geolocation.clearWatch(watchId); });
 
