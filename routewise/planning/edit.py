@@ -13,6 +13,7 @@ import frappe
 
 from routewise.permissions import is_manager
 from routewise.planning import shapes
+from routewise.planning.collect import STARTED
 from routewise.planning.insert import Inserter
 from routewise.planning.model import NotPlanned, Solution
 from routewise.planning.rules import BLOCKING, check_route
@@ -119,6 +120,9 @@ class Editor:
 	def commit(self, summary, force, locked=(), target=None, unlock=(), only_stops=False):
 		for job_id in locked:
 			self.p.job(job_id).locked_to = target
+		started = started_and_moved(self.before, self.state.orders)
+		if started:
+			return {"ok": False, "blocked": started}
 		stored = {j.id: j.locked_to for j in self.p.jobs}
 		routes = self._time_all(stored)
 		blocked = self._blocked(routes, locked)
@@ -184,6 +188,22 @@ class Editor:
 		self.state.plan.add_comment("Comment", f"Dispatcher override of: {codes}")
 
 
+def started_and_moved(before, after):
+	"""Jobs a technician already started or finished that an edit would take away from that technician.
+
+	No role can force this: the work happened, and the record must stay with the person who did it."""
+	home = {job: tech for tech, order in before.items() for job in order}
+	now = {job: tech for tech, order in after.items() for job in order}
+	started = frappe.get_all(
+		"Service Job", {"name": ["in", list(home) or [""]], "status": ["in", list(STARTED)]}, pluck="name"
+	)
+	return [
+		{"code": "ALREADY_STARTED", "job": job, "technician": home[job], "detail": ""}
+		for job in started
+		if now.get(job) != home[job]
+	]
+
+
 def _open(plan_name, revision):
 	# Lock the plan row: two dispatchers editing at once are handled one after the other.
 	current = frappe.db.get_value(
@@ -216,8 +236,12 @@ def _restore(state, snap_name):
 	data = raw.get("routes", raw)  # older snapshots hold only the routes
 	reasons = {j: (r, d) for j, r, d in raw.get("not_planned", [])}
 	locked = {j for rows in data.values() for j, lk in rows if lk}
+	before = {t: list(order) for t, order in state.orders.items()}
 	for t in state.problem.techs:
 		state.orders[t.id] = [j for j, _ in data.get(t.id, [])]
+	started = started_and_moved(before, state.orders)
+	if started:
+		return {"ok": False, "blocked": started}
 	for job in state.problem.jobs:
 		job.locked_to = next((t for t, rows in data.items() if [job.id, 1] in rows), "")
 	placed = {j for o in state.orders.values() for j in o}

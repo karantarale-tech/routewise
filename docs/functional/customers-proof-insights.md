@@ -15,6 +15,8 @@ To turn it on, open the setup page, go to **Extras**, and select **Send visit up
 
 A customer whose time did not change gets no second message.
 
+RouteWise sends email through the site's default outgoing Email Account. Without one, no message goes out. The **Ready** step of the setup shows this as **Outgoing email**.
+
 ### Who gets the message
 
 The email goes to **Contact Email** on the Service Job. If that field is empty, RouteWise uses the email of the Customer. A job without an email gets no email.
@@ -39,7 +41,7 @@ Each message has a link to a public page. The page shows:
 
 A dispatcher can copy the link of a planned job from the job card on the Dispatch screen: click **Tracking link**.
 
-The page shows no address, no phone number and no other customer. It updates every minute. The link has a random 32-character secret, and it stops working 7 days after the visit.
+The page shows no address, no phone number and no other customer. It updates every minute. The link has a random 32-character secret, and it stops working 7 days after the visit. An address that opens more than 30 tracking pages in a minute gets the "not active" page.
 
 ## Proof of service
 

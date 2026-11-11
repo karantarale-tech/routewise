@@ -13,6 +13,8 @@ When a dispatcher clicks **Publish**:
 
 A plan can be published only after it is planned.
 
+A technician without a login cannot open the app. Publish says how many routes belong to such technicians. To give a technician a login, set **User** on the Technician.
+
 ## Changes after publishing
 
 An edit to a published route marks it **changed after publish**. The technician sees the old route until the dispatcher clicks **Re-publish**. Re-publish sends only the changed routes, with the subject "Your route for … was updated".

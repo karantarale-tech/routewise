@@ -220,6 +220,12 @@ class TestEditKeepsProgress(TechnicianCase):
 		)
 		self.assertEqual(frappe.db.get_value("Service Job", done_job, "status"), "Done")
 
+	def test_a_finished_job_cannot_be_moved_away_even_by_force(self):
+		_route, done_job = self.worked_stop()
+		moved = edit.move_jobs(self.plan.name, self.plan.reload().revision, [done_job], "Test Bob", -1, True)
+		self.assertEqual(moved["blocked"][0]["code"], "ALREADY_STARTED")
+		self.assertIn(done_job, self.job_ids_of(self.plan, "Test Ann"))
+
 	def test_replan_keeps_a_finished_job_with_its_technician(self):
 		_, done_job = self.worked_stop()
 		self.run_plan(self.plan, "replan")

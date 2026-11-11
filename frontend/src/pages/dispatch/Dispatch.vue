@@ -113,7 +113,7 @@ function onKey(e) {
 	if (e.key === 'ArrowLeft') store.setDay(addDays(state.date, -1));
 	else if (e.key === 'ArrowRight') store.setDay(addDays(state.date, 1));
 	else if (k === '/') { e.preventDefault(); document.getElementById('rw-search')?.focus(); }
-	else if (k === 'p' && !hasRoutes.value) store.run('full');
+	else if (k === 'p' && !hasRoutes.value && !empty.value) store.run('full');
 	else if (k === 'r' && hasRoutes.value) store.run('replan');
 	else if (k === 'f') fullMap.value = !fullMap.value;
 	else if (k === '?') showKeys.value = !showKeys.value;
@@ -139,7 +139,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec('10:00'
 	<div class="flex h-full min-h-0 flex-col bg-rw-page">
 		<template v-if="!fullMap">
 			<DispatchToolbar
-				v-model:query="query" :date="state.date" :depot="state.depot" :depots="state.depots" :plan="state.plan" :busy="working" :has-routes="hasRoutes"
+				v-model:query="query" :date="state.date" :depot="state.depot" :depots="state.depots" :plan="state.plan" :busy="working" :has-routes="hasRoutes" :no-jobs="empty"
 				:narrow="narrow" :show-days="showDays" :show-timeline="showTimeline" :plannable="store.plannableDays.value.length"
 				@day="(n) => store.setDay(addDays(state.date, n))" @depot="(d) => { state.depot = d; store.openDay(); }" @style="setStyle"
 				@run="store.run" @cancel="store.cancel" @publish="store.publish" @undo="undo" @redo="redo" @unlock="store.unlockAll" @search="search" @shortcuts="showKeys = true"
@@ -167,7 +167,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec('10:00'
 					@focus="(t) => (state.focusTech = t)" @open-job="(j) => (state.openJob = j)" @drop="drop" @lock="lock" @hover-job="(j) => (state.hoverJob = j)" />
 			</aside>
 
-			<div v-show="!narrow || tab === 'map' || fullMap" class="relative min-w-0 flex-1">
+			<div v-show="!narrow || tab === 'map' || fullMap" class="relative isolate min-w-0 flex-1">
 				<RouteMap
 					ref="mapRef" :routes="state.routes" :unplanned="store.unplannedJobs.value" :colors="colors" :technicians="state.technicians" :depot="state.plan?.depot_point"
 					:focus-tech="state.focusTech" :open-job="state.openJob" :hover-job="state.hoverJob" :positions="positions" :road-source="state.plan?.road_source" :attribution="state.attribution" :best-position="store.bestPosition"
@@ -176,7 +176,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec('10:00'
 				<JobCard :job="openJobData" :stop="openStop" :tech="openTech" :technicians="state.technicians" :colors="colors" :readonly="readonly"
 					@close="state.openJob = ''" @lock="(v) => lock(open, v)" @remove="drop({ job: open, tech: null })" @move="(t) => drop({ job: open, tech: t, position: -1 })" />
 
-				<div v-if="empty" class="absolute left-1/2 top-4 z-10 -translate-x-1/2 glass rounded-xl px-5 py-3 text-center text-sm text-rw-ink">
+				<div v-if="empty" class="absolute left-1/2 top-16 z-10 w-max max-w-[calc(100%-1.5rem)] sm:top-4 -translate-x-1/2 glass rounded-xl px-5 py-3 text-center text-sm text-rw-ink">
 					No jobs for this day. <a :href="`/app/service-job/new?job_date=${state.date}`" target="_blank" class="font-medium text-rw-accent-text underline">Add a job</a>
 				</div>
 
