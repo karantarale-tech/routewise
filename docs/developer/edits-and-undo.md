@@ -27,7 +27,8 @@ editor.commit(summary, force, locked=(), target=None, unlock=(), only_stops=Fals
 1. Sets `locked_to` on the moved jobs.
 2. Times every route with `time_route`.
 3. Collects blocking violations with `rules.check_route`.
-4. Returns `{ok: False, blocked}` unless `force` and the user is a System Manager or RouteWise Manager. An override adds a comment to the plan.
+4. Returns `{ok: False, blocked}` with the code `ALREADY_STARTED` when the edit moves a started or finished job to another technician (`started_and_moved`). `force` does not change this. Undo and redo make the same check.
+5. Returns `{ok: False, blocked}` unless `force` and the user is a System Manager or RouteWise Manager. An override adds a comment to the plan.
 5. Writes `locked` on the jobs.
 6. Finds the touched technicians: changed order, or holding a job whose lock changed.
 7. Calls `save_solution(..., "Edit", only=touched, summary=summary)`.

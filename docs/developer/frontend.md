@@ -27,7 +27,7 @@ The app in `frontend/` is Vue 3 with Vue Router, Frappe UI, and Tailwind CSS, bu
 |---|---|---|
 | `stores/plan.js` | Dispatch | `state` (plan, routes, jobs, days, selection, progress, busy, weekRun), `compare`, and every action: run, cancel, publish, edits, undo, Compare plans, Plan week. Listens to the realtime events. |
 | `stores/setup.js` | Setup | `STEPS`, the `status` computed with a one-line summary per step, load and save |
-| `stores/techRoute.js` | Technician app | The route, an offline copy, and the outbox. An outbox entry is `{method, args}` for `update_stop_status` or `add_proof`. Also reports the position. |
+| `stores/techRoute.js` | Technician app | The route, an offline copy, and the outbox. An outbox entry is `{id, method, args}` for `update_stop_status` or `add_proof`. Every change to the outbox goes through `changeOutbox`, which runs one change at a time. Also reports the position. |
 
 All edits in `plan.js` go through one `edit(method, args, summary)` function. It sends the current revision, reloads the board, and shows the drive-time change.
 
@@ -73,7 +73,7 @@ All edits in `plan.js` go through one `edit(method, args, summary)` function. It
 ## Offline technician app
 
 - `frontend/public/sw.js` caches the app shell (`/routewise/tech`) and the last route.
-- `stores/techRoute.js` stores each status change in an IndexedDB outbox (`idb-keyval`) and sends it when online. The server treats a repeat as a no-op.
+- `stores/techRoute.js` stores each status change in an IndexedDB outbox (`idb-keyval`) and sends it when online. The server treats a repeat as a no-op. The app sends the tap time in UTC, and `api.tech._site_time` converts it to the site's time zone.
 - Queued changes are shown on top of the loaded route, so the screen never goes back.
 - Service workers need HTTPS or localhost.
 

@@ -35,6 +35,7 @@ While you drag a job, RouteWise shows where it fits best on the target route.
 1. RouteWise times the changed routes again.
 2. It checks every hard rule.
 3. If a rule breaks, it refuses the edit and says why. A Manager can click **Do it anyway**.
+4. A job that the technician started or finished stays with that technician. No edit, undo or compared plan can move it to another technician, and a Manager cannot override this.
 4. It saves the routes.
 5. It locks each moved job to its new technician.
 6. It saves an undo step.

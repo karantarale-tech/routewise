@@ -1,5 +1,7 @@
 # Planning a day
 
+**Plan day** is off on a day without jobs. Add a job for the day first.
+
 A Route Plan covers one day at one depot. Open **Dispatch**, pick the day and the depot. RouteWise opens the plan for that day, or makes a new one.
 
 ## The technicians of a plan

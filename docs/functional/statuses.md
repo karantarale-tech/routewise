@@ -28,7 +28,7 @@ Open ──plan──▶ Planned ──publish──▶ Scheduled ──▶ On t
 | Status | Meaning |
 |---|---|
 | Draft | Made, not planned yet. |
-| Planning | A plan run is in progress. Edits are refused. |
+| Planning | A plan run is in progress. Edits and Publish are refused. The plan stays in this status until the road lines are drawn. |
 | Planned | Routes are ready. Not visible to technicians. |
 | Failed | The last run failed. The plan shows the error. |
 | Published | At least one publish happened. A full **Plan day** is refused. Use **Re-plan**. |

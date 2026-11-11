@@ -39,7 +39,7 @@ Each message has a link to a public page. The page shows:
 
 A dispatcher can copy the link of a planned job from the job card on the Dispatch screen: click **Tracking link**.
 
-The page shows no address, no phone number and no other customer. It updates every minute. The link has a random 32-character secret, and it stops working 7 days after the visit.
+The page shows no address, no phone number and no other customer. It updates every minute. The link has a random 32-character secret, and it stops working 7 days after the visit. An address that opens more than 30 tracking pages in a minute gets the "not active" page.
 
 ## Proof of service
 

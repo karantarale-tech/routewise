@@ -7,7 +7,7 @@ import MoreMenu from './MoreMenu.vue';
 
 const props = defineProps({
 	date: String, depot: String, depots: Array, plan: Object, busy: Boolean, hasRoutes: Boolean, query: String, narrow: Boolean,
-	showDays: Boolean, showTimeline: Boolean, plannable: Number,
+	showDays: Boolean, showTimeline: Boolean, plannable: Number, noJobs: Boolean,
 });
 const emit = defineEmits(['day', 'depot', 'style', 'run', 'cancel', 'publish', 'undo', 'redo', 'unlock', 'search', 'update:query', 'shortcuts', 'toggle-days', 'toggle-timeline', 'plan-days', 'redraw', 'compare', 'plan-week']);
 const styles = ['Balanced', 'Least driving', 'Important jobs first', 'Fair workload'];
@@ -48,7 +48,7 @@ const menu = computed(() => [
 			<button class="grid h-9 w-9 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2 disabled:opacity-40" :disabled="busy" aria-label="Undo" title="Undo (Ctrl+Z)" @click="emit('undo')"><Icon name="undo" /></button>
 			<button class="grid h-9 w-9 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2 disabled:opacity-40" :disabled="busy" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" @click="emit('redo')"><Icon name="redo" /></button>
 			<template v-if="busy"><Button variant="subtle" @click="emit('cancel')">Cancel</Button></template>
-			<template v-else-if="!hasRoutes"><Button variant="solid" class="rw-primary" @click="emit('run', 'full')"><span class="flex items-center gap-1.5"><Icon name="play" :size="12" /> Plan day</span></Button></template>
+			<template v-else-if="!hasRoutes"><Button variant="solid" class="rw-primary" :disabled="noJobs" :title="noJobs ? 'Add a job for this day first' : ''" @click="emit('run', 'full')"><span class="flex items-center gap-1.5"><Icon name="play" :size="12" /> Plan day</span></Button></template>
 			<template v-else>
 				<Button variant="subtle" @click="emit('run', 'replan')">Re-plan</Button>
 				<Button variant="solid" class="rw-primary" @click="emit('publish')">{{ published ? 'Re-publish' : 'Publish' }}</Button>

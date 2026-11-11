@@ -19,6 +19,7 @@ def after_install():
 	create_roles()
 	ensure_settings()
 	ensure_permissions()
+	ensure_indexes()
 
 
 def ensure_permissions():

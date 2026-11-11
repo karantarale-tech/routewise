@@ -294,6 +294,7 @@ const BLOCK_TEXT = {
 	WINDOW_VIOLATION: 'the time window would be missed',
 	SHIFT_LIMIT: 'it would run past the working day',
 	MAX_JOBS: 'the job limit for the day is reached',
+	ALREADY_STARTED: 'the technician already started or finished a job this would move',
 	NOTHING_TO_UNDO: 'there is nothing to undo',
 	NOTHING_TO_REDO: 'there is nothing to redo',
 };
