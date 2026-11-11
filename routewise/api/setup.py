@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 
 from routewise.api import maps
-from routewise.api.health import counts
+from routewise.api.health import counts, email_ready
 from routewise.permissions import require_manager
 from routewise.roads import factory, geocode, status
 from routewise.roads.base import RoadError
@@ -118,6 +118,7 @@ def get_state():
 		"setup_complete": s.setup_complete,
 		"setup_step": s.setup_step,
 		"hrms_installed": "hrms" in frappe.get_installed_apps(),
+		"email_ready": email_ready(),
 		"templates": list(TEMPLATES),
 		"counts": counts(),
 		"companies": frappe.get_all("Company", pluck="name"),

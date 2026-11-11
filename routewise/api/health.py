@@ -17,6 +17,7 @@ def health_check():
 	return [
 		_roads_check(s),
 		_traffic_check(s),
+		_email_check(s),
 		_check(
 			"depot",
 			_("Depot with a map pin"),
@@ -78,6 +79,17 @@ def _traffic_check(s):
 	empty = s.traffic_mode != "Off" and not s.traffic_periods
 	message = _("Traffic is on but no slow-downs are set. Add them, or update from the provider.")
 	return _check("traffic", _("Traffic"), not empty, message, "setup/traffic")
+
+
+def email_ready():
+	"""Frappe sends nothing without a default outgoing Email Account."""
+	return bool(frappe.db.exists("Email Account", {"enable_outgoing": 1, "default_outgoing": 1}))
+
+
+def _email_check(s):
+	who = _("Technicians and customers") if s.notify_customers else _("Technicians")
+	message = _("No outgoing email account. {0} get no email from RouteWise.").format(who)
+	return _check("email", _("Outgoing email"), email_ready(), message, "/app/email-account")
 
 
 def _check(id, label, ok, message, fix):

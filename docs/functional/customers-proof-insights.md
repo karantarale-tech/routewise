@@ -15,6 +15,8 @@ To turn it on, open the setup page, go to **Extras**, and select **Send visit up
 
 A customer whose time did not change gets no second message.
 
+RouteWise sends email through the site's default outgoing Email Account. Without one, no message goes out. The **Ready** step of the setup shows this as **Outgoing email**.
+
 ### Who gets the message
 
 The email goes to **Contact Email** on the Service Job. If that field is empty, RouteWise uses the email of the Customer. A job without an email gets no email.

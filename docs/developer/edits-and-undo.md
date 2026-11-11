@@ -29,10 +29,10 @@ editor.commit(summary, force, locked=(), target=None, unlock=(), only_stops=Fals
 3. Collects blocking violations with `rules.check_route`.
 4. Returns `{ok: False, blocked}` with the code `ALREADY_STARTED` when the edit moves a started or finished job to another technician (`started_and_moved`). `force` does not change this. Undo and redo make the same check.
 5. Returns `{ok: False, blocked}` unless `force` and the user is a System Manager or RouteWise Manager. An override adds a comment to the plan.
-5. Writes `locked` on the jobs.
-6. Finds the touched technicians: changed order, or holding a job whose lock changed.
-7. Calls `save_solution(..., "Edit", only=touched, summary=summary)`.
-8. Calls `shapes.draw_routes(plan, only=touched)`.
+6. Writes `locked` on the jobs.
+7. Finds the touched technicians: changed order, or holding a job whose lock changed.
+8. Calls `save_solution(..., "Edit", only=touched, summary=summary)`.
+9. Calls `shapes.draw_routes(plan, only=touched)`.
 9. Returns `{ok, revision, delta_drive_min, changed}`.
 
 ## Operations
