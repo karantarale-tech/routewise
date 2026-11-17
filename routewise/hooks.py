@@ -6,7 +6,7 @@ app_title = "RouteWise"
 app_publisher = "Karan"
 app_description = "Technician routing and scheduling for ERPNext"
 app_email = "karantarale.01@gmail.com"
-app_license = "mit"
+app_license = "agpl-3.0"
 
 required_apps = ["frappe", "erpnext"]
 
