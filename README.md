@@ -74,4 +74,8 @@ The end-to-end tests need two users, a RouteWise Manager and a RouteWise Technic
 
 ## License
 
-MIT
+Copyright (C) 2026 Karan.
+
+RouteWise is free software under the GNU Affero General Public License, version 3 (AGPL-3.0). See [license.txt](license.txt).
+
+If you change RouteWise and let people use it over a network, you must give those users the source code of your changed version.
