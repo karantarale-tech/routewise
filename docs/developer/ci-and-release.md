@@ -79,3 +79,5 @@ Both workflows use the token of a GitHub App, so their pushes and pull requests 
 | `RELEASE_APP_PRIVATE_KEY` | Secret | A private key of the release app |
 
 Install the release app on the repository with **Contents** and **Pull requests** read and write.
+
+One GitHub App can serve all of an owner's repositories. Each repository names its own bot, in `BOT_NAME` at the top of `release.yml`. The release commits, the tag and the merge-back commit show that name, for example `routewise-release[bot]`. Set `BOT_NAME` to `<app>-release` when you copy the workflows to another repository. A fork or another owner makes their own GitHub App and sets the same two values on their repository.
