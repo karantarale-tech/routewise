@@ -11,11 +11,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Three jobs run side by side: the server tests in two parts, and the install checks
+  # (browser, migrate, uninstall). The job "Server" below reports one result for all three.
   tests:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-    name: Server
+      matrix:
+        include:
+          - part: 1
+            title: Tests 1 of 2
+          - part: 2
+            title: Tests 2 of 2
+          - part: checks
+            title: Install checks
+    name: Server (${{ matrix.title }})
 
     services:
       redis-cache:
@@ -93,19 +103,22 @@ jobs:
           bench setup requirements --dev
           bench new-site --db-root-password root --admin-password admin test_site
           bench --site test_site install-app erpnext routewise
-          bench build
+          # Only the browser needs the built assets of Frappe and ERPNext.
+          if [ "${{ matrix.part }}" = checks ]; then bench build; fi
         env:
           CI: 'Yes'
 
       - name: Run Tests
+        if: matrix.part != 'checks'
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site set-config allow_tests true
-          bench --site test_site run-tests --app routewise
+          bench --site test_site run-parallel-tests --app routewise --total-builds 2 --build-number ${{ matrix.part }}
         env:
           TYPE: server
 
       - name: Open the pages in a browser
+        if: matrix.part == 'checks'
         # A build can pass and still give a blank page, for example when a library update changes
         # its API. This step opens Dispatch, Insights and every setup step, and fails on a script error.
         working-directory: /home/runner/frappe-bench
@@ -125,6 +138,7 @@ jobs:
           RW_E2E_PASSWORD: admin
 
       - name: Migrate twice, then uninstall
+        if: matrix.part == 'checks'
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site migrate
@@ -136,3 +150,13 @@ jobs:
           left_doctypes=$(count '["DocType", {"module": "RouteWise"}]')
           echo "Left after uninstall: $left_fields custom fields, $left_doctypes DocTypes"
           test "$left_fields" = "0" && test "$left_doctypes" = "0"
+
+  # The required check. Branch rules need "Server", so it reports the result of all three jobs.
+  server:
+    name: Server
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: All parts passed
+        run: test "${{ needs.tests.result }}" = success
