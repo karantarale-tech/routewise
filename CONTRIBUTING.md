@@ -61,6 +61,8 @@ Use a site with test data only. Do not use a site with the data of a company.
 
 Work goes to `develop`. A release pull request takes `develop` to `version-16`. When it is merged, the release workflow sets the version, writes the GitHub release and tags it.
 
+A new release is also listed in Frappe's app registry. See [CI and Release](docs/developer/ci-and-release.md#registry-listing-marketplaceyml).
+
 ## Code of Conduct
 
 Everybody who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
