@@ -61,7 +61,8 @@ onMounted(async () => {
 		addSources();
 		sync();
 	});
-	map.on("styleimagemissing", (e) => makeStopImage(e.id));
+	// Draws a numbered stop marker before the map needs it. The styleimagemissing event is too late in MapLibre 6.
+	map.setMissingStyleImageResolver((id) => makeStopImage(id));
 	bindEvents();
 	popup = new maplibregl.Popup({
 		closeButton: false,
