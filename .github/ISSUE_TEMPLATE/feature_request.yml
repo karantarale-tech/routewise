@@ -1,0 +1,20 @@
+name: Feature request
+description: Ask for a new feature or a change.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What do you try to do, and what stops you now?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How RouteWise can help.
+  - type: textarea
+    id: other
+    attributes:
+      label: Other ways you tried
