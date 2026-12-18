@@ -33,11 +33,11 @@ test.describe("Desk forms and lists", () => {
 			await expect(page.locator(".list-row-container, .no-result").first()).toBeVisible();
 
 			await page.goto(`/desk/${slug}/new`);
-			await page.waitForFunction(() => window.cur_frm && cur_frm.layout, null, {
+			await page.waitForFunction(() => window.cur_frm && window.cur_frm.layout, null, {
 				timeout: 15000,
 			});
 			const layout = await page.evaluate(() =>
-				cur_frm.layout.sections.map((s) => ({
+				window.cur_frm.layout.sections.map((s) => ({
 					label: s.df.label || "",
 					hidden: s.wrapper.is(":hidden"),
 					tables: s.fields_list
@@ -72,7 +72,7 @@ test.describe("Desk forms and lists", () => {
 			if (first) {
 				await page.goto(`/desk/${slug}/${encodeURIComponent(first)}`);
 				await page.waitForFunction(
-					() => window.cur_frm && cur_frm.doc && !cur_frm.doc.__islocal,
+					() => window.cur_frm && window.cur_frm.doc && !window.cur_frm.doc.__islocal,
 					null,
 					{ timeout: 15000 }
 				);
@@ -83,7 +83,7 @@ test.describe("Desk forms and lists", () => {
 
 	test("RouteWise Settings opens with tabs and no setup flags on top", async ({ page }) => {
 		await page.goto("/desk/routewise-settings");
-		await page.waitForFunction(() => window.cur_frm && cur_frm.layout, null, {
+		await page.waitForFunction(() => window.cur_frm && window.cur_frm.layout, null, {
 			timeout: 15000,
 		});
 		await expect(page.getByRole("tab", { name: "Roads and map" })).toBeVisible();
@@ -92,10 +92,12 @@ test.describe("Desk forms and lists", () => {
 
 	test("the Address form shows the RouteWise map pin section in place", async ({ page }) => {
 		await page.goto("/desk/address/new");
-		await page.waitForFunction(() => window.cur_frm && cur_frm.layout, null, {
+		await page.waitForFunction(() => window.cur_frm && window.cur_frm.layout, null, {
 			timeout: 15000,
 		});
-		const order = await page.evaluate(() => cur_frm.meta.fields.map((f) => f.fieldname));
+		const order = await page.evaluate(() =>
+			window.cur_frm.meta.fields.map((f) => f.fieldname)
+		);
 		const i = order.indexOf("rw_section");
 		expect(i).toBeGreaterThan(order.indexOf("links"));
 		expect(order.slice(i, i + 6)).toEqual([

@@ -12,6 +12,7 @@ required_apps = ["frappe", "erpnext"]
 
 after_install = "routewise.install.after_install"
 before_uninstall = "routewise.install.before_uninstall"
+before_tests = "routewise.tests.bootstrap.before_tests"
 after_migrate = [
 	"routewise.install.ensure_settings",
 	"routewise.install.ensure_indexes",
