@@ -1,5 +1,5 @@
 <script setup>
-import maplibregl from "maplibre-gl";
+import maplibregl from "@/lib/maplibre";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Icon from "@/components/Icon.vue";
 import { boot } from "@/lib/boot";

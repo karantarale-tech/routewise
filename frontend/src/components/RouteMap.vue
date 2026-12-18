@@ -1,5 +1,5 @@
 <script setup>
-import maplibregl from "maplibre-gl";
+import maplibregl from "@/lib/maplibre";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { BasemapAttribution, basemap, styleFor, transformRequest } from "@/lib/basemap";
 import { PRIORITY_STYLE } from "@/lib/colors";

@@ -10,21 +10,20 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@vueuse/core": "^14.1.0",
     "frappe-ui": "1.3.0",
     "idb-keyval": "^6.2.0",
-    "maplibre-gl": "^5.0.0",
+    "maplibre-gl": "^6.22.0",
     "socket.io-client": "^4.7.2",
     "sortablejs": "^1.15.7",
     "vis-data": "^7.1.9",
     "vis-timeline": "^7.7.4",
-    "vue": "^3.5.13",
+    "vue": "^3.5.47",
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
-    "@vitejs/plugin-vue": "^5.1.4",
+    "@vitejs/plugin-vue": "^6.1.1",
     "autoprefixer": "^10.7.1",
     "postcss": "^8.5.35",
     "tailwindcss": "^3.4.15",
