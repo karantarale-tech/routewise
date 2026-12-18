@@ -1,6 +1,6 @@
 <script setup>
 // Small map used by the setup page: shows depots, a test route, and lets the user click to place a pin.
-import maplibregl from "maplibre-gl";
+import maplibregl from "@/lib/maplibre";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { BasemapAttribution, basemap, styleFor, transformRequest } from "@/lib/basemap";
 import { bounds } from "@/lib/geo";
