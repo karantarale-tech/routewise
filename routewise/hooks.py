@@ -9,7 +9,7 @@ app_email = "karantarale.01@gmail.com"
 app_license = "agpl-3.0"
 app_logo_url = "/assets/routewise/images/logo.svg"
 
-required_apps = ["frappe", "erpnext"]
+required_apps = ["erpnext"]
 
 after_install = "routewise.install.after_install"
 before_uninstall = "routewise.install.before_uninstall"

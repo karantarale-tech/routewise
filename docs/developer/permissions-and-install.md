@@ -73,7 +73,7 @@ Uninstall does not delete the three roles. RouteWise keeps no permanent data in 
 
 | Hook | Value |
 |---|---|
-| `required_apps` | `frappe`, `erpnext` |
+| `required_apps` | `erpnext`. Frappe is not listed: every site has it, and Pilot reads `frappe` in `[tool.bench.frappe-dependencies]` as the Frappe version, not as an app. |
 | `fixtures` | Custom Field and Property Setter with `module = RouteWise` |
 | `doc_events` | Address `validate` → `roads.pins.on_address_validate` |
 | `website_route_rules` | `/routewise` and `/routewise/<path>` → `www/routewise`. `/track/<token>` → `www/track` |
