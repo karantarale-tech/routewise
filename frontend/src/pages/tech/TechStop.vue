@@ -150,7 +150,7 @@ async function sendLate(min) {
 				/>
 				<div class="mt-3 flex gap-2">
 					<label
-						class="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-6 border border-rw-border text-sm font-medium"
+						class="relative flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-6 border border-rw-border text-sm font-medium"
 					>
 						<Icon name="camera" />
 						{{
