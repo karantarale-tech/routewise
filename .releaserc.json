@@ -1,0 +1,22 @@
+{
+  "branches": ["version-16"],
+  "tagFormat": "v${version}",
+  "plugins": [
+    ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
+    ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "sed -i 's/^__version__ = .*/__version__ = \"${nextRelease.version}\"/' routewise/__init__.py"
+      }
+    ],
+    [
+      "@semantic-release/git",
+      {
+        "assets": ["routewise/__init__.py"],
+        "message": "chore(release): version ${nextRelease.version} [skip ci]"
+      }
+    ],
+    ["@semantic-release/github", { "successComment": false, "failComment": false, "releasedLabels": false }]
+  ]
+}

@@ -33,6 +33,12 @@
         "routewise-troubleshooting.md",
         "routewise-glossary.md"
       ]
+    },
+    {
+      "Legal": [
+        "routewise-terms-of-service.md",
+        "routewise-privacy-policy.md"
+      ]
     }
   ]
 }

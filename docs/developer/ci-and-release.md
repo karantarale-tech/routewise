@@ -59,3 +59,23 @@ pre-commit run --all-files
 - The version is in `routewise/__init__.py` (`__version__`). `pyproject.toml` reads it.
 - Record each user-visible change in [CHANGELOG.md](../../CHANGELOG.md), under "Unreleased", until the release.
 - Update the page in `docs/wiki/` in the same pull request as the change. A new page also needs a line in `docs/wiki/.wiki.json`.
+
+## Release Flow
+
+1. Work is merged into `develop`, with Conventional Commit messages.
+2. The **Release pull request** workflow (`release-pr.yml`) keeps one pull request open from `develop` to `version-16`. Its title counts the commit types.
+3. A code owner merges that pull request.
+4. The **Release** workflow (`release.yml`) runs semantic-release on `version-16`:
+   - `fix:` and `perf:` give a patch version, `feat:` a minor version, and `!` or `BREAKING CHANGE:` a major version. Other types give no release.
+   - It sets `__version__`, commits the bump with `[skip ci]`, tags `v<version>` and writes the GitHub release.
+   - It merges `version-16` back into `develop`. When the merge has a conflict, it opens a pull request instead.
+5. The first release is `v1.0.0`.
+
+Both workflows use the token of a GitHub App, so their pushes and pull requests start CI, and the release can pass the branch rules. The repository needs:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `RELEASE_APP_CLIENT_ID` | Variable | The client ID of the release app |
+| `RELEASE_APP_PRIVATE_KEY` | Secret | A private key of the release app |
+
+Install the release app on the repository with **Contents** and **Pull requests** read and write.
