@@ -77,7 +77,7 @@ async function sendLate(min) {
 			This stop is no longer on your route.
 		</div>
 		<div v-else class="space-y-3 p-3">
-			<section class="rounded-2xl bg-rw-surface p-4">
+			<section class="rounded-7 bg-rw-surface p-4">
 				<p class="text-sm text-rw-ink-2">{{ job.description }}</p>
 				<dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
 					<dt class="text-rw-ink-3">Address</dt>
@@ -103,7 +103,7 @@ async function sendLate(min) {
 						:href="l.href"
 						target="_blank"
 						rel="noopener"
-						class="rounded-lg border border-rw-border py-2 text-center text-xs font-medium"
+						class="rounded-4 border border-rw-border py-2 text-center text-xs font-medium"
 						>{{ l.label }}</a
 					>
 				</div>
@@ -111,24 +111,24 @@ async function sendLate(min) {
 					<a
 						v-if="job.contact_phone"
 						:href="`tel:${job.contact_phone}`"
-						class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-rw-border py-3 text-sm font-medium"
+						class="flex flex-1 items-center justify-center gap-2 rounded-6 border border-rw-border py-3 text-sm font-medium"
 						><Icon name="phone" /> Call customer</a
 					>
 					<router-link
 						:to="`/tech/directions/${stop.seq}`"
-						class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-rw-border py-3 text-sm font-medium"
+						class="flex flex-1 items-center justify-center gap-2 rounded-6 border border-rw-border py-3 text-sm font-medium"
 						><Icon name="list" /> Directions</router-link
 					>
 				</div>
 			</section>
 
-			<section class="rounded-2xl bg-rw-surface p-4">
+			<section class="rounded-7 bg-rw-surface p-4">
 				<h2 class="text-sm font-semibold">Running late?</h2>
 				<div class="mt-2 flex gap-2">
 					<button
 						v-for="m in [15, 30, 60]"
 						:key="m"
-						class="flex-1 rounded-lg border py-2 text-sm"
+						class="flex-1 rounded-4 border py-2 text-sm"
 						:class="
 							late === m ? 'border-rw-accent bg-rw-blue-soft' : 'border-rw-border'
 						"
@@ -139,18 +139,18 @@ async function sendLate(min) {
 				</div>
 			</section>
 
-			<section class="rounded-2xl bg-rw-surface p-4">
+			<section class="rounded-7 bg-rw-surface p-4">
 				<label class="block text-sm font-semibold" for="note">Notes</label>
 				<textarea
 					id="note"
 					v-model="note"
 					rows="3"
-					class="mt-1 w-full rounded-lg border border-rw-border bg-rw-surface p-2 text-sm"
+					class="mt-1 w-full rounded-4 border border-rw-border bg-rw-surface p-2 text-sm"
 					placeholder="What was done? Anything the office should know?"
 				/>
 				<div class="mt-3 flex gap-2">
 					<label
-						class="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-rw-border text-sm font-medium"
+						class="flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-6 border border-rw-border text-sm font-medium"
 					>
 						<Icon name="camera" />
 						{{
@@ -168,7 +168,7 @@ async function sendLate(min) {
 					</label>
 					<button
 						type="button"
-						class="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border text-sm font-medium"
+						class="flex h-11 flex-1 items-center justify-center gap-2 rounded-6 border text-sm font-medium"
 						:class="
 							signature || proof.signed
 								? 'border-rw-green-ink text-rw-green-ink'
@@ -189,7 +189,7 @@ async function sendLate(min) {
 						autocomplete="off"
 						placeholder="Name of the person who signs"
 						aria-label="Name of the person who signs"
-						class="h-11 w-full rounded-lg border border-rw-border px-3 text-sm"
+						class="h-11 w-full rounded-4 border border-rw-border px-3 text-sm"
 					/>
 					<SignaturePad @change="(d) => (signature = d)" />
 					<p class="text-xs text-rw-ink-3">The signature is saved when you tap Done.</p>
@@ -197,26 +197,26 @@ async function sendLate(min) {
 				<div class="mt-3 grid grid-cols-2 gap-2">
 					<button
 						v-if="stop.done_status !== 'On the way' && stop.done_status !== 'Arrived'"
-						class="col-span-2 rounded-xl bg-green-700 py-3 font-medium text-white"
+						class="col-span-2 rounded-6 bg-green-700 py-3 font-medium text-white"
 						@click="tr.setStatus(stop.seq, 'On the way')"
 					>
 						On my way
 					</button>
 					<button
 						v-if="stop.done_status === 'On the way'"
-						class="col-span-2 rounded-xl bg-green-700 py-3 font-medium text-white"
+						class="col-span-2 rounded-6 bg-green-700 py-3 font-medium text-white"
 						@click="tr.setStatus(stop.seq, 'Arrived')"
 					>
 						I have arrived
 					</button>
 					<button
-						class="rounded-xl bg-rw-accent py-3 font-medium text-white"
+						class="rounded-6 bg-rw-accent py-3 font-medium text-white"
 						@click="finish('Done')"
 					>
 						Done
 					</button>
 					<button
-						class="rounded-xl border border-rw-red-ink py-3 font-medium text-rw-red-ink"
+						class="rounded-6 border border-rw-red-ink py-3 font-medium text-rw-red-ink"
 						@click="
 							reason = reason || ' ';
 							$refs.reasons?.scrollIntoView?.();
@@ -230,7 +230,7 @@ async function sendLate(min) {
 					<button
 						v-for="r in REASONS"
 						:key="r"
-						class="block w-full rounded-lg border px-3 py-2 text-left text-sm"
+						class="block w-full rounded-4 border px-3 py-2 text-left text-sm"
 						:class="
 							reason === r ? 'border-rw-red-ink bg-rw-red-soft' : 'border-rw-border'
 						"
@@ -239,7 +239,7 @@ async function sendLate(min) {
 						{{ r }}
 					</button>
 					<button
-						class="mt-1 w-full rounded-xl bg-red-600 py-3 font-medium text-white disabled:opacity-40"
+						class="mt-1 w-full rounded-6 bg-red-600 py-3 font-medium text-white disabled:opacity-40"
 						:disabled="!reason.trim()"
 						@click="finish('Could not do')"
 					>

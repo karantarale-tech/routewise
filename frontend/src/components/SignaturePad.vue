@@ -55,7 +55,7 @@ function wipe() {
 	<div class="relative">
 		<canvas
 			ref="canvas"
-			class="block h-36 w-full touch-none rounded-lg border border-rw-border bg-white"
+			class="block h-36 w-full touch-none rounded-4 border border-rw-border bg-white"
 			role="img"
 			aria-label="Signature box"
 			@pointerdown.prevent="down"
@@ -65,13 +65,13 @@ function wipe() {
 		/>
 		<span
 			v-if="empty"
-			class="pointer-events-none absolute inset-0 grid place-items-center text-sm text-neutral-500"
+			class="pointer-events-none absolute inset-0 grid place-items-center text-sm text-ink-gray-5"
 			>Sign here</span
 		>
 		<button
 			v-else
 			type="button"
-			class="absolute right-2 top-2 rounded-md bg-white px-2 py-1 text-xs font-medium text-neutral-700 ring-1 ring-neutral-300"
+			class="absolute right-2 top-2 rounded-3 bg-white px-2 py-1 text-xs font-medium text-ink-gray-7 ring-1 ring-outline-gray-2"
 			@click="wipe"
 		>
 			Clear

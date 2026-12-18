@@ -70,7 +70,7 @@ async function create() {
 		busy.value = false;
 	}
 }
-const input = "w-full rounded-lg border border-rw-border bg-rw-surface px-2.5 py-1.5 text-sm";
+const input = "w-full rounded-4 border border-rw-border bg-rw-surface px-2.5 py-1.5 text-sm";
 </script>
 
 <template>
@@ -84,7 +84,7 @@ const input = "w-full rounded-lg border border-rw-border bg-rw-surface px-2.5 py
 	>
 		<section v-if="existing.length" aria-label="Technicians already added">
 			<h3 class="mb-2 text-sm font-semibold">Already added ({{ existing.length }})</h3>
-			<div class="max-h-72 overflow-y-auto rounded-xl border border-rw-border">
+			<div class="max-h-72 overflow-y-auto rounded-6 border border-rw-border">
 				<table class="w-full text-sm">
 					<thead class="sticky top-0 bg-rw-surface-2 text-left text-xs text-rw-ink-3">
 						<tr>
@@ -112,7 +112,7 @@ const input = "w-full rounded-lg border border-rw-border bg-rw-surface px-2.5 py
 				start place.
 			</p>
 		</section>
-		<div v-if="employees.length" class="rounded-xl border border-rw-border p-3">
+		<div v-if="employees.length" class="rounded-6 border border-rw-border p-3">
 			<h3 class="mb-2 text-sm font-semibold">Import from Employees</h3>
 			<div class="flex max-h-28 flex-wrap gap-1.5 overflow-auto">
 				<button
@@ -129,7 +129,7 @@ const input = "w-full rounded-lg border border-rw-border bg-rw-surface px-2.5 py
 			<article
 				v-for="(r, i) in rows"
 				:key="i"
-				class="space-y-3 rounded-xl border border-rw-border p-3"
+				class="space-y-3 rounded-6 border border-rw-border p-3"
 			>
 				<div class="grid gap-2 sm:grid-cols-2">
 					<input
@@ -192,7 +192,7 @@ const input = "w-full rounded-lg border border-rw-border bg-rw-surface px-2.5 py
 			</article>
 		</div>
 		<button
-			class="rounded-lg border border-dashed border-rw-border px-3 py-2 text-sm hover:bg-rw-surface-2"
+			class="rounded-4 border border-dashed border-rw-border px-3 py-2 text-sm hover:bg-rw-surface-2"
 			@click="rows.push(blank())"
 		>
 			<Icon name="plus" :size="14" class="mr-1 inline" />Add a technician

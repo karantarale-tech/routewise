@@ -37,7 +37,7 @@ async function copyTrackingLink() {
 <template>
 	<aside
 		v-if="job"
-		class="absolute bottom-3 left-3 z-10 w-[320px] max-w-[calc(100%-1.5rem)] glass rounded-xl p-3 text-sm"
+		class="absolute bottom-3 left-3 z-10 w-[320px] max-w-[calc(100%-1.5rem)] glass rounded-6 p-3 text-sm"
 		aria-label="Job details"
 	>
 		<div class="flex items-start gap-2">
@@ -94,7 +94,7 @@ async function copyTrackingLink() {
 		<div v-if="!readonly" class="mt-3 flex flex-wrap items-center gap-1.5">
 			<button
 				v-if="tech"
-				class="inline-flex items-center gap-1 rounded-md border border-rw-border px-2 py-1 text-xs hover:bg-rw-surface-2"
+				class="inline-flex items-center gap-1 rounded-3 border border-rw-border px-2 py-1 text-xs hover:bg-rw-surface-2"
 				@click="emit('lock', !stop?.locked)"
 			>
 				<Icon :name="stop?.locked ? 'unlock' : 'lock'" :size="12" />
@@ -102,13 +102,13 @@ async function copyTrackingLink() {
 			</button>
 			<button
 				v-if="tech"
-				class="inline-flex items-center gap-1 rounded-md border border-rw-border px-2 py-1 text-xs hover:bg-rw-surface-2"
+				class="inline-flex items-center gap-1 rounded-3 border border-rw-border px-2 py-1 text-xs hover:bg-rw-surface-2"
 				@click="emit('remove')"
 			>
 				<Icon name="x" :size="12" /> Remove
 			</button>
 			<select
-				class="rounded-md border border-rw-border bg-rw-surface px-2 py-1 text-xs"
+				class="rounded-3 border border-rw-border bg-rw-surface px-2 py-1 text-xs"
 				aria-label="Move to technician"
 				@change="
 					(e) => {

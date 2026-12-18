@@ -23,8 +23,7 @@ const links = computed(() => [
 				class="flex h-12 shrink-0 items-center gap-2 border-b border-rw-border bg-rw-surface px-3 sm:gap-6 sm:px-4"
 			>
 				<router-link to="/" class="flex items-center gap-2 font-semibold tracking-tight">
-					<span
-						class="grid h-6 w-6 place-items-center rounded-md bg-rw-accent text-white"
+					<span class="grid h-6 w-6 place-items-center rounded-3 bg-rw-accent text-white"
 						><Icon name="route" :size="14"
 					/></span>
 					<span class="hidden sm:inline">RouteWise</span>
@@ -34,7 +33,7 @@ const links = computed(() => [
 						v-for="l in links"
 						:key="l.to"
 						:to="l.to"
-						class="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-rw-ink-2 hover:bg-rw-surface-2 sm:px-3"
+						class="flex items-center gap-1.5 rounded-3 px-2.5 py-1.5 text-sm text-rw-ink-2 hover:bg-rw-surface-2 sm:px-3"
 						active-class="!bg-rw-surface-3 !text-rw-ink font-medium"
 					>
 						<Icon :name="l.icon" />
@@ -44,11 +43,11 @@ const links = computed(() => [
 				<div class="ml-auto flex shrink-0 items-center gap-1">
 					<a
 						href="/desk/routewise"
-						class="hidden rounded-md px-2 py-1 text-xs text-rw-ink-3 hover:bg-rw-surface-2 sm:block"
+						class="hidden rounded-3 px-2 py-1 text-xs text-rw-ink-3 hover:bg-rw-surface-2 sm:block"
 						>Desk</a
 					>
 					<button
-						class="grid h-9 w-9 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2"
+						class="grid h-9 w-9 place-items-center rounded-3 text-rw-ink-2 hover:bg-rw-surface-2"
 						:aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'"
 						@click="toggleTheme"
 					>

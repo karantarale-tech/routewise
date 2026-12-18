@@ -23,13 +23,13 @@ onMounted(tr.ensure);
 			}}
 		</div>
 		<div v-else class="space-y-3 p-3">
-			<p class="rounded-xl bg-rw-surface p-3 text-sm">
+			<p class="rounded-6 bg-rw-surface p-3 text-sm">
 				{{ fmtDuration(stop.drive_min) }} · {{ fmtDist(stop.km) }} to
 				{{ stop.job?.customer_name || stop.job_id }}
 			</p>
 			<ol
 				v-if="steps.length"
-				class="divide-y divide-rw-border overflow-hidden rounded-xl bg-rw-surface"
+				class="divide-y divide-rw-border overflow-hidden rounded-6 bg-rw-surface"
 			>
 				<li v-for="(s, i) in steps" :key="i" class="flex gap-3 px-3 py-2.5 text-sm">
 					<span class="w-6 shrink-0 text-rw-ink-3">{{ i + 1 }}</span
@@ -37,7 +37,7 @@ onMounted(tr.ensure);
 					><span class="text-xs text-rw-ink-3">{{ fmtDist(s.metres / 1000) }}</span>
 				</li>
 			</ol>
-			<div v-else class="rounded-xl bg-rw-surface p-4 text-sm text-rw-ink-2">
+			<div v-else class="rounded-6 bg-rw-surface p-4 text-sm text-rw-ink-2">
 				Turn-by-turn steps are not available for this leg. Use Navigate for voice
 				directions.
 				<div class="mt-3 grid grid-cols-3 gap-2">
@@ -47,7 +47,7 @@ onMounted(tr.ensure);
 						:href="l.href"
 						target="_blank"
 						rel="noopener"
-						class="rounded-lg border border-rw-border py-2 text-center text-xs font-medium"
+						class="rounded-4 border border-rw-border py-2 text-center text-xs font-medium"
 						>{{ l.label }}</a
 					>
 				</div>

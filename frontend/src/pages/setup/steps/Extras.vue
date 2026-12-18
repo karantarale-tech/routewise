@@ -27,7 +27,7 @@ async function next() {
 		intro="All optional. You can change these any time in RouteWise Settings."
 		@next="next"
 	>
-		<label class="flex gap-3 rounded-xl border border-rw-border p-3"
+		<label class="flex gap-3 rounded-6 border border-rw-border p-3"
 			><input v-model="form.auto_plan" type="checkbox" class="mt-1" />
 			<span class="flex-1"
 				><span class="block text-sm font-medium">Plan tomorrow automatically</span
@@ -41,9 +41,9 @@ async function next() {
 						v-model="form.auto_plan_time"
 						type="time"
 						aria-label="Time"
-						class="rounded border border-rw-border bg-rw-surface px-2 py-1" /></span></span
+						class="rounded-1 border border-rw-border bg-rw-surface px-2 py-1" /></span></span
 		></label>
-		<label v-if="form.auto_plan" class="flex gap-3 rounded-xl border border-rw-border p-3"
+		<label v-if="form.auto_plan" class="flex gap-3 rounded-6 border border-rw-border p-3"
 			><input v-model="form.auto_publish" type="checkbox" class="mt-1" />
 			<span
 				><span class="block text-sm font-medium">Publish it too</span
@@ -55,7 +55,7 @@ async function next() {
 		>
 		<label
 			v-if="state.data.hrms_installed"
-			class="flex gap-3 rounded-xl border border-rw-border p-3"
+			class="flex gap-3 rounded-6 border border-rw-border p-3"
 			><input v-model="form.read_hrms_leave" type="checkbox" class="mt-1" />
 			<span
 				><span class="block text-sm font-medium">Read approved leave from HRMS</span
@@ -65,7 +65,7 @@ async function next() {
 				></span
 			></label
 		>
-		<label class="flex gap-3 rounded-xl border border-rw-border p-3"
+		<label class="flex gap-3 rounded-6 border border-rw-border p-3"
 			><input v-model="form.notify_customers" type="checkbox" class="mt-1" />
 			<span class="flex-1"
 				><span class="block text-sm font-medium">Send visit updates to customers</span
@@ -75,7 +75,7 @@ async function next() {
 				>
 				<span
 					v-if="form.notify_customers && !state.data.email_ready"
-					class="mt-2 block rounded-md bg-rw-amber-soft px-2 py-1.5 text-xs text-rw-amber-ink"
+					class="mt-2 block rounded-3 bg-rw-amber-soft px-2 py-1.5 text-xs text-rw-amber-ink"
 					role="status"
 					>This site has no outgoing email account yet, so no message can go out.
 					<a href="/desk/email-account" target="_blank" class="font-medium underline"
@@ -87,7 +87,7 @@ async function next() {
 					<select
 						v-model.number="form.eta_window_min"
 						aria-label="Arrival window"
-						class="rounded border border-rw-border px-2 py-1"
+						class="rounded-1 border border-rw-border px-2 py-1"
 					>
 						<option :value="30">30 min</option>
 						<option :value="60">1 hour</option>
@@ -99,7 +99,7 @@ async function next() {
 		>
 		<label
 			v-if="form.notify_customers"
-			class="flex gap-3 rounded-xl border border-rw-border p-3"
+			class="flex gap-3 rounded-6 border border-rw-border p-3"
 			><input v-model="form.notify_done" type="checkbox" class="mt-1" />
 			<span
 				><span class="block text-sm font-medium">Also when the job is done</span
@@ -110,7 +110,7 @@ async function next() {
 		>
 		<label
 			v-if="form.notify_customers"
-			class="flex gap-3 rounded-xl border border-rw-border p-3"
+			class="flex gap-3 rounded-6 border border-rw-border p-3"
 			><input v-model="form.notify_sms" type="checkbox" class="mt-1" />
 			<span
 				><span class="block text-sm font-medium">Also send a text message</span

@@ -91,7 +91,7 @@ const empty = computed(() => !state.loading && !state.error && !totals.value?.jo
 				<select
 					v-if="state.depots.length > 1"
 					v-model="state.depot"
-					class="h-9 rounded-md border px-2 text-sm"
+					class="h-9 rounded-3 border px-2 text-sm"
 					aria-label="Depot"
 					@change="load"
 				>
@@ -100,11 +100,11 @@ const empty = computed(() => !state.loading && !state.error && !totals.value?.jo
 						{{ d.name }}
 					</option>
 				</select>
-				<div class="flex rounded-md bg-rw-surface-2 p-0.5" role="group" aria-label="Range">
+				<div class="flex rounded-3 bg-rw-surface-2 p-0.5" role="group" aria-label="Range">
 					<button
 						v-for="r in RANGES"
 						:key="r.days"
-						class="rounded px-3 py-1.5 text-sm"
+						class="rounded-1 px-3 py-1.5 text-sm"
 						:class="
 							state.days === r.days
 								? 'bg-rw-surface font-medium text-rw-ink shadow-sm'
@@ -123,7 +123,7 @@ const empty = computed(() => !state.loading && !state.error && !totals.value?.jo
 
 			<p
 				v-if="state.error"
-				class="rounded-lg bg-rw-red-soft px-4 py-3 text-sm text-rw-red-ink"
+				class="rounded-4 bg-rw-red-soft px-4 py-3 text-sm text-rw-red-ink"
 				role="alert"
 			>
 				{{ state.error }}
@@ -135,7 +135,7 @@ const empty = computed(() => !state.loading && !state.error && !totals.value?.jo
 				</p>
 				<router-link
 					to="/dispatch"
-					class="mt-4 inline-block rounded-md bg-rw-accent px-4 py-2 text-sm font-medium text-white"
+					class="mt-4 inline-block rounded-3 bg-rw-accent px-4 py-2 text-sm font-medium text-white"
 					>Open Dispatch</router-link
 				>
 			</div>
@@ -159,12 +159,12 @@ const empty = computed(() => !state.loading && !state.error && !totals.value?.jo
 						<h2 id="by-day" class="text-sm font-semibold">Jobs per day</h2>
 						<span class="flex items-center gap-1.5 text-xs text-rw-ink-3"
 							><i
-								class="inline-block h-2.5 w-2.5 rounded-sm bg-rw-accent"
+								class="inline-block h-2.5 w-2.5 rounded-1 bg-rw-accent"
 							/>Done</span
 						>
 						<span class="flex items-center gap-1.5 text-xs text-rw-ink-3"
 							><i
-								class="inline-block h-2.5 w-2.5 rounded-sm bg-rw-surface-3"
+								class="inline-block h-2.5 w-2.5 rounded-1 bg-rw-surface-3"
 							/>Published</span
 						>
 						<span
@@ -191,11 +191,11 @@ const empty = computed(() => !state.loading && !state.error && !totals.value?.jo
 							@blur="hover = null"
 						>
 							<span
-								class="absolute inset-x-0 bottom-0 mx-auto max-w-6 rounded-t bg-rw-surface-3"
+								class="absolute inset-x-0 bottom-0 mx-auto max-w-6 rounded-t-1 bg-rw-surface-3"
 								:style="{ height: `${(100 * d.jobs) / peak}%` }"
 							/>
 							<span
-								class="absolute inset-x-0 bottom-0 mx-auto max-w-6 rounded-t bg-rw-accent"
+								class="absolute inset-x-0 bottom-0 mx-auto max-w-6 rounded-t-1 bg-rw-accent"
 								:style="{ height: `${(100 * d.done) / peak}%` }"
 							/>
 						</button>

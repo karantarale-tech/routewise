@@ -26,7 +26,7 @@ onBeforeUnmount(() => {
 <template>
 	<div ref="root" class="relative">
 		<button
-			class="grid h-9 w-9 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2"
+			class="grid h-9 w-9 place-items-center rounded-3 text-rw-ink-2 hover:bg-rw-surface-2"
 			:aria-label="label"
 			aria-haspopup="menu"
 			:aria-expanded="open"
@@ -37,7 +37,7 @@ onBeforeUnmount(() => {
 		<ul
 			v-if="open"
 			role="menu"
-			class="absolute right-0 top-full z-40 mt-1 w-60 glass rounded-lg py-1"
+			class="absolute right-0 top-full z-40 mt-1 w-60 glass rounded-4 py-1"
 		>
 			<li v-for="it in items.filter((i) => !i.hidden)" :key="it.label" role="none">
 				<button
@@ -55,7 +55,7 @@ onBeforeUnmount(() => {
 					<span class="flex-1">{{ it.label }}</span>
 					<kbd
 						v-if="it.key"
-						class="rounded border border-rw-border px-1.5 text-xs text-rw-ink-3"
+						class="rounded-1 border border-rw-border px-1.5 text-xs text-rw-ink-3"
 						>{{ it.key }}</kbd
 					>
 				</button>
