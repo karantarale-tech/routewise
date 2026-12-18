@@ -21,11 +21,21 @@ class WeekCase(PlanFlowCase):
 
 	def plan_week(self, days=3):
 		start = getdate(DAY)
+		self.limit_solver_time()
 		claimed = week_job._claim_days("Test Depot", start, days)
 		try:
 			return week_job._run("Test Depot", start, days, claimed)
 		finally:
 			week_job._release_days(claimed, week_job._job_id("Test Depot", start))
+
+	def limit_solver_time(self):
+		"""A week run takes its time limit from the first day's plan, and the solver uses all of it.
+		A plan that the run makes has no limit, which gives at least 10 seconds. These small days need 2."""
+		name = frappe.db.get_value("Route Plan", {"plan_date": DAY, "depot": "Test Depot"})
+		if name:
+			frappe.db.set_value("Route Plan", name, "time_limit_sec", 2)
+		else:
+			self.new_plan()
 
 	def plan_of(self, job_name):
 		return frappe.db.get_value("Service Job", job_name, "route_plan")

@@ -13,7 +13,17 @@ Runs on each pull request, and on a push to `version-16`. A push to `develop` do
 | Python | 3.14 |
 | Node | 24 |
 
-Steps:
+Three jobs run side by side, and each one makes its own bench and `test_site`:
+
+| Job | What it runs |
+|---|---|
+| `Server (Tests 1 of 2)` | The first half of the test files, with `bench run-parallel-tests --total-builds 2 --build-number 1`. |
+| `Server (Tests 2 of 2)` | The second half, with `--build-number 2`. |
+| `Server (Install checks)` | `bench build`, the browser test `frontend/e2e/pages.spec.js`, two migrations, and an uninstall that must leave no custom fields or DocTypes. |
+
+Frappe splits the test files by their number of tests. The job `Server` waits for the three jobs and passes only when all of them pass. The branch rules require this job, so its name must stay `Server`.
+
+Each job:
 
 1. Checks out the code and sets up Python, Node, and the pip and yarn caches.
 2. Installs the MariaDB client.
@@ -21,8 +31,6 @@ Steps:
 4. Runs `bench get-app erpnext --branch version-16` and `bench get-app routewise` from the checkout.
 5. Runs `bench setup requirements --dev`.
 6. Makes `test_site` and installs `erpnext` and `routewise` on it.
-7. Runs `bench build`.
-8. Sets `allow_tests` and runs `bench --site test_site run-tests --app routewise`.
 
 The tests use no real road, search or traffic service. See [Testing](testing.md).
 
