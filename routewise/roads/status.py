@@ -19,7 +19,7 @@ RELEARN_AFTER_DAYS = 7
 def record(ok, message=""):
 	"""Remember whether the last road request worked. Written only when it changed or is a few minutes old."""
 	now = now_datetime()
-	last = frappe.db.get_value(
+	last = frappe.db.get_value(  # nosemgrep -- dict of values is a supported form
 		"RouteWise Settings", None, ["roads_ok", "roads_message", "roads_checked_on"], as_dict=True
 	)
 	message = (message or "")[:300]

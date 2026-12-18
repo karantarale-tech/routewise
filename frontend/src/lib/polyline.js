@@ -5,10 +5,14 @@
 export function decode(text, precision = 6) {
 	const factor = 10 ** precision;
 	const out = [];
-	let i = 0, lat = 0, lng = 0;
+	let i = 0,
+		lat = 0,
+		lng = 0;
 	while (i < text.length) {
 		for (const axis of [0, 1]) {
-			let result = 0, shift = 0, byte;
+			let result = 0,
+				shift = 0,
+				byte;
 			do {
 				byte = text.charCodeAt(i++) - 63;
 				result |= (byte & 0x1f) << shift;

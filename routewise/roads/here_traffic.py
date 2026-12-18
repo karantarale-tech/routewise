@@ -63,7 +63,8 @@ class HereTraffic:
 				URL, params={"async": "false", "apiKey": self.key}, json=body, timeout=self.timeout
 			)
 		except requests.RequestException as err:
-			raise RoadError(f"HERE unreachable: {err}") from err
+			# the key is in the address, and a connection error repeats the address: name the error only
+			raise RoadError(f"HERE unreachable ({type(err).__name__}).") from err
 		if resp.status_code in (401, 403):
 			raise RoadError("HERE refused the API key. Check the key and that Matrix Routing is on for it.")
 		if resp.status_code == 429:

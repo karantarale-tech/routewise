@@ -11,15 +11,20 @@ Test sites, logins, and browser test commands are in [../testing.md](../testing.
 
 ## Unit tests (`frappe.tests.UnitTestCase`)
 
-These test the pure planner. They need no database rows.
+These classes test pure code. They need no database rows. Some modules have unit classes and integration classes. The table lists the unit classes only.
 
-| Module | Covers |
+| Module | Unit classes cover |
 |---|---|
 | `test_solver.py` | Order, windows, skills, breaks, reasons, priority and weights, hints, Fill gaps, locks, trucks, repair, and `TestSolverMatchesTiming` |
 | `test_alternatives.py` | Compare plans: rules hold, every style appears once, merging, parallel equals sequential, KPIs, priority property |
 | `test_week.py` | Plan week: spill to the next day, urgent jobs stay, due date and job date, nobody working, one day equals the old result, preferred person, split |
-| `test_roads.py` | Road adapters with recorded responses, matrix blocks, cache |
-| `test_traffic.py` | Traffic profiles and timing with rush hours |
+| `test_roads.py` | Road adapters with recorded responses, polylines, matrix blocks, ORS retries and messages, the daily limit, OSRM, the adapter factory |
+| `test_traffic.py` | Traffic profiles, timing with rush hours, HERE, settings to profile, whole-day profiles |
+| `test_google.py` | Google matrix, routes and typical traffic (`TestGoogleMatrix`, `TestGoogleRoutes`, `TestGoogleTraffic`) |
+| `test_settings_auto.py` | `TestAutomaticValues`: the automatic time limit, and the estimate speed and detour learned from road answers |
+| `test_customers_and_proof.py` | `TestArrivalWindow`, `TestTapTime` |
+| `test_insights.py` | `TestSummarise`: the KPI sums |
+| `test_audit_fixes.py` | `TestKeysStayWithTheirService` (Google key never sent to the engine URL), `TestTrackingLink`, `TestCustomerSms` |
 
 ### Scenario helpers (`tests/helpers.py`)
 
@@ -39,14 +44,20 @@ problem, solution = plan(LINE, [tech("A")], [job("J1", 1), job("J2", 2, window=(
 | Module | Covers |
 |---|---|
 | `test_plan_flow.py` | `PlanFlowCase` fixtures, Plan day, stops and legs, one plan per day, pins, edits, undo and redo, Fill gaps, publish, delete |
+| `test_plan_safety.py` | Jobs of other depots' plans, started and finished jobs, stuck Planning, failed runs, cancelled jobs, locks, publish and delete, the week lock |
 | `test_compare.py` | Compare plans: summary, plan unchanged, apply, undo, stale and expired |
 | `test_week_flow.py` | Plan week: plans per day, dates kept, spill, urgent first day, moved jobs stay, published day left alone, no job on two days |
 | `test_board.py` | Day strip, Plan other days, board traffic |
 | `test_auto_and_leave.py` | Automatic plan for tomorrow, HRMS leave |
-| `test_technician_and_setup.py` | Technician app endpoints, permissions, setup |
-| `test_sources.py` | Jobs from Sales Orders |
-| `test_maps.py`, `test_google.py` | Map config, Google tiles and elements meters |
-| `test_settings_auto.py` | Automatic settings |
+| `test_technician_and_setup.py` | `TechnicianCase` fixtures, technician app endpoints, permissions of technicians and staff, publish and pins, setup access, edits keep progress, pin lookups |
+| `test_tech_api.py` | `TestStopByJob`: a status, a delay or proof sent with `job` reaches the job's stop after a route edit. A job on another route or an unpublished route is not found. |
+| `test_customers_and_proof.py` | Customer messages, the tracking page, proof of service, live position |
+| `test_insights.py` | `TestInsightsApi`: the Insights endpoint |
+| `test_audit_fixes.py` | `TestMapIsForRouteWiseUsers`, `TestStopsOnlyMoveForward`, `TestUninstall` |
+| `test_sources.py` | Job values, jobs from Sales Orders |
+| `test_maps.py` | Map config, the Google tile meter and its limit, the server key never sent to a browser, the same key refused for map and server |
+| `test_google.py` | `TestGoogleSettings`: the setup state without the key |
+| `test_settings_auto.py` | `TestSettingsValues`: the road status, learned estimates, clearing road times, the setup state, manual traffic rows |
 
 `PlanFlowCase` makes one depot ("Test Depot"), two technicians (Test Ann with gas and roof, Test Bob with roof), and four jobs on 2031-03-03. A planning job commits, so `setUp` patches `frappe.db.commit` and rolls back after each test. `purge()` deletes every test record before and after the class.
 
@@ -56,13 +67,6 @@ problem, solution = plan(LINE, [tech("A")], [job("J1", 1), job("J2", 2, window=(
 bench --site <test-site> run-tests --app routewise
 bench --site <test-site> run-tests --module routewise.tests.test_week
 ```
-
-## Known failures
-
-At the time of writing, two tests fail on `develop` and are not related to planning:
-
-- `test_board.TestPlanOtherDays.test_a_list_is_required`: `run_days` parses a comma string as JSON and raises a decode error instead of the expected type error.
-- `test_google.TestGoogleSettings.test_the_setup_state_has_the_google_values_without_the_key`: the setup state now also returns `tiles_used` and `tiles_limit`.
 
 ## Browser tests
 

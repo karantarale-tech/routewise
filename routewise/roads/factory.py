@@ -35,9 +35,8 @@ def get_engine(s=None):
 		if not key:
 			raise RoadError("Enter the Google API key in RouteWise Settings")
 		meter = Meter(s.google_monthly_limit)
-		engine = GoogleRoutes(
-			key, s.engine_url or None, timeout, meter=meter, draw_routes=bool(s.google_draw_routes)
-		)
+		# Google has one fixed address: the address field belongs to the self-hosted engines, and the key must not go there
+		engine = GoogleRoutes(key, None, timeout, meter=meter, draw_routes=bool(s.google_draw_routes))
 		return _limit(engine, s)
 	if s.road_engine == "OSRM":
 		if not s.engine_url:
@@ -75,6 +74,8 @@ def clear_road_times():
 
 
 def _limit(engine, s):
+	"""A self-hosted server can allow bigger blocks. Google refuses a block over its own limit, so it can only go lower."""
 	if s.max_matrix_pairs:
-		engine.max_pairs = s.max_matrix_pairs
+		bigger_ok = not isinstance(engine, GoogleRoutes)
+		engine.max_pairs = s.max_matrix_pairs if bigger_ok else min(engine.max_pairs, s.max_matrix_pairs)
 	return engine

@@ -5,7 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="robots" content="noindex, nofollow" />
 	{% if visit and visit.step in (0, 1, 2) %}<meta http-equiv="refresh" content="60" />{% endif %}
-	<title>{{ _("Your visit") }}{% if visit and visit.company %} · {{ visit.company }}{% endif %}</title>
+	<title>{{ _("Your visit") }}{% if visit and visit.company %} · {{ visit.company | e }}{% endif %}</title>
 	<style>
 		:root { --page: #f4f5f7; --card: #fff; --ink: #14171c; --ink2: #5b6470; --line: #e3e6ea; --accent: #0072b2; --ok: #1a7f4b; --bad: #b3261e; }
 		@media (prefers-color-scheme: dark) { :root { --page: #111418; --card: #1b1f25; --ink: #f1f3f5; --ink2: #a3acb8; --line: #2c323a; --accent: #5ab4e6; --ok: #5fd08f; --bad: #ff8a80; } }
@@ -39,24 +39,24 @@
 		<h1>{{ _("This link is not active") }}</h1>
 		<p class="sub">{{ _("The visit is over, or the link is not complete. Please contact the company that sent it.") }}</p>
 	{% else %}
-		{% if visit.company %}<p class="who">{{ visit.company }}</p>{% endif %}
+		{% if visit.company %}<p class="who">{{ visit.company | e }}</p>{% endif %}
 		{% if visit.status == "Done" %}
 			<h1 class="ok">{{ _("Your visit is complete") }}</h1>
-			<p class="sub">{{ day }}</p>
+			<p class="sub">{{ day | e }}</p>
 		{% elif visit.status in ("Could not do", "Cancelled") %}
 			<h1 class="bad">{{ _("The visit did not take place") }}</h1>
 			<p class="sub">{{ _("We will contact you to plan a new time.") }}</p>
 		{% elif visit.status == "In progress" %}
 			<h1>{{ _("Your technician has arrived") }}</h1>
-			<p class="sub">{{ day }}</p>
+			<p class="sub">{{ day | e }}</p>
 		{% elif visit.window %}
 			<h1>{{ _("Your technician is on the way") if visit.status == "On the way" else _("Your visit is scheduled") }}</h1>
-			<p class="window">{{ visit.window }}</p>
-			<p class="sub">{{ day }}{% if visit.technician %} · {{ visit.technician }}{% endif %}</p>
+			<p class="window">{{ visit.window | e }}</p>
+			<p class="sub">{{ day | e }}{% if visit.technician %} · {{ visit.technician | e }}{% endif %}</p>
 			{% if visit.stops_before %}<p class="sub">{{ _("{0} visit(s) before yours").format(visit.stops_before) }}</p>{% endif %}
 		{% else %}
 			<h1>{{ _("We are planning your visit") }}</h1>
-			<p class="sub">{{ day }}. {{ _("You get a message when the time is set.") }}</p>
+			<p class="sub">{{ day | e }}. {{ _("You get a message when the time is set.") }}</p>
 		{% endif %}
 		{% if visit.step >= 0 %}
 		<ol aria-label="{{ _('Progress') }}">

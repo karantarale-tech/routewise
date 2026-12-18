@@ -1,36 +1,51 @@
-# RouteWise documentation
+# RouteWise Documentation
 
-RouteWise plans the daily routes of field technicians in ERPNext. It gives each job to a technician, puts each route in order with Google OR-Tools, and draws the routes on real roads.
+The documentation has two parts:
 
-The documentation has two parts.
+- The user documentation is in [wiki/](wiki/routewise-overview.md). A Frappe Wiki space shows these pages with Git Sync. The file [wiki/.wiki.json](wiki/.wiki.json) sets their order.
+- The developer documentation is in [developer/](developer/README.md).
 
-## Functional documentation
+## User Documentation
 
-For dispatchers, managers, and anyone who decides how RouteWise is used. It explains what RouteWise does and the business rules it follows.
-
-Start at [functional/README.md](functional/README.md).
+### Get Started
 
 | Page | Subject |
 |---|---|
-| [Overview and terms](functional/README.md) | What RouteWise does, and the words it uses |
-| [Roles and access](functional/roles-and-access.md) | Who can see and do what |
-| [Setup](functional/setup.md) | The guided setup page, step by step |
-| [Jobs](functional/jobs.md) | How jobs are made, pinned, and dated |
-| [Planning rules](functional/planning-rules.md) | What the planner must keep, and what it tries to do |
-| [Planning a day](functional/planning-a-day.md) | Plan day, Re-plan, Fill gaps, styles, automatic plan |
-| [Compare plans](functional/compare-plans.md) | The same day in every planning style |
-| [Plan several days](functional/plan-several-days.md) | 3 or 7 days in one run |
-| [Dispatch and editing](functional/dispatch-and-editing.md) | The Dispatch screen, moves, locks, undo |
-| [Publishing and the technician app](functional/publishing-and-technician-app.md) | Publish, email, phone app, offline |
-| [Statuses](functional/statuses.md) | The life of a job, a plan, and a route |
-| [Not planned reasons](functional/not-planned-reasons.md) | Every reason code, and what to do |
-| [Roads, maps, and traffic](functional/roads-maps-traffic.md) | Road services, map tiles, rush hours |
-| [Customer updates, proof, live position, insights](functional/customers-proof-insights.md) | Messages and tracking page, photos and signature, live dots, the Insights page |
-| [Limits](functional/limits.md) | What RouteWise does not do |
+| [Overview](wiki/routewise-overview.md) | What RouteWise does, the roles, the daily flow, the requirements |
+| [Install RouteWise](wiki/routewise-install.md) | Install, production setup, upgrade, backup, uninstall |
+| [Guided Setup](wiki/routewise-guided-setup.md) | The 11 setup steps and the Ready checks |
 
-## Developer documentation
+### Daily Use
 
-For people who change or run the code. It explains how RouteWise is built.
+| Page | Subject |
+|---|---|
+| [Dispatcher Daily Workflow](wiki/routewise-dispatcher-daily-workflow.md) | The tasks of a dispatcher, from before the day to after the day |
+| [Dispatch](wiki/routewise-dispatch.md) | The Dispatch screen: plan, change, compare, publish |
+| [Jobs](wiki/routewise-jobs.md) | Service Jobs, Sales Orders, import, map pins |
+| [Technician App](wiki/routewise-technician-app.md) | The phone app for technicians |
+| [Customer Updates](wiki/routewise-customer-updates.md) | Visit messages and the tracking page |
+| [Insights](wiki/routewise-insights.md) | Planned against done |
+
+### Administration
+
+| Page | Subject |
+|---|---|
+| [RouteWise Settings](wiki/routewise-settings.md) | Every setting, tab by tab |
+| [Technicians](wiki/routewise-technicians.md) | Technicians, hours, vehicles, time off, logins |
+| [Roads and Maps](wiki/routewise-roads-and-maps.md) | Road services, self-hosting, Google, map, address search, traffic |
+| [Automation](wiki/routewise-automation.md) | Automatic plan and the scheduled jobs |
+| [Roles and Permissions](wiki/routewise-roles-and-permissions.md) | Roles and rights |
+| [Security and Privacy](wiki/routewise-security-and-privacy.md) | Data sent to outside services, keys, public data |
+
+### Reference
+
+| Page | Subject |
+|---|---|
+| [Planning Rules](wiki/routewise-planning-rules.md) | Rules, styles, statuses, not-planned reasons |
+| [Troubleshooting](wiki/routewise-troubleshooting.md) | Messages, causes and fixes |
+| [Glossary](wiki/routewise-glossary.md) | The words that RouteWise uses |
+
+## Developer Documentation
 
 Start at [developer/README.md](developer/README.md).
 
@@ -45,13 +60,13 @@ Start at [developer/README.md](developer/README.md).
 | [Roads and maps](developer/roads-and-maps.md) | Road adapters, matrix cache, pins, Google meters, traffic |
 | [API reference](developer/api-reference.md) | Every whitelisted method |
 | [Jobs, scheduler, realtime, cache](developer/jobs-realtime-cache.md) | Background jobs, events, cache keys |
-| [Permissions and install](developer/permissions-and-install.md) | Roles, permission hooks, install and migrate hooks |
+| [Permissions and install](developer/permissions-and-install.md) | Roles, permission hooks, install, migrate and uninstall hooks |
 | [Frontend](developer/frontend.md) | The Vue SPA, stores, PWA, Desk scripts |
-| [Testing](developer/testing.md) | Test layout and how to run the tests |
-| [Conventions](developer/conventions.md) | Coding rules and things learned the hard way |
+| [Testing (developer)](developer/testing.md) | Test layout and test modules |
+| [Conventions](developer/conventions.md) | Coding rules and lessons learned |
+| [CI and release](developer/ci-and-release.md) | GitHub workflows, linters, release |
+| [Testing (sites and browser tests)](testing.md) | Test sites, logins and browser tests |
 
-## Other guides
+## Change Log
 
-- [User guide](user-guide.md): click-by-click help for each screen.
-- [Road services and map data](self-hosting.md): OpenRouteService, Valhalla, OSRM, Google Maps.
-- [Testing](testing.md): test sites, logins, and browser tests.
+See [CHANGELOG.md](../CHANGELOG.md).

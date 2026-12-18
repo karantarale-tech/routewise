@@ -20,7 +20,12 @@ class WeekCase(PlanFlowCase):
 		]
 
 	def plan_week(self, days=3):
-		return week_job._run("Test Depot", getdate(DAY), days)
+		start = getdate(DAY)
+		claimed = week_job._claim_days("Test Depot", start, days)
+		try:
+			return week_job._run("Test Depot", start, days, claimed)
+		finally:
+			week_job._release_days(claimed, week_job._job_id("Test Depot", start))
 
 	def plan_of(self, job_name):
 		return frappe.db.get_value("Service Job", job_name, "route_plan")

@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches:
+      - develop
       - version-16
   pull_request:
 
@@ -83,15 +84,16 @@ jobs:
       - name: Setup
         run: |
           pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+          bench init --frappe-branch version-16 --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
 
       - name: Install
         working-directory: /home/runner/frappe-bench
         run: |
+          bench get-app --skip-assets erpnext --branch version-16
           bench get-app routewise $GITHUB_WORKSPACE
           bench setup requirements --dev
           bench new-site --db-root-password root --admin-password admin test_site
-          bench --site test_site install-app routewise
+          bench --site test_site install-app erpnext routewise
           bench build
         env:
           CI: 'Yes'

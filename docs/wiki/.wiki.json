@@ -1,0 +1,38 @@
+{
+  "sidebar": [
+    {
+      "Get Started": [
+        "routewise-overview.md",
+        "routewise-install.md",
+        "routewise-guided-setup.md"
+      ]
+    },
+    {
+      "Daily Use": [
+        "routewise-dispatcher-daily-workflow.md",
+        "routewise-dispatch.md",
+        "routewise-jobs.md",
+        "routewise-technician-app.md",
+        "routewise-customer-updates.md",
+        "routewise-insights.md"
+      ]
+    },
+    {
+      "Administration": [
+        "routewise-settings.md",
+        "routewise-technicians.md",
+        "routewise-roads-and-maps.md",
+        "routewise-automation.md",
+        "routewise-roles-and-permissions.md",
+        "routewise-security-and-privacy.md"
+      ]
+    },
+    {
+      "Reference": [
+        "routewise-planning-rules.md",
+        "routewise-troubleshooting.md",
+        "routewise-glossary.md"
+      ]
+    }
+  ]
+}

@@ -12,9 +12,9 @@ export const boot = {
 	setupComplete: !!window.setup_complete,
 	defaultDepot: window.default_depot,
 	map: window.map || {
-		light: 'https://tiles.openfreemap.org/styles/positron',
-		dark: 'https://tiles.openfreemap.org/styles/dark',
+		light: "https://tiles.openfreemap.org/styles/positron",
+		dark: "https://tiles.openfreemap.org/styles/dark",
 	},
-	units: window.units || 'km',
-	time24: (window.time_format || '24 h') === '24 h',
+	units: window.units || "km",
+	time24: (window.time_format || "24 h") === "24 h",
 };

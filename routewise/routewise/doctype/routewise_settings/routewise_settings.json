@@ -82,7 +82,7 @@
    "fieldtype": "Data",
    "label": "Server URL",
    "description": "Valhalla: http://localhost:8902. OSRM: http://localhost:5000. OpenRouteService and Google Maps: leave empty for the hosted service.",
-   "depends_on": "eval:doc.road_engine!='Estimates only'"
+   "depends_on": "eval:['OpenRouteService','Valhalla','OSRM'].includes(doc.road_engine)"
   },
   {
    "fieldname": "google_section",
@@ -442,7 +442,7 @@
   {
    "fieldname": "traffic_updated_on",
    "fieldtype": "Datetime",
-   "label": "Last updated from HERE",
+   "label": "Last updated from the traffic service",
    "read_only": 1,
    "depends_on": "eval:['HERE typical traffic','Google typical traffic'].includes(doc.traffic_mode)"
   },

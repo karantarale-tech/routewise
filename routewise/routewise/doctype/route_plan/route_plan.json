@@ -226,6 +226,27 @@
    "fieldtype": "Data",
    "label": "Snapshot Cursor",
    "hidden": 1
+  },
+  {
+   "fieldname": "planning_started_on",
+   "fieldtype": "Datetime",
+   "label": "Planning Started On",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "status_before_planning",
+   "fieldtype": "Data",
+   "label": "Status Before Planning",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "planning_job",
+   "fieldtype": "Data",
+   "label": "Planning Job",
+   "read_only": 1,
+   "hidden": 1
   }
  ],
  "permissions": [
@@ -301,7 +322,10 @@
   "details_section",
   "revision",
   "company",
-  "snapshot_cursor"
+  "snapshot_cursor",
+  "planning_started_on",
+  "status_before_planning",
+  "planning_job"
  ],
  "autoname": "format:RP-{plan_date}-{##}",
  "naming_rule": "Expression",

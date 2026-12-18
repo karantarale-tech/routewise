@@ -149,10 +149,9 @@ def test_roads(road_engine: str, engine_url: str = "", api_key: str = "", points
 	"""Draw a real road route between two points. Uses the values from the form, not the saved ones."""
 	require_manager()
 	s = frappe.get_doc("RouteWise Settings")
-	saved = "google_api_key" if road_engine == "Google Maps" else "ors_api_key"
-	key = api_key or s.get_password(saved, raise_exception=False) or ""
+	key = api_key or _saved_key(s, road_engine, engine_url)
 	try:
-		engine = _engine(road_engine, engine_url, key, s)
+		engine = _one_attempt(_engine(road_engine, engine_url, key, s))
 		engine.check()
 		a, b = _two_points(points)
 		leg = engine.route([a, b], "car")[0]
@@ -170,7 +169,6 @@ def _remember(settings, engine_name, message=""):
 	"""A test of the saved road service is also its latest health check."""
 	if engine_name == settings.road_engine:
 		status.record(not message, message or "Test route found.")
-		frappe.db.commit()
 
 
 @frappe.whitelist(methods=["POST"])
@@ -183,12 +181,20 @@ def clear_road_times():
 @frappe.whitelist(methods=["GET"])
 def search_address(q: str, limit: int = 5):
 	frappe.has_permission("Depot", "read", throw=True)
-	return geocode.search(q, int(limit))
+	try:
+		return geocode.search(q, int(limit), typing=True)
+	except geocode.GeocoderDown:
+		frappe.throw(
+			_("The address search service did not answer. Try again, or enter the pin on the map."),
+			title=_("Address search is not available"),
+		)
 
 
 @frappe.whitelist(methods=["POST"])
 def apply_template(name: str):
 	require_manager()
+	if name not in TEMPLATES:
+		frappe.throw(_("There is no starter template named {0}.").format(name), title=_("Unknown template"))
 	template = TEMPLATES[name]
 	for skill in template["skills"]:
 		if not frappe.db.exists("Service Skill", skill):
@@ -302,6 +308,22 @@ def complete():
 	return {"ok": True}
 
 
+def _one_attempt(engine):
+	"""A test from the setup page tries once: retries with pauses would outlast the web request."""
+	client = getattr(engine, "client", engine)
+	if hasattr(client, "attempts"):
+		client.attempts = 1
+	return engine
+
+
+def _saved_key(settings, road_engine, engine_url):
+	"""The saved key goes only to the saved address, so a typed address can never receive it."""
+	if (engine_url or "").strip() not in ("", settings.engine_url or ""):
+		return ""
+	saved = "google_api_key" if road_engine == "Google Maps" else "ors_api_key"
+	return settings.get_password(saved, raise_exception=False) or ""
+
+
 def _engine(name, url, key, settings=None):
 	if name == "OpenRouteService":
 		return OpenRouteService(key, url or "https://api.openrouteservice.org", timeout=15)
@@ -314,7 +336,7 @@ def _engine(name, url, key, settings=None):
 			raise RoadError(_("Enter the Google API key."))
 		limit = settings.google_monthly_limit if settings else 0
 		draw = bool(settings.google_draw_routes) if settings else False
-		return GoogleRoutes(key, url or None, timeout=15, meter=Meter(limit), draw_routes=draw)
+		return GoogleRoutes(key, None, timeout=15, meter=Meter(limit), draw_routes=draw)
 	if name == "OSRM":
 		if not url:
 			raise RoadError(_("Enter the OSRM URL."))

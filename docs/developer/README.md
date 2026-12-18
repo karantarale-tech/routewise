@@ -6,9 +6,9 @@ RouteWise is a Frappe app for ERPNext. It plans technician routes with Google OR
 
 | Layer | Technology |
 |---|---|
-| Framework | Frappe 16, ERPNext 16. HRMS is optional. |
+| Framework | Frappe 16 and ERPNext 16 (`>=16.0.0,<17.0.0`). HRMS is optional. |
 | Language | Python 3.14 |
-| Optimizer | `ortools~=9.15` (routing solver) and `numpy` |
+| Optimizer | `ortools~=9.15` (routing solver). `planning/solver.py` also imports `numpy`, which `ortools` installs. `pyproject.toml` does not list it. |
 | Road services | OpenRouteService, Valhalla, OSRM, Google Maps (Routes API), straight-line estimate |
 | Traffic | Manual factors, HERE Matrix Routing, Google Routes |
 | Frontend | Vue 3, Vue Router, Frappe UI, Tailwind CSS, Vite 5 |
@@ -24,15 +24,16 @@ routewise/                       repository root
 ├── README.md
 ├── docs/                        this documentation
 ├── frontend/                    Vue SPA (Vite). Builds into routewise/public/frontend
-│   ├── src/pages/               setup/, dispatch/, tech/, PinPage.vue
+│   ├── src/pages/               setup/, dispatch/, insights/, tech/, PinPage.vue
 │   ├── src/components/          map, timeline, lists, dialogs
 │   ├── src/stores/              plan.js (Dispatch), setup.js, techRoute.js
-│   ├── src/lib/                 api, socket, map, time, colors, geometry
+│   ├── src/lib/                 api, basemap, boot, colors, geo, mapImages, navigate,
+│   │                            photo, polyline, socket, theme, time
 │   ├── public/                  sw.js, manifest.json, icon.svg
 │   └── e2e/                     Playwright specs
 └── routewise/                   Python package
     ├── hooks.py
-    ├── install.py               roles, settings, permissions, indexes
+    ├── install.py               roles, settings, permissions, indexes, uninstall
     ├── permissions.py           technician row-level rules
     ├── pwa.py                   serves /routewise/sw.js
     ├── api/                     whitelisted endpoints
@@ -41,9 +42,14 @@ routewise/                       repository root
     ├── setup/                   trade templates, place helpers
     ├── routewise/doctype/       DocTypes
     ├── routewise/print_format/  Technician Route Sheet
+    ├── routewise/sidebar/       the Desk module sidebar (Sidebar record)
+    ├── routewise/workspace/     the RouteWise workspace
     ├── fixtures/                Custom Fields on Address and Sales Order Item
     ├── public/js/               Desk form scripts
+    ├── customers/               visit messages and the tracking page logic
+    ├── proof.py                 photos and signatures
     ├── www/routewise.html|py    SPA entry page
+    ├── www/track.html|py        public tracking page
     └── tests/                   unit and integration tests
 ```
 
@@ -61,6 +67,7 @@ routewise/                       repository root
 10. [Frontend](frontend.md).
 11. [Testing](testing.md).
 12. [Conventions](conventions.md).
+13. [CI and release](ci-and-release.md).
 
 ## Common commands
 
@@ -75,3 +82,5 @@ bench --site <site> export-fixtures --app routewise
 ```
 
 Never run the tests on a site with real data. They create and change records.
+
+The user documentation is in [../wiki](../wiki/routewise-overview.md). The index of all pages is [../README.md](../README.md).

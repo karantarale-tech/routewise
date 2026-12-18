@@ -26,13 +26,15 @@ Errors:
 
 | Module | Service | Notes |
 |---|---|---|
-| `openrouteservice.py` | OpenRouteService, hosted or self-hosted | `driving-car` or `driving-hgv`. 4 attempts with a pause on 429, 502, 503, 504, and network errors. The daily limit is read from the response. 401 and 403 mean a bad key. |
-| `valhalla.py` | Valhalla | `sources_to_targets`, `route` (polyline6 + maneuvers), `locate`. Costing `auto` or `truck` with height and weight. |
+| `openrouteservice.py` | OpenRouteService, hosted or self-hosted | `driving-car` or `driving-hgv`. 4 attempts (`ATTEMPTS`) with a pause on 429, 502, 503, 504, and network errors. The daily limit is read from the response. 401 and 403 mean a bad key. |
+| `valhalla.py` | Valhalla | `sources_to_targets`, `route` (polyline6 + maneuvers), `locate`. Costing `auto` or `truck`. The vehicle height and weight are not sent. No engine uses them yet. |
 | `osrm.py` | OSRM | One profile per server. Trucks get the same times. |
-| `google.py` | Google Routes API | Times without traffic (cheapest tier). Every element goes through `google_meter.Meter`, which stops at `google_monthly_limit`. Lines only when `google_draw_routes` is on. |
+| `google.py` | Google Routes API | Times without traffic (cheapest tier). 4 attempts. Every element goes through `google_meter.Meter`, which stops at `google_monthly_limit`. Lines only when `google_draw_routes` is on. The base address is fixed (`BASE`). `factory` never passes `engine_url`, so the key goes only to Google. |
 | `estimate.py` | Straight line | `Estimator(average_speed_kmh, road_factor)`. The fallback, always labeled "estimate". |
 
-`factory.get_engine(settings)` builds the configured engine, or returns None for "Estimates only". `max_matrix_pairs` in Settings overrides the block size.
+`factory.get_engine(settings)` builds the configured engine, or returns None for "Estimates only". `factory._limit` applies `max_matrix_pairs` from Settings: Valhalla, OSRM and OpenRouteService take the value as it is. Google takes it only when it is lower than its own block size (625 elements per request).
+
+`api.setup.test_roads` calls `_one_attempt` on the engine. It sets `attempts = 1`, so a test answers inside one web request.
 
 ## Road matrix (`roads/matrix.py`)
 
@@ -65,7 +67,10 @@ Points in keys are rounded to 5 decimals. `factory.cache_prefix` builds the `{en
 
 ## Address search (`roads/geocode.py`)
 
-Search with OpenRouteService, Photon, or Nominatim, set by `geocoder`. **Automatic** tries OpenRouteService, then Photon, then Nominatim when OpenRouteService is the road engine and has a key. Otherwise it tries Photon, then Nominatim. A fixed choice falls back to Nominatim. Results are cached under `rw:geocode:{query}:{country}:{limit}` for 7 days.
+Search with OpenRouteService, Photon, or Nominatim, set by `geocoder`. **Automatic** tries OpenRouteService, then Photon, then Nominatim when OpenRouteService is the road engine and has a key. Otherwise it tries Photon, then Nominatim. A fixed choice falls back to Nominatim. Results are cached under `rw:geocode:{source}:{query}:{country}:{limit}` for 7 days.
+
+- `search(..., typing=True)` is search-as-you-type from the setup page. It drops the public Nominatim server, whose usage policy forbids it. With `geocoder_url_override` set, your own server is used.
+- When no service answers, `search` raises `GeocoderDown`. `api.setup.search_address` turns it into "Address search is not available".
 
 ## Map pins (`roads/pins.py`)
 
@@ -73,8 +78,8 @@ Search with OpenRouteService, Photon, or Nominatim, set by `geocoder`. **Automat
 |---|---|---|
 | `on_address_validate` | `doc_events` Address `validate` | A hand edit of the pin sets `rw_pin_status = Manual`. A changed address line clears a non-manual pin and queues a lookup, but only for addresses RouteWise uses. |
 | `queue_lookup(address)` | Called above | Enqueues `find_pin` with a `job_id` per address. |
-| `find_pin(address)` | Background job | Geocodes the address and sets the pin as `Found`. |
-| `find_missing_pins(limit=20)` | Scheduler, every 10 minutes | Looks up missing pins of jobs, depots, and technician homes. |
+| `find_pin(address)` | Background job | Geocodes the address and sets the pin as `Found`, or `Not found` when no result matches. On `GeocoderDown`, the pin stays `Not set`, so the next scheduled run tries again. |
+| `find_missing_pins(limit=20)` | Scheduler, every 10 minutes | Looks up the addresses of Open jobs without a pin whose status is Not set, 20 at a time. Runs only after `setup_complete`. Stops early when no geocoder answers. |
 
 "Used by RouteWise" means the address is on a Service Job, a Depot, or a Technician home (`USED_BY`). Other addresses are never sent to a search service.
 
@@ -93,7 +98,7 @@ The solver uses `Problem.traffic_factor(tech)`, the average factor of the shift.
 
 ## Base map (`api/maps.py`, `frontend/src/lib/basemap.js`)
 
-- `get_map_config` returns the provider, styles, and the Google browser key.
+- `get_map_config` returns the provider, styles, and the Google browser key. It and `report_tiles` refuse users without a RouteWise role (`check_app_permission`).
 - OpenFreeMap is the default. Styles: Positron, Liberty, Bright (light), Dark, Fiord (dark). `tile_style_url_override` sets any style URL.
 - Google 2D tiles load directly in the browser, because Google's terms forbid caching or proxying. The browser counts tiles in `transformRequest` and calls `report_tiles`. The month's count is in `rw:google:tiles:{YYYY-MM}`. At `google_tiles_monthly_limit`, every map falls back to OpenFreeMap.
 - `RouteWiseSettings.validate` and `map_config` refuse to use the server key as the browser key.

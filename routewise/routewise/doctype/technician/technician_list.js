@@ -4,6 +4,8 @@
 frappe.listview_settings["Technician"] = {
 	add_fields: ["active"],
 	get_indicator(doc) {
-		return doc.active ? [__("Active"), "green", "active,=,1"] : [__("Not active"), "gray", "active,=,0"];
+		return doc.active
+			? [__("Active"), "green", "active,=,1"]
+			: [__("Not active"), "gray", "active,=,0"];
 	},
 };

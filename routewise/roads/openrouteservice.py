@@ -30,6 +30,7 @@ class OpenRouteService(RoadEngine):
 		self.key = api_key
 		self.base = base_url.rstrip("/")
 		self.timeout = timeout
+		self.attempts = ATTEMPTS  # the setup page lowers it, so a test answers inside one web request
 		self.http = session or requests
 		self._sleep = sleep
 
@@ -78,13 +79,13 @@ class OpenRouteService(RoadEngine):
 
 	def _post(self, path, body):
 		"""POST with a retry. The free plan limits requests per minute, so a 429 usually clears after a pause."""
-		for attempt in range(ATTEMPTS):
+		for attempt in range(self.attempts):
 			try:
 				resp = self.http.post(
 					self.base + path, json=body, timeout=self.timeout, headers={"Authorization": self.key}
 				)
 			except requests.RequestException as err:
-				if attempt == ATTEMPTS - 1:
+				if attempt == self.attempts - 1:
 					raise RoadError(f"OpenRouteService unreachable: {err}") from err
 				self._sleep(_pause(None, attempt))
 				continue
@@ -94,7 +95,7 @@ class OpenRouteService(RoadEngine):
 				raise DailyLimitError(
 					"OpenRouteService daily limit reached. Try again tomorrow or use your own Valhalla or OSRM server."
 				)
-			if resp.status_code in RETRY_STATUS and attempt < ATTEMPTS - 1:
+			if resp.status_code in RETRY_STATUS and attempt < self.attempts - 1:
 				self._sleep(_pause(resp, attempt))
 				continue
 			if resp.status_code in (401, 403):

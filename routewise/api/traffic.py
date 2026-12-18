@@ -45,6 +45,11 @@ def save_traffic(
 	if mode == "Manual" and periods is not None:
 		s.set("traffic_periods", [])
 		for p in frappe.parse_json(periods):
+			if not all(p.get(k) not in (None, "") for k in ("from", "to", "factor")):
+				frappe.throw(
+					_("Each traffic period needs a start time, an end time and a factor."),
+					title=_("Incomplete traffic period"),
+				)
 			s.append(
 				"traffic_periods",
 				{"start_time": p["from"], "end_time": p["to"], "factor": p["factor"], "source": "Manual"},
@@ -59,7 +64,7 @@ def provider_for(s, key=""):
 	if s.traffic_mode == "Google typical traffic":
 		key = key or s.get_password("google_api_key", raise_exception=False) or ""
 		return (
-			GoogleTraffic(key, s.engine_url or None, timeout, meter=Meter(s.google_monthly_limit)),
+			GoogleTraffic(key, None, timeout, meter=Meter(s.google_monthly_limit)),
 			"google_api_key",
 			key,
 		)

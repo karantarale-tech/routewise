@@ -1,32 +1,40 @@
 # Testing RouteWise
 
-Run the tests on a test site, not on a site with real data. The test site needs `allow_tests`:
+Run the tests on a test site, not on a site with real data. The tests make and change records. The test site needs `allow_tests`:
 
 ```
 bench --site <test-site> set-config allow_tests true
 ```
 
+The test layout and the list of test modules are in [developer/testing.md](developer/testing.md).
+
 ## Python tests
 
 ```
 bench --site <test-site> run-tests --app routewise
+bench --site <test-site> run-tests --module routewise.tests.test_plan_safety
 ```
 
-- Unit tests (`test_solver`, `test_roads`) need no database.
-- Integration tests create their own records and roll them back. Planning jobs commit, so the tests patch `frappe.db.commit`.
-- No test calls a real road service. HTTP is mocked, and `routewise/tests/fake_valhalla.py` stands in for Valhalla and OSRM.
+- Unit test classes (`UnitTestCase`) need no database rows. Examples: `test_solver`, `test_roads`, `test_week`, `test_alternatives`, `test_traffic`.
+- Integration test classes (`IntegrationTestCase`) make their own records and roll them back. A planning job commits, so the tests patch `frappe.db.commit`.
+- No test calls a real road, address search or traffic service. The tests mock HTTP. `routewise/tests/fake_valhalla.py` stands in for Valhalla and OSRM.
 
 ## Browser tests
 
-The browser tests need a site with planned days and three logins. The sample data tool can create them. The logins are:
+The browser tests use Playwright. They need a site with planned days and three logins:
 
-| Login | Role |
+| Login | Role | Variable |
+|---|---|---|
+| Manager | RouteWise Manager | `RW_E2E_MANAGER` |
+| Dispatcher | RouteWise Dispatcher | `RW_E2E_DISPATCHER` |
+| Technician | RouteWise Technician, linked to a technician with a published route | `RW_E2E_TECH` |
+
+All three logins use one password, set in `RW_E2E_PASSWORD`. The default values are in `frontend/e2e/helpers.js`. Make the logins in Desk before the first run.
+
+| Variable | What it sets |
 |---|---|
-| `rw.manager@test16.local` | RouteWise Manager |
-| `rw.dispatcher@test16.local` | RouteWise Dispatcher |
-| `rw.tech1@test16.local` (also `rw.tech2`, `rw.tech3`) | RouteWise Technician, linked to a technician with a published route |
-
-All three use the password `Rw-test16-Pass!1`. Create the manager and dispatcher in Desk before the first run. Change the logins and the password with `RW_E2E_MANAGER`, `RW_E2E_DISPATCHER`, `RW_E2E_TECH` and `RW_E2E_PASSWORD`.
+| `RW_E2E_URL` | The site address. The default is `http://localhost:8000`. |
+| `RW_E2E_RESOLVE` | Optional. `host=ip` for a site name that resolves only on this computer, for example `mysite.local=127.0.0.1`. |
 
 ```
 cd apps/routewise/frontend
@@ -43,8 +51,8 @@ Use the address that nginx serves (port 80). The web server on port 8000 does no
 | `tech.spec.js` | The technician app, including the offline queue. |
 | `setup.spec.js` | The setup page, the service worker, and the depot map. |
 
-## Sample data for a test site
+The specs share one plan, so Playwright runs one worker.
 
-The app has no demo code. A developer tool outside the repository can fill a test site with sample data:
-a small set, or a large US set (3 depots, 20 technicians, 15 working days, planned and partly published).
-It lives in `dev/routewise-demo` next to the bench, with its own README. Run it on a test site only.
+## Sample Data for a Test Site
+
+The app has no demo code. A developer tool outside the repository fills a test site with sample data. It has a small set and a large set (3 depots, 20 technicians, 15 working days, planned and partly published). Run it on a test site only.

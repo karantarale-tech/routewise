@@ -13,20 +13,26 @@ NOMINATIM = "https://nominatim.openstreetmap.org"
 ORS = "https://api.openrouteservice.org"
 AGENT = {"User-Agent": "RouteWise/1.0 (ERPNext routing app)"}
 TTL = 7 * 24 * 3600
+FAILURES = (requests.RequestException, KeyError, IndexError, ValueError, TypeError)
 
 
-def search(query, limit=5, country=None):
-	"""Return [{label, lat, lng}]. Results are cached for 7 days."""
+class GeocoderDown(Exception):
+	"""No address search service answered. Not the same as "this address does not exist"."""
+
+
+def search(query, limit=5, country=None, typing=False):
+	"""Return [{label, lat, lng}]. Answers are cached for 7 days. Raises GeocoderDown when no service answered."""
 	query = (query or "").strip()
 	if len(query) < 3:
 		return []
 	s = settings()
 	country = country or s.country_code
-	key = f"rw:geocode:{query.lower()}:{country or ''}:{limit}"
+	source = f"{s.geocoder or 'Automatic'}:{s.geocoder_url_override or ''}"
+	key = f"rw:geocode:{source}:{query.lower()}:{country or ''}:{limit}"
 	hit = frappe.cache.get_value(key)
 	if hit is not None:
 		return hit
-	results = _search_with_fallback(query, limit, country, s)
+	results = _search_with_fallback(query, limit, country, s, typing)
 	frappe.cache.set_value(key, results, expires_in_sec=TTL)
 	return results
 
@@ -36,14 +42,18 @@ def first_pin(query):
 	return found[0] if found else None
 
 
-def _search_with_fallback(query, limit, country, s):
-	order = _providers(s)
-	for name in order:
+def _search_with_fallback(query, limit, country, s, typing=False):
+	names = _providers(s)
+	if typing and not s.geocoder_url_override:
+		# The public Nominatim server does not allow search-as-you-type: keep it for one-off lookups
+		names = [n for n in names if n != "nominatim"] or ["photon"]
+	for name in names:
 		try:
 			return PROVIDERS[name](query, limit, country, s)
-		except requests.RequestException, KeyError, ValueError:
+		except FAILURES:
+			# an error answer (a dict, or HTML) is as useless as no answer: try the next service
 			continue
-	return []
+	raise GeocoderDown("No address search service answered.")
 
 
 def _providers(s):
