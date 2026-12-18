@@ -15,6 +15,18 @@ RETRY_STATUS = (429, 502, 503, 504)
 ATTEMPTS = 4
 
 
+# HeiGIT moved the public API to api.heigit.org. The old host answers 410 Gone since 2026-11-24.
+API_BASE = "https://api.heigit.org/openrouteservice"
+GEOCODE_BASE = "https://api.heigit.org/pelias/v1"
+OLD_HOSTS = ("https://api.openrouteservice.org", "http://api.openrouteservice.org")
+
+
+def public_base(url):
+	"""The address to call: the public API for an empty or old address, else your own server."""
+	url = (url or "").strip().rstrip("/")
+	return API_BASE if not url or url in OLD_HOSTS else url
+
+
 class OpenRouteService(RoadEngine):
 	name = "ors"
 	max_pairs = 2500  # free plan allows more, but blocks stay fast and under limits
@@ -22,13 +34,13 @@ class OpenRouteService(RoadEngine):
 	def __init__(
 		self,
 		api_key="",
-		base_url="https://api.openrouteservice.org",
+		base_url=API_BASE,
 		timeout=30,
 		session=None,
 		sleep=time.sleep,
 	):
 		self.key = api_key
-		self.base = base_url.rstrip("/")
+		self.base = public_base(base_url)
 		self.timeout = timeout
 		self.attempts = ATTEMPTS  # the setup page lowers it, so a test answers inside one web request
 		self.http = session or requests

@@ -7,10 +7,10 @@ import frappe
 import requests
 
 from routewise.roads.factory import settings
+from routewise.roads.openrouteservice import GEOCODE_BASE
 
 PHOTON = "https://photon.komoot.io"
 NOMINATIM = "https://nominatim.openstreetmap.org"
-ORS = "https://api.openrouteservice.org"
 AGENT = {"User-Agent": "RouteWise/1.0 (ERPNext routing app)"}
 TTL = 7 * 24 * 3600
 FAILURES = (requests.RequestException, KeyError, IndexError, ValueError, TypeError)
@@ -103,7 +103,7 @@ def _ors(query, limit, country, s):
 	params = {"api_key": key, "text": query, "size": limit}
 	if country:
 		params["boundary.country"] = country.upper()
-	data = requests.get(f"{ORS}/geocode/search", params=params, timeout=10).json()
+	data = requests.get(f"{GEOCODE_BASE}/search", params=params, timeout=10).json()
 	return [
 		{
 			"label": f["properties"]["label"],
