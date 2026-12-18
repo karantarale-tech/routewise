@@ -8,7 +8,7 @@ from frappe.utils import getdate
 
 from routewise.planning import week
 from routewise.planning.collect import PLANNABLE, STARTED, Collected, Collector, traffic_profile
-from routewise.planning.model import Problem
+from routewise.planning.model import NotPlanned, Problem
 from routewise.planning.units import auto_time_limit
 
 
@@ -32,13 +32,16 @@ class WeekCollected:
 		return out
 
 
-def collect_week(depot, dates, settings):
-	return WeekCollector(depot, dates, settings).run()
+def collect_week(depot, dates, settings, claimed=()):
+	return WeekCollector(depot, dates, settings, claimed).run()
 
 
 class WeekCollector:
-	def __init__(self, depot, dates, settings):
+	def __init__(self, depot, dates, settings, claimed=()):
+		"""`claimed` = plan names this run marked 'Planning'. Another run's 'Planning' day is left alone."""
 		self.depot, self.s = depot, settings
+		self.claimed = set(claimed)
+		self.open_plans = set()  # saved plans of these days that this run may change
 		self.dates = [getdate(d) for d in dates]
 		self.shared = ({}, [])
 		self.out = WeekCollected()
@@ -90,9 +93,11 @@ class WeekCollector:
 			plan = frappe.get_doc({"doctype": "Route Plan", "plan_date": date, "depot": self.depot})
 			plan.before_insert()  # style, weights and time limit from Settings
 			return plan
-		if frappe.db.get_value("Route Plan", name, "status") == "Published":
+		status = frappe.db.get_value("Route Plan", name, "status")
+		if status == "Published" or (status == "Planning" and name not in self.claimed):
 			self.fixed.add(offset)
 			return None
+		self.open_plans.add(name)
 		return frappe.get_doc("Route Plan", name)
 
 	# --- jobs ---
@@ -117,13 +122,14 @@ class WeekCollector:
 		return jobs
 
 	def _fixed(self, row):
-		"""Already on a published day, or started on a day that is not planned now."""
-		if not row.route_plan:
-			return row.status in STARTED
-		date = frappe.db.get_value("Route Plan", row.route_plan, "plan_date")
-		return date in {self.dates[o] for o in self.fixed} or (
-			row.status in STARTED and row.route_plan not in self.out.plans.values()
-		)
+		"""Started on a day that is not planned now, or on a plan this run may not change:
+		a published day, another run's day, another depot's plan or a day outside the week."""
+		planned_now = {n for n in self.out.plans.values() if n}
+		if row.status in STARTED:
+			return not row.route_plan or row.route_plan not in planned_now
+		if not row.route_plan or row.route_plan in self.open_plans:
+			return False
+		return bool(frappe.db.exists("Route Plan", row.route_plan))
 
 	def _job(self, doc, tech_ids, plans):
 		primary = self.collectors[self.out.offsets[0]]
@@ -136,6 +142,12 @@ class WeekCollector:
 			return None
 		job.days = self._days(doc, earliest)
 		job.locked_to = self._locked_to(doc, job, plans)
+		if doc.status in STARTED and not job.locked_to:
+			# Started with someone who does not work that day here: report it, never give it to another person.
+			note = f"{doc.status} with {doc.technician or 'nobody'}, who is not on this plan"
+			offset = plans.get(doc.route_plan, self._offset_of(earliest))
+			self.out.early.setdefault(offset, []).append(NotPlanned(doc.name, "ALREADY_STARTED", note))
+			return None
 		if job.locked_to:
 			job.days = (plans[doc.route_plan],)
 		return job

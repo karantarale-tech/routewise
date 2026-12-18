@@ -7,6 +7,7 @@ from frappe.model.document import Document
 
 from routewise.customers import notify as customer
 from routewise.planning import jobs, notify, weights
+from routewise.planning.collect import STARTED
 
 STYLE_FIELDS = ("w_driving", "w_important", "w_overtime", "w_even", "w_preferred")
 
@@ -62,16 +63,20 @@ class RoutePlan(Document):
 		)
 		frappe.db.set_value(
 			"Service Job",
-			mine,
+			{**mine, "status": ["not in", list(STARTED)]},
 			{"route_plan": None, "technician": None, "planned_start": None, "planned_end": None},
 			update_modified=False,
 		)
+		# Started or finished work keeps its technician and times. Only the link to the deleted plan goes.
+		frappe.db.set_value("Service Job", mine, "route_plan", None, update_modified=False)
 
 	@frappe.whitelist(methods=["POST"])
 	def plan_day(self, mode: str = "full"):
 		self.check_permission("write")
 		if mode not in jobs.MODES:
 			frappe.throw(_("Unknown planning mode"))
+		if jobs.recover_if_stuck(self.name):
+			self.reload()
 		if self.status == "Published" and mode == "full":
 			frappe.throw(_("This plan is published. Use Re-plan to keep your changes."))
 		if self.status == "Planning":
@@ -86,12 +91,18 @@ class RoutePlan(Document):
 	@frappe.whitelist(methods=["POST"])
 	def publish(self):
 		self.check_permission("write")
-		if self.status == "Planning":
+		jobs.recover_if_stuck(self.name)
+		# Lock the plan row: an edit or a plan run that starts now waits until the publish is done.
+		current = frappe.db.get_value(
+			"Route Plan", self.name, ["status", "revision"], as_dict=True, for_update=True
+		)
+		if current.status == "Planning":
 			frappe.throw(_("The plan is still being calculated. Try again in a moment."))
-		if self.status not in ("Planned", "Published"):
+		if current.status not in ("Planned", "Published"):
 			frappe.throw(_("Plan the day before you publish."))
 		published = self._publish_routes()
-		self.db_set("status", "Published")
+		# A new revision: an edit made from the page as it was before the publish is refused.
+		self.db_set({"status": "Published", "revision": (current.revision or 0) + 1})
 		users = [user for user in published if user]
 		for user in users:
 			frappe.publish_realtime(

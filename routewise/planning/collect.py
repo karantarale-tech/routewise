@@ -221,14 +221,14 @@ class Collector:
 		return jobs
 
 	def _belongs_here(self, row):
-		"""A job that Plan week put on another day's plan stays there."""
+		"""A job on another plan stays there: another day (Plan week) or another depot on the same day.
+
+		Only a link to a deleted plan sets a job free."""
 		if row.route_plan == self.plan.name:
 			return True
 		if row.status not in PLANNABLE:
 			return False
-		if not row.route_plan:
-			return True
-		return frappe.db.get_value("Route Plan", row.route_plan, "plan_date") == self.day
+		return not row.route_plan or not frappe.db.exists("Route Plan", row.route_plan)
 
 	def job(self, doc, tech_ids, day=None):
 		return self._job(doc, tech_ids, day)
@@ -243,6 +243,10 @@ class Collector:
 		if doc.window_from and doc.window_to:
 			window = (to_sec(doc.window_from), to_sec(doc.window_to))
 		frozen = doc.status in STARTED
+		if frozen and doc.technician not in tech_ids:
+			# The work started with someone who is not on this plan today. It must not move to another person.
+			self.out.early.append(NotPlanned(doc.name, "ALREADY_STARTED", self._started_note(doc)))
+			return None
 		locked = doc.technician if (doc.locked or frozen) and doc.technician in tech_ids else ""
 		return Job(
 			id=doc.name,
@@ -256,6 +260,11 @@ class Collector:
 			locked_to=locked,
 			due_boost=self._due_boost(doc, day or self.day),
 		)
+
+	def _started_note(self, doc):
+		if doc.technician:
+			return f"{doc.status} with {doc.technician}, who is not on this plan"
+		return f"{doc.status} without a technician"
 
 	def _due_boost(self, doc, day):
 		if not doc.due_date:
@@ -278,11 +287,16 @@ class Collector:
 		return W.clamp(Weights(p.w_driving, p.w_important, p.w_overtime, p.w_even, p.w_preferred))
 
 	def existing_routes(self):
-		"""Current stops of this plan: used to keep locked order and to warm-start Re-plan."""
+		"""Current stops of this plan: used to keep locked order and to warm-start Re-plan.
+
+		A stop whose job is not in the Problem any more (cancelled, lost its pin) is left out."""
+		known = {j.id for j in self.out.problem.jobs} if self.out.problem else None
 		locked, initial = {}, {}
 		for r in frappe.get_all("Technician Route", {"route_plan": self.plan.name}, pluck="name"):
 			route = frappe.get_doc("Technician Route", r)
-			jobs = [s for s in route.stops if s.stop_type == "Job"]
+			jobs = [
+				s for s in route.stops if s.stop_type == "Job" and (known is None or s.service_job in known)
+			]
 			initial[route.technician] = [s.service_job for s in jobs]
 			locked[route.technician] = [s.service_job for s in jobs if s.locked]
 		return locked, initial

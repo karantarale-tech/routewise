@@ -13,6 +13,8 @@ from routewise.planning.collect import STARTED
 from routewise.planning.colors import color_for
 from routewise.planning.units import hms, minutes
 
+KEEP_SNAPSHOTS = 50  # per plan: undo goes back this many steps
+
 
 def save_solution(
 	plan, collected, solution, road_source, action="Plan", only=None, summary="", snapshot=True
@@ -53,7 +55,22 @@ def create_snapshot(plan, action, summary=""):
 	)
 	snap.insert(ignore_permissions=True)
 	_move_cursor(plan, snap)
+	_prune_snapshots(plan.name)
 	return snap
+
+
+def _prune_snapshots(plan_name):
+	"""Keep the newest snapshots only. Each holds every route, so an old busy plan would grow without end."""
+	old = frappe.get_all(
+		"Route Plan Snapshot",
+		{"route_plan": plan_name},
+		pluck="name",
+		order_by="creation desc",
+		limit_start=KEEP_SNAPSHOTS,
+		limit_page_length=1000,
+	)
+	for name in old:
+		frappe.delete_doc("Route Plan Snapshot", name, force=True, ignore_permissions=True)
 
 
 def _route_doc(plan, collected, route, index, published, progress):
@@ -135,25 +152,27 @@ def _delete_routes(plan_name, only=None):
 
 
 def _update_jobs(plan, planned, not_planned, published):
+	"""Write the plan to the jobs. A started or finished job keeps its status and technician: the work happened."""
 	day = datetime.combine(getdate(plan.plan_date), time())
+	ids = list(planned) + [n.job_id for n in not_planned]
 	started = set(
 		frappe.get_all(
-			"Service Job",
-			{"name": ["in", list(planned) or [""]], "status": ["in", list(STARTED)]},
-			pluck="name",
+			"Service Job", {"name": ["in", ids or [""]], "status": ["in", list(STARTED)]}, pluck="name"
 		)
 	)
 	for job_id, (tech_id, stop) in planned.items():
 		values = {
-			"technician": tech_id,
 			"route_plan": plan.name,
 			"planned_start": day + _td(stop.start),
 			"planned_end": day + _td(stop.finish),
 		}
-		if job_id not in started:  # never turn a started or finished job back into 'planned'
+		if job_id not in started:
+			values["technician"] = tech_id
 			values["status"] = "Scheduled" if tech_id in published else "Planned"
 		frappe.db.set_value("Service Job", job_id, values, update_modified=False)
 	for n in not_planned:
+		if n.job_id in started:
+			continue
 		if frappe.db.get_value("Service Job", n.job_id, "route_plan") == plan.name:
 			values = {
 				"status": "Open",

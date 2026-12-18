@@ -48,10 +48,15 @@ def remove_jobs(plan_name, revision, jobs):
 
 
 def set_locked(plan_name, revision, jobs, locked):
+	"""Lock jobs where they are, or unlock them. The stops and the undo snapshot show the change."""
 	state = _open(plan_name, revision)
+	editor = Editor(state)
+	if not locked:
+		return editor.commit("Unlocked", True, unlock=jobs)
+	holder = {job: tech for tech, order in state.orders.items() for job in order}
 	for job_id in jobs:
-		frappe.db.set_value("Service Job", job_id, "locked", 1 if locked else 0, update_modified=False)
-	return Editor(state).commit("Locked" if locked else "Unlocked", True, only_stops=True)
+		editor.job(job_id).locked_to = holder.get(job_id, "")
+	return editor.commit("Locked", True, locked=jobs)
 
 
 def apply_orders(plan_name, revision, orders, not_planned, summary):
@@ -59,7 +64,7 @@ def apply_orders(plan_name, revision, orders, not_planned, summary):
 	state = _open(plan_name, revision)
 	editor = Editor(state)
 	for tech in state.problem.techs:
-		state.orders[tech.id] = list(orders.get(tech.id, []))
+		state.orders[tech.id] = state.known(orders.get(tech.id, []))
 	editor.removed = [NotPlanned(**n) for n in not_planned]
 	return editor.commit(summary, force=False)
 
@@ -73,7 +78,7 @@ def best_position(plan_name, job_id, technician=None):
 	inserter = Inserter(
 		state.problem, [time_route(state.problem, t, state.orders[t.id]) for t in state.problem.techs]
 	)
-	job = state.problem.job(job_id)
+	job = Editor(state).job(job_id)
 	ins, blocked = inserter.best(job, [technician] if technician else None)
 	if not ins:
 		return {"ok": False, "blocked": blocked}
@@ -100,6 +105,12 @@ class Editor:
 		self.removed = []
 		self.before = {t: list(o) for t, o in state.orders.items()}
 
+	def job(self, job_id):
+		"""The job in the Problem. A cancelled or finished-elsewhere job is not there and cannot be edited."""
+		if job_id not in {j.id for j in self.p.jobs}:
+			raise EditError(f"Job {job_id} can no longer be planned. Reload the plan.")
+		return self.p.job(job_id)
+
 	def remove(self, job_id, to_not_planned=False):
 		for order in self.state.orders.values():
 			if job_id in order:
@@ -108,7 +119,7 @@ class Editor:
 			self.removed.append(NotPlanned(job_id, "UNASSIGNED", "Removed by dispatcher"))
 
 	def place(self, job_id, tech_id, position):
-		job = self.p.job(job_id)
+		job = self.job(job_id)
 		job.allowed = None  # the rules check skills, hours and windows on commit
 		order = self.state.orders[tech_id]
 		if position < 0:
@@ -117,14 +128,19 @@ class Editor:
 			position = ins.position if ins else len(order)
 		order.insert(min(position, len(order)), job_id)
 
-	def commit(self, summary, force, locked=(), target=None, unlock=(), only_stops=False):
+	def commit(self, summary, force, locked=(), target=None, unlock=()):
+		"""`target` = the technician the `locked` jobs are locked to. None = each keeps its own (set by the caller)."""
 		for job_id in locked:
-			self.p.job(job_id).locked_to = target
+			if target:
+				self.job(job_id).locked_to = target
+		for job_id in unlock:
+			if job_id in {j.id for j in self.p.jobs}:
+				self.p.job(job_id).locked_to = ""
 		started = started_and_moved(self.before, self.state.orders)
 		if started:
 			return {"ok": False, "blocked": started}
 		stored = {j.id: j.locked_to for j in self.p.jobs}
-		routes = self._time_all(stored)
+		routes = self._time_all(stored, unlock)
 		blocked = self._blocked(routes, locked)
 		if blocked and not (force and is_manager()):
 			return {"ok": False, "blocked": blocked}
@@ -133,8 +149,9 @@ class Editor:
 		self._save_locks(locked, unlock, target)
 		return self._save(routes, summary, self._touched(routes, locked, unlock))
 
-	def _time_all(self, locked_to):
-		locked = {j for j, t in locked_to.items() if t} | {j for j in self._db_locked()}
+	def _time_all(self, locked_to, unlock=()):
+		# The database still holds the old lock flags here: they are written after the rules pass.
+		locked = ({j for j, t in locked_to.items() if t} | set(self._db_locked())) - set(unlock)
 		return [time_route(self.p, t, self.state.orders[t.id], locked) for t in self.p.techs]
 
 	def _db_locked(self):
@@ -238,7 +255,7 @@ def _restore(state, snap_name):
 	locked = {j for rows in data.values() for j, lk in rows if lk}
 	before = {t: list(order) for t, order in state.orders.items()}
 	for t in state.problem.techs:
-		state.orders[t.id] = [j for j, _ in data.get(t.id, [])]
+		state.orders[t.id] = state.known(j for j, _ in data.get(t.id, []))
 	started = started_and_moved(before, state.orders)
 	if started:
 		return {"ok": False, "blocked": started}

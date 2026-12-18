@@ -6,8 +6,9 @@ from unittest import mock
 import frappe
 from frappe.utils import add_days, nowdate
 
-from routewise.planning import auto
+from routewise.planning import auto, jobs
 from routewise.planning.collect import Collector
+from routewise.routewise.doctype.route_plan.route_plan import open_plan
 from routewise.tests.test_plan_flow import DAY, PlanFlowCase
 
 
@@ -59,11 +60,22 @@ class TestLeave(PlanFlowCase):
 		self.assertEqual(end, 13 * 3600)
 
 
+def claim_instead(name, mode="full", auto_publish=False):
+	"""Stands in for enqueue_plan: marks the plan as the real call does, without a worker."""
+	jobs.claim(name, f"rw_plan::{name}")
+
+
 class TestAutoPlan(PlanFlowCase):
-	def turn_on(self, time="00:00:00"):
+	def turn_on(self, time="00:00:00", publish=0):
 		frappe.db.set_single_value(
 			"RouteWise Settings",
-			{"setup_complete": 1, "auto_plan": 1, "auto_plan_time": time, "default_holiday_list": ""},
+			{
+				"setup_complete": 1,
+				"auto_plan": 1,
+				"auto_plan_time": time,
+				"default_holiday_list": "",
+				"auto_publish": publish,
+			},
 		)  # no holiday list: the test must not depend on tomorrow being a working day
 		frappe.cache.delete_value("document_cache::RouteWise Settings")
 		frappe.clear_document_cache("RouteWise Settings", "RouteWise Settings")
@@ -75,16 +87,18 @@ class TestAutoPlan(PlanFlowCase):
 
 	def test_plans_tomorrow_once_the_time_has_passed(self):
 		self.turn_on()
-		with mock.patch("routewise.planning.auto.jobs.plan_day") as plan_day:
+		with mock.patch.object(auto.jobs, "enqueue_plan", side_effect=claim_instead) as enqueue:
 			auto.auto_plan_tomorrow()
 			auto.auto_plan_tomorrow()  # the second run must not make a second plan
 		self.assertEqual(len(self.tomorrow_plans()), 1)
-		self.assertEqual(plan_day.call_args_list[0].args[1], "full")
+		ours = [c for c in enqueue.call_args_list if c.args[0] == self.tomorrow_plans()[0]]
+		self.assertEqual(len(ours), 1)
+		self.assertEqual(ours[0].args[1], "full")
 
 	def test_waits_for_the_set_time(self):
 		self.turn_on("23:59:59")
 		with (
-			mock.patch("routewise.planning.auto.jobs.plan_day"),
+			mock.patch.object(auto.jobs, "enqueue_plan", side_effect=claim_instead),
 			mock.patch(
 				"routewise.planning.auto.now_datetime",
 				return_value=frappe.utils.get_datetime(f"{nowdate()} 08:00:00"),
@@ -97,9 +111,9 @@ class TestAutoPlan(PlanFlowCase):
 		self.turn_on()
 		frappe.db.set_single_value("RouteWise Settings", "auto_plan", 0)
 		frappe.clear_document_cache("RouteWise Settings", "RouteWise Settings")
-		with mock.patch("routewise.planning.auto.jobs.plan_day") as plan_day:
+		with mock.patch.object(auto.jobs, "enqueue_plan", side_effect=claim_instead) as enqueue:
 			auto.auto_plan_tomorrow()
-		plan_day.assert_not_called()
+		enqueue.assert_not_called()
 
 	def test_skips_a_holiday(self):
 		self.turn_on()
@@ -113,6 +127,70 @@ class TestAutoPlan(PlanFlowCase):
 			}
 		).insert()
 		frappe.db.set_value("Depot", "Test Depot", "holiday_list", holiday.name)
-		with mock.patch("routewise.planning.auto.jobs.plan_day"):
+		with mock.patch.object(auto.jobs, "enqueue_plan", side_effect=claim_instead):
 			auto.auto_plan_tomorrow()
 		self.assertEqual(self.tomorrow_plans(), [])
+
+	def tomorrow_plan(self, status="Draft"):
+		name = open_plan(add_days(nowdate(), 1), "Test Depot")
+		frappe.db.set_value("Route Plan", name, "status", status)
+		return name
+
+	def enqueued_for(self, enqueue, name):
+		return [c for c in enqueue.call_args_list if c.args[0] == name]
+
+	def test_a_draft_plan_made_by_opening_the_day_is_still_planned(self):
+		self.turn_on()
+		name = self.tomorrow_plan()
+		with mock.patch.object(auto.jobs, "enqueue_plan", side_effect=claim_instead) as enqueue:
+			auto.auto_plan_tomorrow()
+		self.assertEqual(len(self.enqueued_for(enqueue, name)), 1)
+
+	def test_a_planned_day_is_left_alone(self):
+		self.turn_on()
+		name = self.tomorrow_plan("Planned")
+		with mock.patch.object(auto.jobs, "enqueue_plan", side_effect=claim_instead) as enqueue:
+			auto.auto_plan_tomorrow()
+		self.assertEqual(self.enqueued_for(enqueue, name), [])
+
+	def test_a_failed_plan_is_tried_again_after_an_hour(self):
+		self.turn_on()
+		name = self.tomorrow_plan("Failed")
+		frappe.db.set_value(
+			"Route Plan", name, "planning_started_on", frappe.utils.add_to_date(None, minutes=-10)
+		)
+		with mock.patch.object(auto.jobs, "enqueue_plan", side_effect=claim_instead) as enqueue:
+			auto.auto_plan_tomorrow()
+		self.assertEqual(self.enqueued_for(enqueue, name), [])
+		frappe.db.set_value(
+			"Route Plan", name, "planning_started_on", frappe.utils.add_to_date(None, hours=-2)
+		)
+		with mock.patch.object(auto.jobs, "enqueue_plan", side_effect=claim_instead) as enqueue:
+			auto.auto_plan_tomorrow()
+		self.assertEqual(len(self.enqueued_for(enqueue, name)), 1)
+
+	def test_auto_publish_is_passed_to_the_run_not_done_before_it(self):
+		self.turn_on(publish=1)
+		with mock.patch.object(auto.jobs, "enqueue_plan", side_effect=claim_instead) as enqueue:
+			auto.auto_plan_tomorrow()
+		name = self.tomorrow_plans()[0]
+		self.assertTrue(self.enqueued_for(enqueue, name)[0].kwargs["auto_publish"])
+		self.assertEqual(frappe.db.get_value("Route Plan", name, "status"), "Planning")
+
+	def test_one_depot_failing_does_not_stop_the_others(self):
+		self.turn_on()
+		depots = frappe.get_all("Depot", pluck="name")
+		with (
+			mock.patch.object(auto, "_skip", return_value=False),
+			mock.patch.object(auto, "_plan", side_effect=RuntimeError("boom")) as plan,
+			mock.patch.object(auto.frappe, "log_error") as log,
+		):
+			auto.auto_plan_tomorrow()
+		self.assertEqual(plan.call_count, len(depots))
+		self.assertEqual(log.call_count, len(depots))
+
+	def test_the_run_publishes_when_asked_and_only_after_planning(self):
+		plan = self.new_plan()
+		jobs.claim(plan.name, f"rw_plan::{plan.name}")
+		jobs.plan_day(plan.name, "full", auto_publish=True)
+		self.assertEqual(frappe.db.get_value("Route Plan", plan.name, "status"), "Published")

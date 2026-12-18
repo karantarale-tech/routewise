@@ -15,6 +15,35 @@ class ServiceJob(Document):
 		self._check_window()
 		self._fill_pin()
 
+	def on_update(self):
+		if self.status == "Cancelled" and self.has_value_changed("status"):
+			self._leave_plan()
+
+	def _leave_plan(self):
+		"""A cancelled job leaves its plan, and its stop leaves every route.
+
+		On a published route the technician would otherwise drive to a visit that is off. The route is marked
+		changed, so dispatch sees that its times are from before, and the technician's app reloads."""
+		plan = self.route_plan
+		if not plan:
+			return
+		for name in frappe.get_all("Technician Route", {"route_plan": plan}, pluck="name"):
+			route = frappe.get_doc("Technician Route", name)
+			if route.status == "Published" and any(r.service_job == self.name for r in route.stops):
+				route.changed_after_publish = 1
+				if route.user:
+					frappe.publish_realtime(
+						"routewise_route_changed", {"plan": plan}, user=route.user, after_commit=True
+					)
+			_drop_stop(route, self.name)
+		frappe.db.delete("Route Plan Not Planned", {"parent": plan, "service_job": self.name})
+		self.db_set(
+			{"route_plan": None, "technician": None, "planned_start": None, "planned_end": None, "locked": 0}
+		)
+		# Pages that show the plan must reload before their next edit.
+		revision = frappe.db.get_value("Route Plan", plan, "revision", for_update=True) or 0
+		frappe.db.set_value("Route Plan", plan, "revision", revision + 1, update_modified=False)
+
 	def _apply_job_type(self):
 		"""Copy defaults from the job type when the job has none of its own."""
 		if not self.job_type:
@@ -48,3 +77,18 @@ class ServiceJob(Document):
 			and frappe.db.get_single_value("RouteWise Settings", "setup_complete")
 		):
 			queue_lookup(self.address)
+
+
+def _drop_stop(route, job):
+	"""Take the job's stop off the route. The next leg loses its road line: it now starts somewhere else."""
+	at = next((i for i, r in enumerate(route.stops) if r.service_job == job), None)
+	if at is None:
+		return
+	if at + 1 < len(route.stops):
+		route.stops[at + 1].leg_shape = route.stops[at + 1].leg_steps = None
+	keep = [r for r in route.stops if r.service_job != job]
+	for i, row in enumerate(keep, 1):
+		row.seq = i
+	route.set("stops", keep)
+	route.job_count = sum(1 for r in keep if r.stop_type == "Job")
+	route.save(ignore_permissions=True)

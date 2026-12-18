@@ -49,18 +49,25 @@ class OrToolsSolver:
 
 	# --- model ---
 	def _add_costs_and_time(self):
+		"""One time callback per kind of vehicle, one cost callback per kind and person-day.
+
+		Each callback holds a full matrix, so a callback per vehicle would use memory for nothing."""
 		w = self.p.weights
 		ix = np.array(self.locs)
-		groups, evaluators = {}, []
+		service = np.array(self.service)[:, None]
+		travel, transit, costs, evaluators = {}, {}, {}, []
+		by_person = any(j.preferred for j in self.jobs)  # else the cost does not depend on who drives
 		for v, tech in enumerate(self.p.techs):
 			key = (tech.profile, tech.speed_factor, self.p.traffic_factor(tech))
-			if key not in groups:
-				groups[key] = self._travel_matrix(tech, ix)
-			travel = groups[key]
-			transit = travel + np.array(self.service)[:, None]
-			evaluators.append(self.routing.RegisterTransitMatrix(transit.tolist()))
-			cost = self._cost_matrix(v, tech, travel, w)
-			self.routing.SetArcCostEvaluatorOfVehicle(self.routing.RegisterTransitMatrix(cost.tolist()), v)
+			if key not in travel:
+				travel[key] = self._travel_matrix(tech, ix)
+				transit[key] = self.routing.RegisterTransitMatrix((travel[key] + service).tolist())
+			evaluators.append(transit[key])
+			cost_key = (key, tech.person if by_person else "", tech.day)
+			if cost_key not in costs:
+				cost = self._cost_matrix(tech, travel[key], w)
+				costs[cost_key] = self.routing.RegisterTransitMatrix(cost.tolist())
+			self.routing.SetArcCostEvaluatorOfVehicle(costs[cost_key], v)
 		self.routing.AddDimensionWithVehicleTransits(evaluators, DAY, DAY, False, "Time")
 		self.time = self.routing.GetDimensionOrDie("Time")
 
@@ -69,7 +76,7 @@ class OrToolsSolver:
 		m = np.minimum(np.array(sec, dtype=np.int64), UNREACHABLE)
 		return (m[np.ix_(ix, ix)] * tech.speed_factor * self.p.traffic_factor(tech)).astype(np.int64)
 
-	def _cost_matrix(self, v, tech, travel, w):
+	def _cost_matrix(self, tech, travel, w):
 		cost = (travel * w.driving).astype(np.int64)
 		extra = np.zeros(len(self.locs), dtype=np.int64)
 		for i, job in enumerate(self.jobs):

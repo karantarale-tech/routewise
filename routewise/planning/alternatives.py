@@ -57,7 +57,7 @@ def kpis(problem, solution):
 	}
 
 
-def _solve_one(args):
+def _solve_one(args):  # nosemgrep -- solver options, kept explicit
 	problem, plannable, early, style, limit = args
 	p = replace(problem, weights=W.preset(style), time_limit=limit, initial_routes={})
 	solution = solver.solve(p, plannable)

@@ -20,21 +20,29 @@ class PlanState:
 		self.problem = self.got.problem
 		self.road_source = fetch_matrices(self.got, self.settings)
 		self.plannable, self.early = checks.filter_jobs(self.problem)
-		self.orders = {t.id: list(self.problem.initial_routes.get(t.id, [])) for t in self.problem.techs}
+		self.orders = {
+			t.id: self.known(self.problem.initial_routes.get(t.id, [])) for t in self.problem.techs
+		}
+
+	def known(self, job_ids):
+		"""Only jobs the Problem holds. A cancelled job may still sit on a stored route or snapshot."""
+		ids = {j.id for j in self.problem.jobs}
+		return [j for j in job_ids if j in ids]
 
 	def known_not_planned(self, exclude=()):
 		"""Reasons already stored on the plan, minus jobs now placed or collected as 'early'."""
+		early = {n.job_id for n in self.got.early}
 		return [
 			NotPlanned(
 				r.service_job,
 				r.reason,
 				r.detail or "",
 				r.hint_technician or "",
-				r.hint_position or -1,
+				-1 if r.hint_position is None else r.hint_position,
 				(r.hint_extra_min or 0) * 60,
 			)
 			for r in self.plan.not_planned
-			if r.reason != "NO_PIN" and r.service_job not in exclude
+			if r.reason != "NO_PIN" and r.service_job not in exclude and r.service_job not in early
 		]
 
 
