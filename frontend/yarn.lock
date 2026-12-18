@@ -2873,10 +2873,10 @@ vis-data@^7.1.9:
   resolved "https://registry.yarnpkg.com/vis-data/-/vis-data-7.1.10.tgz#70970baf2e0c219565673b1e322eb1b7293b807e"
   integrity sha512-23juM9tdCaHTX5vyIQ7XBzsfZU0Hny+gSTwniLrfFcmw9DOm7pi3+h9iEBsoZMp5rX6KNqWwc1MF0fkAmWVuoQ==
 
-vis-timeline@^7.7.3:
-  version "7.7.4"
-  resolved "https://registry.yarnpkg.com/vis-timeline/-/vis-timeline-7.7.4.tgz#2fba6dddac0b16f769b616ab377703866a2befa9"
-  integrity sha512-JkL1Qf2lkXze7M+NjbUmGrlJtYqCKoP49PQ0GOPIayjj/sXNpTNuIPHkJASZu1SH6XlRBYfU0hev5rRsSErHOQ==
+vis-timeline@^8.6.0:
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/vis-timeline/-/vis-timeline-8.6.0.tgz#abf5bc7da4f2a460c9b5fd6fc20d9022c50880c5"
+  integrity sha512-31+6wM0JgSbuFzbEKIp+c99vMcQIotiJt4gowEJYIInjSCroBqt4666k8GvZbIEZuO/HFd8uAa/mhQQn0SV1bA==
 
 vite@^5.4.10:
   version "5.4.21"
