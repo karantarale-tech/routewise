@@ -32,6 +32,16 @@ export default defineConfig(async () => {
 			outDir: "../routewise/public/frontend",
 			emptyOutDir: true,
 			target: "es2020",
+			rollupOptions: {
+				output: {
+					// Many nginx setups have no MIME type for .mjs and serve it as octet-stream.
+					// A browser refuses that as a worker, so the map draws no tiles. Ship .js.
+					assetFileNames: (asset) =>
+						(asset.names?.[0] ?? asset.name ?? "").endsWith(".mjs")
+							? "assets/[name]-[hash].js"
+							: "assets/[name]-[hash][extname]",
+				},
+			},
 		},
 		resolve: {
 			alias: {
