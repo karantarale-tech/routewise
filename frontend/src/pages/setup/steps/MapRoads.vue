@@ -517,7 +517,7 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 				<label
 					v-for="m in ['Positron', 'Liberty', 'Bright']"
 					:key="m"
-					class="cursor-pointer rounded-4 border p-2 text-center text-sm"
+					class="relative cursor-pointer rounded-4 border p-2 text-center text-sm"
 					:class="
 						form.map_style === m
 							? 'border-rw-accent bg-rw-blue-soft'
