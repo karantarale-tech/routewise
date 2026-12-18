@@ -7,6 +7,7 @@ app_publisher = "Karan"
 app_description = "Technician routing and scheduling for ERPNext"
 app_email = "karantarale.01@gmail.com"
 app_license = "agpl-3.0"
+app_logo_url = "/assets/routewise/images/logo.svg"
 
 required_apps = ["frappe", "erpnext"]
 
@@ -54,7 +55,7 @@ website_route_rules = [
 add_to_apps_screen = [
 	{
 		"name": "routewise",
-		"logo": "/assets/routewise/frontend/icon.svg",
+		"logo": "/assets/routewise/images/logo.svg",
 		"title": "RouteWise",
 		"route": "/routewise",
 		"has_permission": "routewise.permissions.check_app_permission",
