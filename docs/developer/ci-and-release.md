@@ -79,3 +79,5 @@ Both workflows use the token of a GitHub App, so their pushes and pull requests 
 | `RELEASE_APP_PRIVATE_KEY` | Secret | A private key of the release app |
 
 Install the release app on the repository with **Contents** and **Pull requests** read and write.
+
+The workflows work with a release app of any name. The tag, the GitHub release and the merge-back commit show the name of your app, for example `your-release-bot[bot]`. A fork or another owner makes their own app and sets the same two values on their repository.

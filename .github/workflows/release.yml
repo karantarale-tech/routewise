@@ -57,9 +57,12 @@ jobs:
         if: steps.release.outputs.released == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
         run: |
-          git config user.name "routewise-release[bot]"
-          git config user.email "routewise-release[bot]@users.noreply.github.com"
+          # The commit is made by your release app, whatever its name is.
+          bot_id=$(gh api "/users/${APP_SLUG}[bot]" --jq .id)
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
           git fetch origin develop version-16
           git checkout -B develop origin/develop
           if git merge --no-ff origin/version-16 -m "chore: merge version-16 into develop [skip ci]" \
