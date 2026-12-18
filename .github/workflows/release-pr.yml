@@ -1,0 +1,61 @@
+# Keeps one pull request open from develop to version-16, with the list of changes.
+# It uses the token of the release app, so CI runs on that pull request.
+name: Release pull request
+
+on:
+  push:
+    branches: [develop]
+
+concurrency:
+  group: release-pr
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  release-pr:
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get a token of the release app
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          HEAD: develop
+          BASE: version-16
+        run: |
+          git fetch origin "$BASE"
+          range="origin/$BASE..origin/$HEAD"
+          count=$(git rev-list --no-merges --count "$range")
+          [ "$count" -eq 0 ] && { echo "No new commits."; exit 0; }
+
+          # Count the commit types: feat, fix, docs ...
+          summary=$(git log --no-merges --format='%s' "$range" \
+            | grep -oE '^[a-z]+(\([^)]*\))?!?:' \
+            | sed -E 's/(\(.*\))?!?:$//' \
+            | sort | uniq -c | sort -rn \
+            | awk '{printf "%s %s, ", $1, $2}' | sed 's/, $//')
+          typed=$(git log --no-merges --format='%s' "$range" | grep -cE '^[a-z]+(\([^)]*\))?!?:' || true)
+          other=$((count - typed))
+          [ "$other" -gt 0 ] && summary="${summary:+$summary, }$other other"
+
+          title="$BASE release: $summary"
+          body=$(printf '## Changes\n\n'; git log --no-merges --reverse --format='- %s (%h)' "$range")
+
+          pr=$(gh pr list --head "$HEAD" --base "$BASE" --state open --json number -q '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body "$body"
+          else
+            gh pr create --head "$HEAD" --base "$BASE" --title "$title" --body "$body"
+          fi
