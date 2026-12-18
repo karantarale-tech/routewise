@@ -104,13 +104,16 @@ See [Install RouteWise](docs/wiki/routewise-install.md) for production, upgrade,
 
 ## User guide
 
-- [Overview](docs/wiki/routewise-overview.md) and [Guided Setup](docs/wiki/routewise-guided-setup.md)
-- [Dispatch](docs/wiki/routewise-dispatch.md) and [Daily Workflow of a Dispatcher](docs/wiki/routewise-dispatcher-daily-workflow.md)
-- [Jobs](docs/wiki/routewise-jobs.md), [Technicians](docs/wiki/routewise-technicians.md) and [Planning Rules](docs/wiki/routewise-planning-rules.md)
-- [Technician App](docs/wiki/routewise-technician-app.md) and [Customer Updates](docs/wiki/routewise-customer-updates.md)
-- [Settings](docs/wiki/routewise-settings.md), [Roads and Maps](docs/wiki/routewise-roads-and-maps.md), [Automation](docs/wiki/routewise-automation.md) and [Insights](docs/wiki/routewise-insights.md)
-- [Roles and Permissions](docs/wiki/routewise-roles-and-permissions.md), [Security and Privacy](docs/wiki/routewise-security-and-privacy.md) and [Glossary](docs/wiki/routewise-glossary.md)
-- [Terms of Service](docs/wiki/routewise-terms-of-service.md) and [Privacy Policy](docs/wiki/routewise-privacy-policy.md)
+- [Overview](docs/wiki/routewise-overview.md)
+- **Get Started:** [Install RouteWise](docs/wiki/routewise-install.md) and [Guided Setup](docs/wiki/routewise-guided-setup.md)
+- **Daily Use**
+  - Dispatching: [Dispatcher Daily Workflow](docs/wiki/routewise-dispatcher-daily-workflow.md), [Dispatch](docs/wiki/routewise-dispatch.md), [Jobs](docs/wiki/routewise-jobs.md) and [Insights](docs/wiki/routewise-insights.md)
+  - In the Field: [Technician App](docs/wiki/routewise-technician-app.md) and [Customer Updates](docs/wiki/routewise-customer-updates.md)
+- **Administration**
+  - Setup: [Settings](docs/wiki/routewise-settings.md), [Technicians](docs/wiki/routewise-technicians.md), [Roads and Maps](docs/wiki/routewise-roads-and-maps.md) and [Automation](docs/wiki/routewise-automation.md)
+  - Access and Security: [Roles and Permissions](docs/wiki/routewise-roles-and-permissions.md) and [Security and Privacy](docs/wiki/routewise-security-and-privacy.md)
+- **Reference:** [Planning Rules](docs/wiki/routewise-planning-rules.md), [Troubleshooting](docs/wiki/routewise-troubleshooting.md) and [Glossary](docs/wiki/routewise-glossary.md)
+- **Legal:** [Terms of Service](docs/wiki/routewise-terms-of-service.md) and [Privacy Policy](docs/wiki/routewise-privacy-policy.md)
 
 ## Develop
 

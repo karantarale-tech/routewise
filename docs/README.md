@@ -2,7 +2,7 @@
 
 The documentation has two parts:
 
-- The user documentation is in [wiki/](wiki/routewise-overview.md). A Frappe Wiki space shows these pages with Git Sync. The file [wiki/.wiki.json](wiki/.wiki.json) sets their order.
+- The user documentation is in [wiki/](wiki/routewise-overview.md). A Frappe Wiki space shows these pages with Git Sync. The file [wiki/.wiki.json](wiki/.wiki.json) sets their order and groups them in the sidebar, two levels deep. The files stay in one folder, so links to them do not change.
 - The developer documentation is in [developer/](developer/README.md).
 
 ## User Documentation
@@ -17,16 +17,25 @@ The documentation has two parts:
 
 ### Daily Use
 
+#### Dispatching
+
 | Page | Subject |
 |---|---|
 | [Dispatcher Daily Workflow](wiki/routewise-dispatcher-daily-workflow.md) | The tasks of a dispatcher, from before the day to after the day |
 | [Dispatch](wiki/routewise-dispatch.md) | The Dispatch screen: plan, change, compare, publish |
 | [Jobs](wiki/routewise-jobs.md) | Service Jobs, Sales Orders, import, map pins |
-| [Technician App](wiki/routewise-technician-app.md) | The phone app for technicians |
-| [Customer Updates](wiki/routewise-customer-updates.md) | Visit messages and the tracking page |
 | [Insights](wiki/routewise-insights.md) | Planned against done |
 
+#### In the Field
+
+| Page | Subject |
+|---|---|
+| [Technician App](wiki/routewise-technician-app.md) | The phone app for technicians |
+| [Customer Updates](wiki/routewise-customer-updates.md) | Visit messages and the tracking page |
+
 ### Administration
+
+#### Setup
 
 | Page | Subject |
 |---|---|
@@ -34,6 +43,11 @@ The documentation has two parts:
 | [Technicians](wiki/routewise-technicians.md) | Technicians, hours, vehicles, time off, logins |
 | [Roads and Maps](wiki/routewise-roads-and-maps.md) | Road services, self-hosting, Google, map, address search, traffic |
 | [Automation](wiki/routewise-automation.md) | Automatic plan and the scheduled jobs |
+
+#### Access and Security
+
+| Page | Subject |
+|---|---|
 | [Roles and Permissions](wiki/routewise-roles-and-permissions.md) | Roles and rights |
 | [Security and Privacy](wiki/routewise-security-and-privacy.md) | Data sent to outside services, keys, public data |
 
