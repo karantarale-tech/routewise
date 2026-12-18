@@ -120,7 +120,7 @@ jobs:
           cd "$GITHUB_WORKSPACE/frontend"
           yarn install --frozen-lockfile
           npx playwright install --with-deps chromium
-          npx playwright test e2e/pages.spec.js --reporter=list || { tail -50 /tmp/serve.log; exit 1; }
+          npx playwright test e2e/pages.spec.js --reporter=list --timeout=45000 --max-failures=3 || { tail -50 /tmp/serve.log; exit 1; }
         env:
           RW_E2E_USER: Administrator
           RW_E2E_PASSWORD: admin

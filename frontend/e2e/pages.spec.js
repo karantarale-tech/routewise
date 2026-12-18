@@ -59,8 +59,9 @@ test.describe("Pages open without script errors", () => {
 			await expect(page.getByText("RouteWise", { exact: true }).first()).toBeVisible();
 			// The map starts its worker when the style loads. A broken worker fails here, not in the build.
 			if (map) await expect(page.locator("canvas.maplibregl-canvas").first()).toBeVisible();
-			await page.waitForLoadState("networkidle");
-			await page.waitForTimeout(2500);
+			// Not "networkidle": a page keeps polling, so the network is never idle. Wait a fixed time instead.
+			await page.waitForLoadState("load");
+			await page.waitForTimeout(4000);
 
 			expect(errors, `errors on ${path}`).toEqual([]);
 		});
