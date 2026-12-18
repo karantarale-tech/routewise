@@ -15,6 +15,9 @@ updates:
       # frappe-ui needs Tailwind CSS 3 (its peer range is >=3.4.2 <4). Minor and patch updates are fine.
       - dependency-name: tailwindcss
         update-types: ["version-update:semver-major"]
+      # vis-timeline 8 stops the Dispatch page: "Cannot convert a Symbol value to a string" in its bundled core-js.
+      - dependency-name: vis-timeline
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop
