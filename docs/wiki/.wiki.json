@@ -1,41 +1,75 @@
 {
   "sidebar": [
+    "routewise-overview.md",
     {
-      "Get Started": [
-        "routewise-overview.md",
+      "label": "Get Started",
+      "slug": "get-started",
+      "items": [
         "routewise-install.md",
         "routewise-guided-setup.md"
       ]
     },
     {
-      "Daily Use": [
-        "routewise-dispatcher-daily-workflow.md",
-        "routewise-dispatch.md",
-        "routewise-jobs.md",
-        "routewise-technician-app.md",
-        "routewise-customer-updates.md",
-        "routewise-insights.md"
+      "label": "Daily Use",
+      "slug": "daily-use",
+      "items": [
+        {
+          "label": "Dispatching",
+          "slug": "dispatching",
+          "items": [
+            "routewise-dispatcher-daily-workflow.md",
+            "routewise-dispatch.md",
+            "routewise-jobs.md",
+            "routewise-insights.md"
+          ]
+        },
+        {
+          "label": "In the Field",
+          "slug": "in-the-field",
+          "items": [
+            "routewise-technician-app.md",
+            "routewise-customer-updates.md"
+          ]
+        }
       ]
     },
     {
-      "Administration": [
-        "routewise-settings.md",
-        "routewise-technicians.md",
-        "routewise-roads-and-maps.md",
-        "routewise-automation.md",
-        "routewise-roles-and-permissions.md",
-        "routewise-security-and-privacy.md"
+      "label": "Administration",
+      "slug": "administration",
+      "items": [
+        {
+          "label": "Setup",
+          "slug": "setup",
+          "items": [
+            "routewise-settings.md",
+            "routewise-technicians.md",
+            "routewise-roads-and-maps.md",
+            "routewise-automation.md"
+          ]
+        },
+        {
+          "label": "Access and Security",
+          "slug": "access-and-security",
+          "items": [
+            "routewise-roles-and-permissions.md",
+            "routewise-security-and-privacy.md"
+          ]
+        }
       ]
     },
     {
-      "Reference": [
+      "label": "Reference",
+      "slug": "reference",
+      "items": [
         "routewise-planning-rules.md",
         "routewise-troubleshooting.md",
         "routewise-glossary.md"
       ]
     },
     {
-      "Legal": [
+      "label": "Legal",
+      "slug": "legal",
+      "items": [
         "routewise-terms-of-service.md",
         "routewise-privacy-policy.md"
       ]
