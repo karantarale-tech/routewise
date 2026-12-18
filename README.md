@@ -23,7 +23,7 @@ RouteWise plans the daily routes of field technicians in ERPNext. It gives each 
 ## Install
 
 ```
-bench get-app <repository-url> --branch version-16
+bench get-app https://github.com/karantarale-tech/routewise --branch version-16
 bench --site <site> install-app routewise
 bench build --app routewise
 ```
@@ -44,6 +44,13 @@ See [Install RouteWise](docs/wiki/routewise-install.md) for production, upgrade,
 - Testing, including the browser tests with three logins (manager, dispatcher, technician) and `RW_E2E_RESOLVE`: [docs/testing.md](docs/testing.md).
 - All pages: [docs/README.md](docs/README.md).
 - Changes: [CHANGELOG.md](CHANGELOG.md).
+- [Terms of Service](docs/wiki/routewise-terms-of-service.md) and [Privacy Policy](docs/wiki/routewise-privacy-policy.md). RouteWise runs on your own site and sends no data to the publisher.
+
+## Support and Contributing
+
+- Questions and bugs: [GitHub issues](https://github.com/karantarale-tech/routewise/issues).
+- Security problems: report privately, as [SECURITY.md](SECURITY.md) tells you.
+- Changes to the code: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
@@ -52,3 +59,5 @@ Copyright (C) 2026 Karan.
 RouteWise is free software under the GNU Affero General Public License, version 3 (AGPL-3.0). See [license.txt](license.txt).
 
 If you change RouteWise and let people use it over a network, you must give those users the source code of your changed version.
+
+This project is not affiliated with or endorsed by Frappe Technologies, Google, HERE or OpenRouteService.
