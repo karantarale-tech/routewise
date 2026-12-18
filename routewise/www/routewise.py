@@ -25,7 +25,7 @@ def get_context(context):
 	return context
 
 
-@frappe.whitelist(methods=["POST"], allow_guest=True)
+@frappe.whitelist(methods=["POST"], allow_guest=True)  # nosemgrep -- works in developer mode only
 def get_context_for_dev():
 	if not frappe.conf.developer_mode:
 		frappe.throw(frappe._("This method is only meant for developer mode"))
@@ -38,6 +38,7 @@ def get_boot():
 	return frappe._dict(
 		{
 			"site_name": frappe.local.site,
+			"dev_server": bool(frappe.local.dev_server),
 			"user": frappe.session.user,
 			"user_fullname": frappe.utils.get_fullname(),
 			"roles": roles,

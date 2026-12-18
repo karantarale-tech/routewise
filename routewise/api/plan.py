@@ -42,9 +42,19 @@ def set_style(plan: str, style: str, weights: dict | None = None):
 	if style == "Custom" and weights:
 		for key, value in frappe.parse_json(weights).items():
 			if key in ("w_driving", "w_important", "w_overtime", "w_even", "w_preferred"):
-				doc.set(key, float(value))
+				doc.set(key, _weight(key, value))
 	doc.save()
 	return {"planning_style": doc.planning_style}
+
+
+def _weight(key, value):
+	try:
+		return float(value)
+	except TypeError, ValueError:
+		frappe.throw(
+			frappe._("The weight {0} must be a number, not {1}.").format(key, value),
+			title=frappe._("Invalid weight"),
+		)
 
 
 @frappe.whitelist(methods=["POST"])

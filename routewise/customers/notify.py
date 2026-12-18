@@ -37,8 +37,11 @@ def job_done(job_name):
 
 
 def send_sms(phone, text):
-	"""Runs in a worker: the gateway call can be slow."""
-	from frappe.core.doctype.sms_settings.sms_settings import send_sms as gateway
+	"""Runs in a worker: the gateway call can be slow.
+
+	The public send_sms allows only System Managers and the roles in SMS Settings. This message is sent by RouteWise
+	itself after a permitted action of a dispatcher or technician, so it skips that per-user check."""
+	from frappe.core.doctype.sms_settings.sms_settings import _send_sms as gateway
 
 	gateway([phone], text, success_msg=False)
 

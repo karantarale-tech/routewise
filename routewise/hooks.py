@@ -11,9 +11,9 @@ app_license = "agpl-3.0"
 required_apps = ["frappe", "erpnext"]
 
 after_install = "routewise.install.after_install"
+before_uninstall = "routewise.install.before_uninstall"
 after_migrate = [
 	"routewise.install.ensure_settings",
-	"routewise.install.ensure_permissions",
 	"routewise.install.ensure_indexes",
 ]
 

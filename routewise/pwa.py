@@ -3,7 +3,7 @@
 
 """Serve the PWA service worker from /routewise/sw.js so its scope covers /routewise/."""
 
-import os
+from pathlib import Path
 
 import frappe
 from frappe.website.page_renderers.base_renderer import BaseRenderer
@@ -18,7 +18,9 @@ class ServiceWorkerRenderer(BaseRenderer):
 		return frappe.local.request.path.strip("/") == SW_PATH
 
 	def render(self):
-		file = frappe.get_app_path("routewise", "public", "frontend", "sw.js")
-		body = open(file, "rb").read() if os.path.exists(file) else b""
+		file = Path(
+			frappe.get_app_path("routewise", "public", "frontend", "sw.js")
+		)  # fixed path, no user input
+		body = file.read_bytes() if file.exists() else b""
 		headers = {"Service-Worker-Allowed": "/routewise/", "Cache-Control": "no-cache"}
 		return Response(body, content_type="application/javascript", headers=headers)

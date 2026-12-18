@@ -9,6 +9,16 @@ from frappe.model.document import Document
 class RouteWiseSettings(Document):
 	def validate(self):
 		self._map_key_must_not_be_a_server_key()
+		self._forget_the_old_engine_address()
+
+	def _forget_the_old_engine_address(self):
+		"""A server address belongs to one engine. Kept after a switch, it would get the new engine's key."""
+		before = self.get_doc_before_save()
+		switched = before and before.road_engine != self.road_engine
+		if self.road_engine in ("Google Maps", "Estimates only") or (
+			switched and before.engine_url == self.engine_url
+		):
+			self.engine_url = ""
 
 	def _map_key_must_not_be_a_server_key(self):
 		"""The map key is sent to every browser. A key that also pays for routing must never go there."""

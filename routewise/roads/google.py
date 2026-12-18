@@ -39,6 +39,7 @@ class GoogleClient:
 		self.key = api_key
 		self.base = (base or BASE).rstrip("/")
 		self.timeout = timeout
+		self.attempts = ATTEMPTS  # the setup page lowers it, so a test answers inside one web request
 		self.http = session or requests
 		self.meter = meter
 		self._sleep = sleep
@@ -49,17 +50,17 @@ class GoogleClient:
 		if elements and self.meter:
 			self.meter.take(elements)
 		headers = {"X-Goog-Api-Key": self.key, "X-Goog-FieldMask": fields, "Content-Type": "application/json"}
-		for attempt in range(ATTEMPTS):
+		for attempt in range(self.attempts):
 			try:
 				resp = self.http.post(self.base + path, json=body, headers=headers, timeout=self.timeout)
 			except requests.RequestException as err:
-				if attempt == ATTEMPTS - 1:
+				if attempt == self.attempts - 1:
 					raise RoadError(f"Google unreachable: {err}") from err
 				self._sleep(5 * 2**attempt)
 				continue
 			if resp.status_code == 200:
 				return resp.json()
-			if resp.status_code in RETRY_STATUS and attempt < ATTEMPTS - 1:
+			if resp.status_code in RETRY_STATUS and attempt < self.attempts - 1:
 				self._sleep(5 * 2**attempt)
 				continue
 			raise _failure(resp)
@@ -104,7 +105,9 @@ class GoogleRoutes(RoadEngine):
 				url, params={"points": f"{point[0]},{point[1]}", "key": self.client.key}, timeout=self.timeout
 			)
 		except requests.RequestException as err:
-			raise RoadError(f"Google unreachable: {err}") from err
+			raise RoadError(
+				f"Google unreachable ({type(err).__name__})."
+			) from err  # the key is in the address
 		if resp.status_code != 200:
 			raise _failure(resp)
 		found = resp.json().get("snappedPoints") or []

@@ -17,6 +17,7 @@ from routewise.customers import notify as customer
 LATE_CHOICES_MAX = 240
 POSITION_TTL = 900  # a position older than 15 minutes is not shown
 STATUS_ORDER = ["On the way", "Arrived", "Done", "Could not do"]
+FINAL = ("Done", "Could not do")
 JOB_STATUS = {
 	"On the way": "On the way",
 	"Arrived": "In progress",
@@ -61,15 +62,24 @@ def get_my_route(date: str | None = None):
 
 
 @frappe.whitelist(methods=["POST"])
-def update_stop_status(route: str, seq: int, status: str, at: str | None = None, note: str = ""):
+def update_stop_status(
+	route: str | None = None,
+	seq: int | None = None,
+	status: str = "",
+	at: str | None = None,
+	note: str = "",
+	job: str | None = None,
+):
 	"""Set a stop's status. Safe to call twice (the app may retry after losing signal)."""
-	doc = _own_route(route)
-	stop = _job_stop(doc, seq)
+	doc, stop = _own_stop(route, seq, job)
 	if status not in STATUS_ORDER:
 		frappe.throw(_("Unknown stop or status."))
 	when = _when(at)
 	if stop.done_status == status:
 		return {"ok": True, "repeat": True}
+	if not _moves_forward(stop.done_status, status):
+		# A stop never goes back, so a customer gets each message once and a finished job stays finished
+		return {"ok": True, "ignored": True, "status": stop.done_status}
 	_apply_status(stop, status, when, note)
 	doc.save(ignore_permissions=True)
 	frappe.db.set_value(
@@ -90,10 +100,18 @@ def update_stop_status(route: str, seq: int, status: str, at: str | None = None,
 
 
 @frappe.whitelist(methods=["POST"])
-def add_proof(route: str, seq: int, kind: str, data: str, key: str, signed_by: str = ""):
+def add_proof(
+	route: str | None = None,
+	seq: int | None = None,
+	kind: str = "",
+	data: str = "",
+	key: str = "",
+	signed_by: str = "",
+	job: str | None = None,
+):
 	"""Attach a photo or the customer's signature to the stop's job. Safe to call twice with the same key."""
-	doc = _own_route(route)
-	return proof.save(_job_stop(doc, seq).service_job, kind, data, key, signed_by)
+	_doc, stop = _own_stop(route, seq, job)
+	return proof.save(stop.service_job, kind, data, key, signed_by)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -119,10 +137,10 @@ def position_key(route_name):
 
 
 @frappe.whitelist(methods=["POST"])
-def running_late(route: str, seq: int, minutes: int):
-	doc = _own_route(route)
+def running_late(route: str | None = None, seq: int | None = None, minutes: int = 0, job: str | None = None):
+	doc, stop = _own_stop(route, seq, job)
 	minutes = max(0, min(cint(minutes), LATE_CHOICES_MAX))
-	_job_stop(doc, seq).late_min = minutes
+	stop.late_min = minutes
 	doc.save(ignore_permissions=True)
 	frappe.publish_realtime(
 		"routewise_stop_status",
@@ -146,6 +164,38 @@ def _own_route(name):
 	if doc.user != frappe.session.user or doc.status == "Planned":
 		frappe.throw(_("This is not your route."), frappe.PermissionError)
 	return doc
+
+
+def _own_stop(route, seq, job=None):
+	"""The caller's route and the job stop to change.
+
+	With a job, the stop is found on the caller's published route for the job's day. An update can wait
+	offline while dispatch edits the route, which gives it a new name and new stop numbers."""
+	if not job:
+		doc = _own_route(route)
+		return doc, _job_stop(doc, seq)
+	day = frappe.db.get_value("Service Job", job, "job_date")
+	parents = frappe.get_all(
+		"Technician Route Stop", {"parenttype": "Technician Route", "service_job": job}, pluck="parent"
+	)
+	name = (
+		day
+		and parents
+		and frappe.db.get_value(
+			"Technician Route",
+			{
+				"name": ["in", parents],
+				"user": frappe.session.user,
+				"status": ["!=", "Planned"],
+				"plan_date": day,
+			},
+			order_by="modified desc",
+		)
+	)
+	if not name:
+		frappe.throw(_("This job is no longer on your route."), frappe.DoesNotExistError)
+	doc = _own_route(name)
+	return doc, next(s for s in doc.stops if s.service_job == job)
 
 
 def _job_stop(doc, seq):
@@ -175,6 +225,14 @@ def _site_time(at):
 	return when.astimezone(ZoneInfo(get_system_timezone())).replace(tzinfo=None)
 
 
+def _moves_forward(current, new):
+	if not current:
+		return True
+	if current in FINAL:
+		return False
+	return STATUS_ORDER.index(new) > STATUS_ORDER.index(current)
+
+
 def _apply_status(stop, status, when, note):
 	stop.done_status = status
 	stop.note = note or stop.note
@@ -191,7 +249,8 @@ def _job_values(status, when, note):
 		values["actual_start"] = when
 	if status in ("Done", "Could not do"):
 		values["actual_end"] = when
-		values["notes"] = note
+		if note:
+			values["notes"] = note
 	return values
 
 

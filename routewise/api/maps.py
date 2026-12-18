@@ -9,7 +9,10 @@ OpenFreeMap. The count is rough on purpose: it counts every tile the map asked f
 could answer, so it errs on the side of stopping early."""
 
 import frappe
+from frappe.rate_limiter import rate_limit
 from frappe.utils import nowdate
+
+from routewise.permissions import check_app_permission
 
 KEEP_SECONDS = 45 * 24 * 3600
 MAX_REPORT = 5000  # one report cannot claim more than a very busy minute
@@ -20,7 +23,9 @@ def _key():
 
 
 def used():
-	return int(frappe.cache.get_value(_key()) or 0)
+	# A plain Redis counter, so that two browsers that report at the same time both count
+	key = frappe.cache.make_key(_key())  # make_key adds the site prefix
+	return int(frappe.cache.get(key) or 0)  # nosemgrep -- the key is site-scoped
 
 
 def settings_limit():
@@ -32,15 +37,23 @@ def exhausted():
 	return bool(limit) and used() >= limit
 
 
+def _require_app_user():
+	"""The map is for RouteWise staff and technicians, not for every logged-in portal user."""
+	if not check_app_permission():
+		frappe.throw(frappe._("Only RouteWise users can use the map."), frappe.PermissionError)
+
+
 @frappe.whitelist(methods=["POST"])
+@rate_limit(limit=120, seconds=60)
 def report_tiles(count: int):
 	"""The browser says how many Google tiles it loaded. Returns the month's total and whether to keep going."""
-	if frappe.session.user == "Guest":
-		frappe.throw(frappe._("Log in first."), frappe.PermissionError)
+	_require_app_user()
 	n = max(0, min(int(count), MAX_REPORT))
-	total = used() + n
+	total = used()
 	if n:
-		frappe.cache.set_value(_key(), total, expires_in_sec=KEEP_SECONDS)
+		key = frappe.cache.make_key(_key())
+		total = frappe.cache.incrby(key, n)
+		frappe.cache.expire(key, KEEP_SECONDS)
 	limit = settings_limit()
 	return {"used": total, "limit": limit, "allowed": not (limit and total >= limit)}
 
@@ -85,6 +98,5 @@ def map_config(settings=None):
 @frappe.whitelist(methods=["GET"])
 def get_map_config():
 	"""The same map settings, for the setup page after it saved a change."""
-	if frappe.session.user == "Guest":
-		frappe.throw(frappe._("Log in first."), frappe.PermissionError)
+	_require_app_user()
 	return map_config()

@@ -8,6 +8,7 @@ from frappe.utils import add_days, getdate, nowdate
 
 from routewise.api.tech import position_key
 from routewise.customers import tracking
+from routewise.planning import jobs
 from routewise.planning.collect import traffic_profile
 from routewise.planning.units import to_sec
 from routewise.routewise.doctype.route_plan import route_plan
@@ -29,6 +30,16 @@ def _traffic(doc):
 def get_board(plan: str):
 	"""Plan, routes with stops and road shapes, technicians and the not-planned list."""
 	frappe.has_permission("Route Plan", "read", plan, throw=True)
+	if jobs.is_stuck(plan):
+		# A run whose worker died must not hold the plan until the next cron tick. This is a GET, which saves
+		# nothing, so a short job frees it. The board polls while it plans and shows the result.
+		frappe.enqueue(  # nosemgrep -- queues a Redis job only, no database write
+			"routewise.planning.jobs.recover_if_stuck",
+			plan_name=plan,
+			queue="short",
+			job_id=f"rw_recover::{plan}",
+			deduplicate=True,
+		)
 	doc = frappe.get_doc("Route Plan", plan)
 	return {
 		"plan": _plan(doc),
@@ -41,7 +52,7 @@ def get_board(plan: str):
 	}
 
 
-@frappe.whitelist(methods=["GET"])
+@frappe.whitelist(methods=["POST"])
 def tracking_link(job: str):
 	"""The customer's tracking page for a job, for a dispatcher to send by hand."""
 	frappe.has_permission("Service Job", "read", job, throw=True)

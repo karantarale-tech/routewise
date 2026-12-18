@@ -47,12 +47,17 @@ def queue_lookup(address):
 
 
 def find_pin(address):
+	"""Look the pin up and save it. Returns False when no search service answered."""
 	doc = frappe.get_doc("Address", address)
-	found = geocode.first_pin(address_text(doc))
+	try:
+		found = geocode.first_pin(address_text(doc))
+	except geocode.GeocoderDown:
+		return False  # stays "Not set", so the next scheduled run tries again
 	values = {"rw_pin_status": "Not found"}
 	if found:
 		values = {"rw_latitude": found["lat"], "rw_longitude": found["lng"], "rw_pin_status": "Found"}
 	frappe.db.set_value("Address", address, values, update_modified=False)
+	return True
 
 
 def find_missing_pins(limit=20):
@@ -71,8 +76,9 @@ def find_missing_pins(limit=20):
 		if frappe.db.get_value("Address", a, "rw_pin_status") in ("Not set", None, "")
 	]
 	for name in todo[:limit]:
-		find_pin(name)
-		frappe.db.commit()
+		if not find_pin(name):
+			break  # the services are down: the other addresses would only wait for the same timeouts
+		frappe.db.commit()  # nosemgrep -- background job: saves progress before long work
 
 
 def address_text(doc):

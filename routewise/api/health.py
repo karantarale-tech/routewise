@@ -44,7 +44,7 @@ def health_check():
 			_("Jobs have map pins"),
 			c["jobs_without_pin"] == 0,
 			_("{0} open jobs have no map pin.").format(c["jobs_without_pin"]),
-			"/app/service-job?latitude=0",
+			"/desk/service-job?latitude=0",
 		),
 		_check(
 			"holidays",
@@ -89,7 +89,7 @@ def email_ready():
 def _email_check(s):
 	who = _("Technicians and customers") if s.notify_customers else _("Technicians")
 	message = _("No outgoing email account. {0} get no email from RouteWise.").format(who)
-	return _check("email", _("Outgoing email"), email_ready(), message, "/app/email-account")
+	return _check("email", _("Outgoing email"), email_ready(), message, "/desk/email-account")
 
 
 def _check(id, label, ok, message, fix):
