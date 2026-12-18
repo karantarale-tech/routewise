@@ -50,7 +50,7 @@ def set_style(plan: str, style: str, weights: dict | None = None):
 def _weight(key, value):
 	try:
 		return float(value)
-	except TypeError, ValueError:
+	except (TypeError, ValueError):
 		frappe.throw(
 			frappe._("The weight {0} must be a number, not {1}.").format(key, value),
 			title=frappe._("Invalid weight"),

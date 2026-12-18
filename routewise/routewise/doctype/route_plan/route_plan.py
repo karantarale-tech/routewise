@@ -20,7 +20,7 @@ def open_plan(date, depot):
 		return name
 	try:
 		return frappe.get_doc({"doctype": "Route Plan", **key}).insert().name
-	except frappe.DuplicateEntryError, frappe.ValidationError:
+	except (frappe.DuplicateEntryError, frappe.ValidationError):
 		# Someone else opened the same day a moment ago.
 		name = frappe.db.get_value("Route Plan", key)
 		if not name:

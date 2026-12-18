@@ -124,7 +124,7 @@ def _reason(resp):
 	try:
 		error = resp.json().get("error")
 		text = error.get("message") if isinstance(error, dict) else error
-	except ValueError, AttributeError:
+	except (ValueError, AttributeError):
 		text = None
 	return str(text or getattr(resp, "text", "") or "no details")[:160]
 
@@ -139,7 +139,7 @@ def _pause(resp, attempt):
 	header = getattr(resp, "headers", {}).get("Retry-After") if resp is not None else None
 	try:
 		return min(30, max(1, int(header)))
-	except TypeError, ValueError:
+	except (TypeError, ValueError):
 		return 5 * 2**attempt
 
 

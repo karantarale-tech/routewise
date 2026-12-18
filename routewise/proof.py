@@ -73,7 +73,7 @@ def _image(data):
 		frappe.throw(_("The picture is too large."))
 	try:
 		content = base64.b64decode(data.split(",", 1)[-1], validate=True)
-	except binascii.Error, ValueError:
+	except (binascii.Error, ValueError):
 		frappe.throw(_("The picture could not be read."))
 	ext = next((e for magic, e in MAGIC.items() if content.startswith(magic)), None)
 	if not ext:

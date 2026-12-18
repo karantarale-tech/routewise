@@ -30,7 +30,9 @@ packages = []
 
 [tool.ruff]
 line-length = 110
-target-version = "py314"
+# py313, not py314: the py314 formatter drops the brackets in "except (A, B):", and the
+# Semgrep scan of the Frappe Cloud and registry checks cannot parse that form.
+target-version = "py313"
 
 [tool.ruff.lint]
 select = [
