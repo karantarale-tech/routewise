@@ -50,6 +50,7 @@ Use the address that nginx serves (port 80). The web server on port 8000 does no
 | `dispatch.spec.js` | Dispatch with real data: open a stop, drag a stop to another technician, undo, and the skill rule. |
 | `tech.spec.js` | The technician app, including the offline queue. |
 | `setup.spec.js` | The setup page, the service worker, and the depot map. |
+| `pages.spec.js` | Dispatch, Insights and each setup step open without a script error, and the setup map is drawn. It needs only one login that can see RouteWise and makes no records. CI runs it on every pull request, as `Administrator` on an empty site. Set `RW_E2E_USER` and `RW_E2E_PASSWORD` to run it elsewhere. |
 
 The specs share one plan, so Playwright runs one worker.
 
