@@ -64,6 +64,14 @@ test.describe("Pages open without script errors", () => {
 			await page.waitForTimeout(4000);
 
 			expect(errors, `errors on ${path}`).toEqual([]);
+			// Only the panels scroll. A taller page hides the top bar when the user scrolls it.
+			const height = await page.evaluate(() => [
+				document.scrollingElement.scrollHeight,
+				innerHeight,
+			]);
+			expect(height[0], `page height on ${path} (window ${height[1]})`).toBeLessThanOrEqual(
+				height[1]
+			);
 		});
 	}
 });

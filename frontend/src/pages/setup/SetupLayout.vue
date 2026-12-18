@@ -115,7 +115,7 @@ provide("nav", { next, back, go, index });
 			</ol>
 		</nav>
 
-		<main class="min-h-0 min-w-0 overflow-y-auto">
+		<main class="relative min-h-0 min-w-0 overflow-y-auto">
 			<div class="mx-auto max-w-2xl px-5 py-6">
 				<div class="mb-1 flex items-center gap-2 text-xs text-rw-ink-3">
 					Step {{ index + 1 }} of {{ STEPS.length }}
