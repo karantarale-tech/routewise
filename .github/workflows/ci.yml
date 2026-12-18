@@ -3,7 +3,6 @@ name: CI
 on:
   push:
     branches:
-      - develop
       - version-16
   pull_request:
 
@@ -37,7 +36,7 @@ jobs:
 
     steps:
       - name: Clone
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Find tests
         run: |
@@ -45,18 +44,18 @@ jobs:
           grep -rn "def test" > /dev/null
 
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: '3.14'
 
       - name: Setup Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           check-latest: true
 
       - name: Cache pip
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ hashFiles('**/*requirements.txt', '**/pyproject.toml', '**/setup.py', '**/setup.cfg') }}
@@ -68,7 +67,7 @@ jobs:
         id: yarn-cache-dir-path
         run: 'echo "dir=$(yarn cache dir)" >> $GITHUB_OUTPUT'
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: yarn-cache
         with:
           path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
@@ -105,6 +104,25 @@ jobs:
           bench --site test_site run-tests --app routewise
         env:
           TYPE: server
+
+      - name: Open the pages in a browser
+        # A build can pass and still give a blank page, for example when a library update changes
+        # its API. This step opens Dispatch, Insights and every setup step, and fails on a script error.
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site test_site serve --port 8000 --noreload > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8000/api/method/ping > /dev/null && break
+            sleep 2
+          done
+          curl -sf http://localhost:8000/api/method/ping || { cat /tmp/serve.log; exit 1; }
+          cd "$GITHUB_WORKSPACE/frontend"
+          yarn install --frozen-lockfile
+          npx playwright install --with-deps chromium
+          npx playwright test e2e/pages.spec.js --reporter=list --timeout=45000 --max-failures=3 || { tail -50 /tmp/serve.log; exit 1; }
+        env:
+          RW_E2E_USER: Administrator
+          RW_E2E_PASSWORD: admin
 
       - name: Migrate twice, then uninstall
         working-directory: /home/runner/frappe-bench

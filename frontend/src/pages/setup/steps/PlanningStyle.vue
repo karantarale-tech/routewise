@@ -81,7 +81,7 @@ async function next() {
 			<button
 				v-for="(p, name) in PRESETS"
 				:key="name"
-				class="rounded-xl border p-3 text-left"
+				class="rounded-6 border p-3 text-left"
 				:class="
 					style === name
 						? 'border-rw-accent bg-rw-blue-soft'
@@ -97,7 +97,7 @@ async function next() {
 		<button class="text-sm text-rw-accent-text underline" @click="open = !open">
 			{{ open ? "Hide" : "Fine-tune with sliders" }}
 		</button>
-		<div v-if="open" class="space-y-4 rounded-xl border border-rw-border p-4">
+		<div v-if="open" class="space-y-4 rounded-6 border border-rw-border p-4">
 			<div v-for="[key, label, hint] in SLIDERS" :key="key">
 				<div class="flex justify-between text-sm">
 					<label :for="key" class="font-medium">{{ label }}</label

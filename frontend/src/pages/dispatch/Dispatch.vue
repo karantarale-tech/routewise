@@ -269,7 +269,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 					:key="t.id"
 					role="tab"
 					:aria-selected="tab === t.id"
-					class="shrink-0 rounded-md px-3 py-1.5 text-sm"
+					class="shrink-0 rounded-3 px-3 py-1.5 text-sm"
 					:class="
 						tab === t.id
 							? 'bg-rw-surface-3 font-semibold text-rw-ink'
@@ -285,14 +285,14 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 
 		<div
 			v-if="state.error && !state.plan"
-			class="m-auto max-w-md rounded-2xl border border-rw-border bg-rw-surface p-8 text-center"
+			class="m-auto max-w-md rounded-7 border border-rw-border bg-rw-surface p-8 text-center"
 			role="alert"
 		>
 			<Icon name="alert" :size="28" class="mx-auto mb-3 text-rw-red-ink" />
 			<h2 class="text-lg font-semibold text-rw-ink">The board could not be loaded</h2>
 			<p class="mt-1 text-sm text-rw-ink-2">{{ state.error }}</p>
 			<button
-				class="mt-4 rounded-md bg-rw-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+				class="mt-4 rounded-3 bg-rw-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
 				:disabled="state.loading"
 				@click="state.depots.length ? store.openDay() : store.init()"
 			>
@@ -302,7 +302,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 
 		<div
 			v-else-if="!state.depots.length && !state.loading"
-			class="m-auto max-w-md rounded-2xl border border-rw-border bg-rw-surface p-8 text-center"
+			class="m-auto max-w-md rounded-7 border border-rw-border bg-rw-surface p-8 text-center"
 		>
 			<Icon name="pin" :size="28" class="mx-auto mb-3 text-rw-accent-text" />
 			<h2 class="text-lg font-semibold text-rw-ink">Set up your first depot</h2>
@@ -312,7 +312,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 			</p>
 			<router-link
 				to="/setup"
-				class="mt-4 inline-block rounded-md bg-rw-accent px-4 py-2 text-sm font-medium text-white"
+				class="mt-4 inline-block rounded-3 bg-rw-accent px-4 py-2 text-sm font-medium text-white"
 				>Open guided setup</router-link
 			>
 		</div>
@@ -379,7 +379,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 
 				<div
 					v-if="empty"
-					class="absolute left-1/2 top-16 z-10 w-max max-w-[calc(100%-1.5rem)] sm:top-4 -translate-x-1/2 glass rounded-xl px-5 py-3 text-center text-sm text-rw-ink"
+					class="absolute left-1/2 top-16 z-10 w-max max-w-[calc(100%-1.5rem)] sm:top-4 -translate-x-1/2 glass rounded-6 px-5 py-3 text-center text-sm text-rw-ink"
 				>
 					No jobs for this day.
 					<a
@@ -426,7 +426,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 
 				<div class="absolute right-3 top-3 z-10 flex gap-1.5">
 					<button
-						class="glass grid h-9 w-9 place-items-center rounded-md text-rw-ink"
+						class="glass grid h-9 w-9 place-items-center rounded-3 text-rw-ink"
 						:aria-label="fullMap ? 'Exit full map' : 'Full map'"
 						title="Full map (F)"
 						@click="fullMap = !fullMap"
@@ -435,7 +435,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 					</button>
 					<button
 						v-if="!fullMap"
-						class="glass grid h-9 w-9 place-items-center rounded-md text-rw-ink"
+						class="glass grid h-9 w-9 place-items-center rounded-3 text-rw-ink"
 						aria-label="Fit all routes"
 						title="Fit all routes"
 						@click="mapRef?.fit()"
@@ -501,21 +501,21 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 				<span class="font-semibold text-rw-ink-2">Timeline</span>
 				<span class="flex items-center gap-1.5"
 					><i
-						class="inline-block h-2.5 w-4 rounded-sm bg-rw-surface-2 ring-1 ring-rw-border"
+						class="inline-block h-2.5 w-4 rounded-1 bg-rw-surface-2 ring-1 ring-rw-border"
 					/>Working hours</span
 				>
 				<span class="flex items-center gap-1.5"
 					><i
-						class="inline-block h-2.5 w-4 rounded-sm bg-rw-red-soft ring-1 ring-rw-border"
+						class="inline-block h-2.5 w-4 rounded-1 bg-rw-red-soft ring-1 ring-rw-border"
 					/>Overtime</span
 				>
 				<span v-if="state.traffic.length" class="flex items-center gap-1.5"
 					><i
-						class="inline-block h-2.5 w-4 rounded-sm bg-rw-amber-soft ring-1 ring-rw-border"
+						class="inline-block h-2.5 w-4 rounded-1 bg-rw-amber-soft ring-1 ring-rw-border"
 					/>Rush hour</span
 				>
 				<button
-					class="ml-auto grid h-6 w-6 place-items-center rounded hover:bg-rw-surface-2"
+					class="ml-auto grid h-6 w-6 place-items-center rounded-1 hover:bg-rw-surface-2"
 					:aria-label="
 						tallTimeline ? 'Make the timeline smaller' : 'Make the timeline taller'
 					"
@@ -551,8 +551,8 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 			@again="store.startCompare"
 			@close="store.compare.open = false"
 		/>
-		<Dialog v-model="showKeys" :options="{ title: 'Keyboard shortcuts', size: 'sm' }">
-			<template #body-content>
+		<Dialog v-model="showKeys" title="Keyboard shortcuts" size="sm">
+			<template #default>
 				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm text-rw-ink">
 					<template
 						v-for="[k, d] in [
@@ -570,7 +570,7 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 					>
 						<dt>
 							<kbd
-								class="rounded border border-rw-border px-1.5 py-0.5 font-mono text-xs"
+								class="rounded-1 border border-rw-border px-1.5 py-0.5 font-mono text-xs"
 								>{{ k }}</kbd
 							>
 						</dt>
@@ -581,16 +581,12 @@ const toggleScrub = () => (state.scrubSec = scrubOn.value ? null : toSec("10:00"
 		</Dialog>
 		<Dialog
 			:model-value="!!forceOffer"
-			:options="{
-				title: 'This breaks a rule',
-				size: 'sm',
-				actions: [
-					{ label: 'Do it anyway', variant: 'solid', theme: 'red', onClick: force },
-				],
-			}"
+			title="This breaks a rule"
+			size="sm"
+			:actions="[{ label: 'Do it anyway', variant: 'solid', theme: 'red', onClick: force }]"
 			@update:model-value="forceOffer = null"
 		>
-			<template #body-content>
+			<template #default>
 				<p class="text-sm text-rw-ink-2">
 					The move is not allowed as planned. As a manager you can override it. The
 					override is logged on the plan.

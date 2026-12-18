@@ -38,24 +38,25 @@ function delta(row, value) {
 <template>
 	<Dialog
 		:model-value="compare.open"
-		:options="{ title: 'Compare plans', size: '4xl' }"
+		title="Compare plans"
+		size="4xl"
 		@update:model-value="emit('close')"
 	>
-		<template #body-content>
+		<template #default>
 			<p class="mb-3 text-sm text-rw-ink-2">
 				The same day, planned in each style. Changes are against the plan you have now.
 				Nothing changes until you pick one.
 			</p>
 			<div
 				v-if="compare.loading"
-				class="rounded-xl border border-dashed border-rw-border p-6 text-center text-sm text-rw-ink-3"
+				class="rounded-6 border border-dashed border-rw-border p-6 text-center text-sm text-rw-ink-3"
 				role="status"
 			>
 				Planning the day in every style. This takes about as long as one plan.
 			</div>
 			<div
 				v-else-if="compare.error"
-				class="rounded-xl border border-rw-border bg-rw-red-soft p-4 text-sm text-rw-red-ink"
+				class="rounded-6 border border-rw-border bg-rw-red-soft p-4 text-sm text-rw-red-ink"
 				role="alert"
 			>
 				{{ compare.error }}
@@ -65,7 +66,7 @@ function delta(row, value) {
 				<article
 					v-for="c in cards"
 					:key="c.index"
-					class="flex flex-col rounded-xl border border-rw-border bg-rw-surface p-3"
+					class="flex flex-col rounded-6 border border-rw-border bg-rw-surface p-3"
 				>
 					<h3 class="text-sm font-semibold text-rw-ink">{{ c.styles.join(" · ") }}</h3>
 					<dl class="mt-2 flex-1 space-y-1.5 text-sm">

@@ -46,14 +46,14 @@ function pick(r) {
 			v-model="q"
 			type="search"
 			:placeholder="placeholder"
-			class="w-full rounded-lg border border-rw-border bg-rw-surface py-2 pl-9 pr-3 text-sm"
+			class="w-full rounded-4 border border-rw-border bg-rw-surface py-2 pl-9 pr-3 text-sm"
 			autocomplete="off"
 			aria-label="Address"
 			@input="onInput"
 		/>
 		<ul
 			v-if="results.length"
-			class="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-rw-border bg-rw-surface shadow-rw-pop"
+			class="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-4 border border-rw-border bg-rw-surface shadow-rw-pop"
 		>
 			<li v-for="r in results" :key="r.label + r.lat">
 				<button

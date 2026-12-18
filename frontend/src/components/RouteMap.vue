@@ -1,5 +1,5 @@
 <script setup>
-import maplibregl from "maplibre-gl";
+import maplibregl from "@/lib/maplibre";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { BasemapAttribution, basemap, styleFor, transformRequest } from "@/lib/basemap";
 import { PRIORITY_STYLE } from "@/lib/colors";
@@ -543,7 +543,7 @@ const effect = computed(() => {
 		<div ref="tooltip" class="hidden" />
 		<div
 			v-if="box"
-			class="pointer-events-none absolute border-2 border-rw-accent bg-rw-accent/10"
+			class="pointer-events-none absolute border-2 border-rw-accent bg-[color-mix(in_srgb,var(--rw-accent)_10%,transparent)]"
 			:style="{
 				left: box.x + 'px',
 				top: box.y + 'px',
@@ -566,26 +566,26 @@ const effect = computed(() => {
 		</div>
 		<div
 			v-if="roadSource === 'Times only'"
-			class="glass absolute left-1/2 top-14 z-10 max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-lg px-3 py-1.5 text-xs text-rw-ink-2"
+			class="glass absolute left-1/2 top-14 z-10 max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-4 px-3 py-1.5 text-xs text-rw-ink-2"
 		>
 			Travel times are real. Route lines are straight, because the road service gives times
 			only.
 		</div>
 		<div
 			v-if="basemap.notice"
-			class="glass-amber absolute bottom-12 left-1/2 z-10 max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-lg px-3 py-1.5 text-xs"
+			class="glass-amber absolute bottom-12 left-1/2 z-10 max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-4 px-3 py-1.5 text-xs"
 		>
 			{{ basemap.notice }}
 		</div>
 		<div
 			v-if="attribution"
-			class="glass absolute bottom-9 left-3 z-10 rounded-md px-2 py-0.5 text-[11px] text-rw-ink-2"
+			class="glass absolute bottom-9 left-3 z-10 rounded-3 px-2 py-0.5 text-[11px] text-rw-ink-2"
 		>
 			{{ attribution }}
 		</div>
 		<div
 			v-if="roadSource === 'Partly estimated'"
-			class="absolute left-1/2 top-14 z-10 max-w-[calc(100%-1.5rem)] -translate-x-1/2 glass-amber rounded-lg px-3 py-1.5 text-xs"
+			class="absolute left-1/2 top-14 z-10 max-w-[calc(100%-1.5rem)] -translate-x-1/2 glass-amber rounded-4 px-3 py-1.5 text-xs"
 		>
 			Some roads are drawn as estimates. Use the ... menu > Redraw roads when the road
 			service is back.

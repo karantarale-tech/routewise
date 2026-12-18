@@ -44,7 +44,7 @@ const fix = (c) => (c.fix.startsWith("/") ? c.fix : null);
 			The check could not run: {{ error }}
 			<button class="text-xs text-rw-accent-text underline" @click="check">Retry</button>
 		</p>
-		<ul class="divide-y divide-rw-border rounded-xl border border-rw-border">
+		<ul class="divide-y divide-rw-border rounded-6 border border-rw-border">
 			<li v-for="c in checks" :key="c.id" class="flex items-start gap-3 px-3 py-2.5">
 				<span
 					class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white"

@@ -37,7 +37,7 @@ const options = [
 		@next="next"
 	>
 		<p
-			class="rounded-lg px-3 py-2 text-sm"
+			class="rounded-4 px-3 py-2 text-sm"
 			:class="
 				counts.jobs_open
 					? 'bg-rw-green-soft text-rw-green-ink'
@@ -53,14 +53,14 @@ const options = [
 				:href="o.href"
 				target="_blank"
 				rel="noopener"
-				class="rounded-xl border border-rw-border p-4 hover:bg-rw-surface-2"
+				class="rounded-6 border border-rw-border p-4 hover:bg-rw-surface-2"
 			>
 				<span class="block text-sm font-semibold">{{ o.title }}</span
 				><span class="mt-1 block text-xs text-rw-ink-2">{{ o.text }}</span
 				><span class="mt-3 inline-block text-sm text-rw-accent-text">{{ o.cta }} →</span>
 			</a>
 		</div>
-		<div class="rounded-xl border border-rw-border p-4">
+		<div class="rounded-6 border border-rw-border p-4">
 			<h3 class="text-sm font-semibold">Jobs from Sales Orders</h3>
 			<p class="mt-1 text-xs text-rw-ink-2">
 				Open a submitted Sales Order and click <b>RouteWise &gt; Create Service Jobs</b>.
@@ -71,7 +71,7 @@ const options = [
 			<select
 				id="djt"
 				v-model="jobType"
-				class="mt-1 w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+				class="mt-1 w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 			>
 				<option value="">None (60 minutes, no skills)</option>
 				<option v-for="t in jobTypes" :key="t" :value="t">{{ t }}</option>

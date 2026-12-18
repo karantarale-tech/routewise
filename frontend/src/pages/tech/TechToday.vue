@@ -1,5 +1,5 @@
 <script setup>
-import maplibregl from "maplibre-gl";
+import maplibregl from "@/lib/maplibre";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Icon from "@/components/Icon.vue";
 import { boot } from "@/lib/boot";
@@ -253,7 +253,7 @@ const statusText = {
 				<li
 					v-for="f in state.failed"
 					:key="f.id"
-					class="flex items-start gap-2 rounded-lg bg-rw-surface px-3 py-2 text-rw-ink"
+					class="flex items-start gap-2 rounded-4 bg-rw-surface px-3 py-2 text-rw-ink"
 				>
 					<span class="min-w-0 flex-1"
 						><span class="block font-medium">{{ f.label }} · {{ failedText(f) }}</span
@@ -277,7 +277,7 @@ const statusText = {
 		>
 			<Icon name="alert" /> Dispatch sent you this route. Check the stops.
 			<button
-				class="ml-auto rounded-md bg-rw-amber-ink px-3 py-1 text-xs font-medium text-rw-amber-soft"
+				class="ml-auto rounded-3 bg-rw-amber-ink px-3 py-1 text-xs font-medium text-rw-amber-soft"
 				aria-label="I have checked the new route"
 				@click="tr.acknowledge"
 			>
@@ -306,7 +306,7 @@ const statusText = {
 
 			<section
 				v-if="next"
-				class="-mt-4 relative rounded-t-2xl bg-rw-surface p-4 shadow-[0_-8px_24px_rgba(0,0,0,.12)]"
+				class="-mt-4 relative rounded-t-7 bg-rw-surface p-4 shadow-[0_-8px_24px_rgba(0,0,0,.12)]"
 			>
 				<p class="text-xs font-semibold uppercase tracking-wide text-rw-ink-3">
 					Next stop
@@ -325,7 +325,7 @@ const statusText = {
 				</p>
 				<div class="mt-3 grid grid-cols-2 gap-2">
 					<button
-						class="col-span-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-rw-accent font-medium text-white"
+						class="col-span-2 flex h-12 items-center justify-center gap-2 rounded-6 bg-rw-accent font-medium text-white"
 						:aria-expanded="navOpen"
 						@click="navOpen = !navOpen"
 					>
@@ -334,12 +334,12 @@ const statusText = {
 					<a
 						v-if="next.job?.contact_phone"
 						:href="`tel:${next.job.contact_phone}`"
-						class="flex h-12 items-center justify-center gap-2 rounded-xl border border-rw-border font-medium"
+						class="flex h-12 items-center justify-center gap-2 rounded-6 border border-rw-border font-medium"
 						><Icon name="phone" /> Call</a
 					>
 					<router-link
 						:to="`/tech/stop/${next.seq}`"
-						class="flex h-12 items-center justify-center rounded-xl border border-rw-border font-medium"
+						class="flex h-12 items-center justify-center rounded-6 border border-rw-border font-medium"
 						:class="next.job?.contact_phone ? '' : 'col-span-2'"
 						>Details</router-link
 					>
@@ -351,21 +351,21 @@ const statusText = {
 						:href="l.href"
 						target="_blank"
 						rel="noopener"
-						class="flex-1 rounded-lg border border-rw-border py-2 text-center text-sm"
+						class="flex-1 rounded-4 border border-rw-border py-2 text-center text-sm"
 						>{{ l.label }}</a
 					>
 				</div>
 				<div class="mt-2 flex gap-2">
 					<button
 						v-if="!['On the way', 'Arrived'].includes(next.done_status)"
-						class="flex-1 rounded-xl bg-green-700 py-3 font-medium text-white"
+						class="flex-1 rounded-6 bg-green-700 py-3 font-medium text-white"
 						@click="tr.setStatus(next.seq, 'On the way')"
 					>
 						On my way
 					</button>
 					<button
 						v-if="next.done_status === 'On the way'"
-						class="flex-1 rounded-xl bg-green-700 py-3 font-medium text-white"
+						class="flex-1 rounded-6 bg-green-700 py-3 font-medium text-white"
 						@click="tr.setStatus(next.seq, 'Arrived')"
 					>
 						I have arrived
@@ -373,12 +373,12 @@ const statusText = {
 					<router-link
 						v-if="next.done_status === 'Arrived'"
 						:to="`/tech/stop/${next.seq}`"
-						class="flex-1 rounded-xl bg-green-700 py-3 text-center font-medium text-white"
+						class="flex-1 rounded-6 bg-green-700 py-3 text-center font-medium text-white"
 						>Finish job</router-link
 					>
 				</div>
 			</section>
-			<section v-else class="m-4 rounded-2xl bg-rw-surface p-6 text-center">
+			<section v-else class="m-4 rounded-7 bg-rw-surface p-6 text-center">
 				<Icon name="check" :size="28" class="mx-auto mb-2 text-rw-green-ink" />
 				<h2 class="text-lg font-semibold">All done for today</h2>
 				<p class="text-sm text-rw-ink-3">Thank you. Drive safely home.</p>
@@ -388,7 +388,7 @@ const statusText = {
 				<li v-for="(s, i) in jobStops" :key="s.seq">
 					<router-link
 						:to="`/tech/stop/${s.seq}`"
-						class="flex items-center gap-3 rounded-xl bg-rw-surface px-3 py-2.5"
+						class="flex items-center gap-3 rounded-6 bg-rw-surface px-3 py-2.5"
 						:class="
 							['Done', 'Could not do'].includes(s.done_status) ? 'opacity-55' : ''
 						"

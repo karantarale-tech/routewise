@@ -48,7 +48,7 @@ async function next() {
 			<button
 				v-for="t in state.data.templates"
 				:key="t"
-				class="rounded-xl border border-rw-border p-3 text-left text-sm hover:bg-rw-surface-2 disabled:opacity-50"
+				class="rounded-6 border border-rw-border p-3 text-left text-sm hover:bg-rw-surface-2 disabled:opacity-50"
 				:disabled="!!busy"
 				@click="apply(t)"
 			>
@@ -80,9 +80,9 @@ async function next() {
 					v-model="newSkill"
 					placeholder="Add a skill"
 					aria-label="New skill"
-					class="flex-1 rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="flex-1 rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				/>
-				<button class="rounded-lg bg-rw-surface-3 px-3 text-sm font-medium">Add</button>
+				<button class="rounded-4 bg-rw-surface-3 px-3 text-sm font-medium">Add</button>
 			</form>
 		</div>
 		<p class="text-xs text-rw-ink-3">

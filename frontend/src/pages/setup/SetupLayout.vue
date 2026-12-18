@@ -63,7 +63,7 @@ provide("nav", { next, back, go, index });
 			<ol class="space-y-0.5">
 				<li v-for="(s, i) in STEPS" :key="s.id">
 					<button
-						class="flex w-full items-start gap-3 rounded-lg px-2.5 py-2 text-left text-sm"
+						class="flex w-full items-start gap-3 rounded-4 px-2.5 py-2 text-left text-sm"
 						:class="s.id === current.id ? 'bg-rw-surface-3' : 'hover:bg-rw-surface-2'"
 						:aria-current="s.id === current.id ? 'step' : undefined"
 						@click="go(s.id)"
@@ -124,7 +124,7 @@ provide("nav", { next, back, go, index });
 				<div v-if="state.error && !state.loaded" class="py-16 text-center" role="alert">
 					<p class="text-sm text-rw-red-ink">{{ state.error }}</p>
 					<button
-						class="mt-3 rounded-md bg-rw-accent px-4 py-2 text-sm font-medium text-white"
+						class="mt-3 rounded-3 bg-rw-accent px-4 py-2 text-sm font-medium text-white"
 						@click="start"
 					>
 						Retry

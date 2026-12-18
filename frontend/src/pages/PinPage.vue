@@ -62,7 +62,7 @@ async function save() {
 				<AddressSearch placeholder="Search to jump to a place…" @pick="place" />
 			</div>
 			<button
-				class="rounded-lg bg-rw-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
+				class="rounded-4 bg-rw-accent px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
 				:disabled="!pin || saving"
 				@click="save"
 			>
@@ -75,7 +75,7 @@ async function save() {
 		</p>
 		<p
 			v-if="saved"
-			class="mx-4 mb-2 rounded-lg bg-rw-green-soft px-3 py-2 text-sm text-rw-green-ink"
+			class="mx-4 mb-2 rounded-4 bg-rw-green-soft px-3 py-2 text-sm text-rw-green-ink"
 		>
 			Saved. You can close this tab and return to the form.
 		</p>

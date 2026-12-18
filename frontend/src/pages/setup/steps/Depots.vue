@@ -65,7 +65,7 @@ async function next() {
 	>
 		<ul
 			v-if="state.depots.length"
-			class="divide-y divide-rw-border rounded-xl border border-rw-border"
+			class="divide-y divide-rw-border rounded-6 border border-rw-border"
 		>
 			<li
 				v-for="d in state.depots"
@@ -73,7 +73,7 @@ async function next() {
 				class="flex items-center gap-2 px-3 py-2 text-sm"
 			>
 				<span
-					class="grid h-5 w-5 place-items-center rounded bg-rw-inverse text-xs text-rw-inverse-ink"
+					class="grid h-5 w-5 place-items-center rounded-1 bg-rw-inverse text-xs text-rw-inverse-ink"
 					>D</span
 				>{{ d.name
 				}}<span class="ml-auto text-xs text-rw-ink-3"
@@ -81,7 +81,7 @@ async function next() {
 				>
 			</li>
 		</ul>
-		<div class="space-y-4 rounded-xl border border-rw-border p-4">
+		<div class="space-y-4 rounded-6 border border-rw-border p-4">
 			<h3 class="text-sm font-semibold">
 				{{ state.depots.length ? "Add another depot" : "Add your first depot" }}
 			</h3>
@@ -90,7 +90,7 @@ async function next() {
 					id="dn"
 					v-model="form.name"
 					placeholder="North depot"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 			/></Field>
 			<Field
 				label="Address"
@@ -101,7 +101,7 @@ async function next() {
 				Pin set at {{ form.lat }}, {{ form.lng }}
 			</p>
 			<button
-				class="rounded-lg bg-rw-surface-3 px-3 py-2 text-sm font-medium hover:bg-rw-surface-3"
+				class="rounded-4 bg-rw-surface-3 px-3 py-2 text-sm font-medium hover:bg-rw-surface-3"
 				:disabled="adding"
 				@click="add"
 			>
