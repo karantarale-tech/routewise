@@ -70,4 +70,4 @@ bench --site <test-site> run-tests --module routewise.tests.test_week
 
 ## Browser tests
 
-Playwright specs are in `frontend/e2e/`: `smoke`, `screens`, `dispatch`, `tech`, `setup`. They share one demo plan, so `workers` is 1. See [../testing.md](../testing.md).
+Playwright specs are in `frontend/e2e/`: `smoke`, `screens`, `dispatch`, `tech`, `setup`, `pages`. They share one demo plan, so `workers` is 1. Only `pages` runs in CI. It opens every page and fails on a script error, which catches a library update that builds but breaks a page. See [../testing.md](../testing.md).
