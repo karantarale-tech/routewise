@@ -33,7 +33,7 @@ editor.commit(summary, force, locked=(), target=None, unlock=(), only_stops=Fals
 7. Finds the touched technicians: changed order, or holding a job whose lock changed.
 8. Calls `save_solution(..., "Edit", only=touched, summary=summary)`.
 9. Calls `shapes.draw_routes(plan, only=touched)`.
-9. Returns `{ok, revision, delta_drive_min, changed}`.
+10. Returns `{ok, revision, delta_drive_min, changed}`.
 
 ## Operations
 

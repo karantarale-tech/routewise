@@ -1,6 +1,6 @@
 # Data model
 
-All DocTypes are in module **RouteWise**. ERPNext DocTypes that RouteWise reads: Company, Customer, Address, Sales Order, Holiday List, Employee, Warehouse, Item, UOM. HRMS Leave Application is read only when the leave reader is on and HRMS is installed.
+All DocTypes are in module **RouteWise**. ERPNext DocTypes that RouteWise reads: Company, Customer, Address, Sales Order (with Sales Order Item), Holiday List, Employee. HRMS Leave Application is read only when the leave reader is on and HRMS is installed.
 
 ## Master data
 
@@ -42,7 +42,7 @@ Status values: Open, Planned, Scheduled, On the way, In progress, Done, Could no
 | Totals | `jobs_total`, `jobs_planned`, `jobs_not_planned`, `drive_min`, `drive_km`, `overtime_min`, `utilization_pct` |
 | Tables | `technicians` (Route Plan Technician: `technician`, `include`, `work_start`, `work_end`, `note`), `not_planned` (Route Plan Not Planned: `service_job`, `reason`, `detail`, `hint_technician`, `hint_position`, `hint_extra_min`) |
 
-`before_insert` copies the style, weights, and time limit from Settings. `after_insert` adds every active technician of the depot. `on_trash` deletes the plan's routes and snapshots and sets its jobs back to Open.
+`before_insert` copies the style, weights, and time limit from Settings. `after_insert` adds every active technician of the depot. `on_trash` deletes the plan's routes and snapshots. It sets its Planned and Scheduled jobs back to Open. Started and finished jobs keep their technician and times.
 
 **Technician Route** (`{route_plan}-{technician}`):
 
@@ -75,7 +75,7 @@ Status values: Open, Planned, Scheduled, On the way, In progress, Done, Could no
 | Customers | `notify_customers`, `eta_window_min` (0 on an old site means 60), `notify_done`, `notify_sms` |
 | Hidden | `setup_complete`, `setup_step` |
 
-A Single DocType stores no defaults until it is saved once. `install.ensure_settings` saves it on install and migrate. Never read a Settings field and assume its JSON default.
+A Single DocType stores no defaults until it is saved once. `install.ensure_settings` saves it on install and migrate, when `road_engine` is still empty. Never read a Settings field and assume its JSON default.
 
 ## Custom Fields on ERPNext DocTypes
 
@@ -83,19 +83,20 @@ Shipped as fixtures in `routewise/fixtures/custom_field.json`, with `module = Ro
 
 | DocType | Fields |
 |---|---|
-| Address | `rw_section`, `rw_latitude`, `rw_longitude`, `rw_pin_col`, `rw_pin_status` (Not set, Found, Manual), `rw_pin_note` |
+| Address | `rw_section`, `rw_latitude`, `rw_longitude`, `rw_pin_col`, `rw_pin_status` (Not set, Found, Manual, Not found, Off-road). RouteWise sets Not set, Found, Manual and Not found. Off-road is not used yet. A geocoder outage leaves Not set, so `find_missing_pins` tries again., `rw_pin_note` |
 | Sales Order Item | `rw_service_job` (Link to Service Job) |
 
 Do not add a Custom Field to another core DocType without agreement.
 
 ## Indexes
 
-`install.ensure_indexes` runs after every migrate, so indexes never get lost:
+`install.ensure_indexes` runs at install and after every migrate, so a migrate never loses an index:
 
 | DocType | Index |
 |---|---|
-| Service Job | (`job_date`, `status`), (`route_plan`) |
-| Technician Route | (`route_plan`, `technician`), (`technician`, `plan_date`, `status`) |
+| Service Job | (`job_date`, `status`), (`route_plan`), (`status`), (`address`), (`source_doctype`, `source_name`) |
+| Technician Route | (`route_plan`, `technician`), (`technician`, `plan_date`, `status`), (`user`) |
+| Technician Route Stop | (`service_job`) |
 | Route Plan Snapshot | (`route_plan`, `creation`) |
 | Unavailability | (`technician`, `from_datetime`) |
 | Route Plan | unique (`plan_date`, `depot`) |

@@ -119,6 +119,17 @@ collect_week ─▶ fetch_matrices ─▶ filter_jobs + solve ─▶ week.split 
 - `save_solution(plan, got.day(offset, problem), solution, road_source, "Plan week")` saves each day.
 - `_release_jobs` sets a dropped job back to Open when it still points to one of the run's plans.
 
+### Day locks
+
+`plan_week` locks its days before it collects:
+
+1. `_claim_days` reads each saved plan of the period with a row lock. It skips Published plans and plans that another run is planning. It calls `jobs.claim` on the others, so they show Planning, and it keeps their revision.
+2. While the days are Planning, edits and Publish are refused on them.
+3. `_plan_doc` saves a day only when the plan is still Planning by this run (`planning_job`) and its revision did not change. A day that someone cancelled, planned again, published or edited during the run is skipped.
+4. `_release_days` gives each claimed day that was not saved back its old status. A failed run gives all its days back.
+
+A job with no depot that is on another depot's plan is not taken. Started and finished jobs are never reopened.
+
 ### Moved jobs stay put
 
 `Collector._jobs` includes jobs whose `route_plan` is the plan, and `_belongs_here` skips a plannable job whose `route_plan` is on another date. So a single-day Plan day or Re-plan neither drops nor steals a job that Plan week moved.
