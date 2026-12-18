@@ -24,8 +24,7 @@ def get_engine(s=None):
 	timeout = s.request_timeout_sec or 30
 	if s.road_engine == "OpenRouteService":
 		key = s.get_password("ors_api_key", raise_exception=False) or ""
-		url = s.engine_url or "https://api.openrouteservice.org"
-		return _limit(OpenRouteService(key, url, timeout), s)
+		return _limit(OpenRouteService(key, s.engine_url, timeout), s)
 	if s.road_engine == "Valhalla":
 		if not s.engine_url:
 			raise RoadError("Enter the Valhalla URL in RouteWise Settings")

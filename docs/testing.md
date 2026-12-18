@@ -29,7 +29,7 @@ The browser tests use Playwright. They need a site with planned days and three l
 | Dispatcher | RouteWise Dispatcher | `RW_E2E_DISPATCHER` |
 | Technician | RouteWise Technician, linked to a technician with a published route | `RW_E2E_TECH` |
 
-All three logins use one password, set in `RW_E2E_PASSWORD`. The default values are in `frontend/e2e/helpers.js`. Make the logins in Desk before the first run.
+All three logins use one password. Set it in `RW_E2E_PASSWORD`: it has no default. The default logins are `rw.manager@example.com`, `rw.dispatcher@example.com` and `rw.tech1@example.com`. Make the logins in Desk before the first run.
 
 | Variable | What it sets |
 |---|---|

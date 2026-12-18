@@ -70,7 +70,7 @@ def is_manager(user=None):
 
 def check_app_permission():
 	"""Show the RouteWise app on the apps screen to staff and technicians."""
-	return is_staff() or TECHNICIAN in frappe.get_roles()
+	return bool(is_staff() or TECHNICIAN in frappe.get_roles())
 
 
 def require_manager():

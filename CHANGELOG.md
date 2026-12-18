@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- OpenRouteService works again. HeiGIT closed `api.openrouteservice.org` on 2026-11-24, and RouteWise now calls `api.heigit.org/openrouteservice` for roads and `api.heigit.org/pelias/v1` for address search. A site that saved the old address uses the new one. Existing API keys keep working.
 - A stop status only moves forward: On the way, Arrived, then Done or Could not do. A repeated or backward tap is ignored. The customer gets each message one time only.
 - **Done** without a note keeps the existing notes of the job.
 - The technician app never drops queued updates without a message. When the session expires, the app keeps the queue, opens the login page, and sends the queue after login.

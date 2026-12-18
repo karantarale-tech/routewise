@@ -3,15 +3,17 @@
 
 import { expect } from "@playwright/test";
 
-// Logins for the test site (see docs/testing.md).
+// Logins for the test site (see docs/testing.md). The password has no default: set RW_E2E_PASSWORD.
 export const creds = {
-	manager: process.env.RW_E2E_MANAGER || "rw.manager@test16.local",
-	dispatcher: process.env.RW_E2E_DISPATCHER || "rw.dispatcher@test16.local",
-	tech: process.env.RW_E2E_TECH || "rw.tech1@test16.local",
-	password: process.env.RW_E2E_PASSWORD || "Rw-test16-Pass!1",
+	manager: process.env.RW_E2E_MANAGER || "rw.manager@example.com",
+	dispatcher: process.env.RW_E2E_DISPATCHER || "rw.dispatcher@example.com",
+	tech: process.env.RW_E2E_TECH || "rw.tech1@example.com",
+	password: process.env.RW_E2E_PASSWORD,
 };
 
 export async function login(context, user) {
+	if (!creds.password)
+		throw new Error("Set RW_E2E_PASSWORD to the password of the test logins.");
 	const res = await context.request.post("/api/method/login", {
 		form: { usr: user, pwd: creds.password },
 	});

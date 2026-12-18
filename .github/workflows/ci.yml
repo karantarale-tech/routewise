@@ -105,3 +105,16 @@ jobs:
           bench --site test_site run-tests --app routewise
         env:
           TYPE: server
+
+      - name: Migrate twice, then uninstall
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site test_site migrate
+          bench --site test_site migrate
+          bench --site test_site uninstall-app routewise --yes --no-backup
+          # bench execute prints nothing when the result is 0
+          count() { out=$(bench --site test_site execute frappe.db.count --args "$1" | tail -1); echo "${out:-0}"; }
+          left_fields=$(count '["Custom Field", {"fieldname": ["like", "rw\\_%"]}]')
+          left_doctypes=$(count '["DocType", {"module": "RouteWise"}]')
+          echo "Left after uninstall: $left_fields custom fields, $left_doctypes DocTypes"
+          test "$left_fields" = "0" && test "$left_doctypes" = "0"

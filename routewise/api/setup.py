@@ -326,7 +326,7 @@ def _saved_key(settings, road_engine, engine_url):
 
 def _engine(name, url, key, settings=None):
 	if name == "OpenRouteService":
-		return OpenRouteService(key, url or "https://api.openrouteservice.org", timeout=15)
+		return OpenRouteService(key, url, timeout=15)
 	if name == "Valhalla":
 		if not url:
 			raise RoadError(_("Enter the Valhalla URL."))
