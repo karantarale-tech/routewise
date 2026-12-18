@@ -18,7 +18,7 @@
     "vis-data": "^7.1.9",
     "vis-timeline": "^7.7.4",
     "vue": "^3.5.47",
-    "vue-router": "^4.5.0"
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
