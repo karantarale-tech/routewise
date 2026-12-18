@@ -3,7 +3,6 @@ name: CI
 on:
   push:
     branches:
-      - develop
       - version-16
   pull_request:
 

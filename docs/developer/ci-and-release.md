@@ -4,7 +4,7 @@ Two GitHub workflows in `.github/workflows/` check each change.
 
 ## Tests (`ci.yml`)
 
-Runs on a push to `develop` or `version-16`, and on each pull request. A new run on the same pull request cancels the old one.
+Runs on each pull request, and on a push to `version-16`. A push to `develop` does not run it again, because the pull request that made the change already passed. A new run on the same pull request cancels the old one.
 
 | Item | Value |
 |---|---|
