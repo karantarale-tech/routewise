@@ -145,7 +145,7 @@ const bars = computed(() =>
 		.map((r) => ({ ...r, left: pct(r.from), width: pct(r.to) - pct(r.from) }))
 );
 const ticks = [5, 8, 11, 14, 17, 20];
-const input = "rounded-lg border border-rw-border bg-rw-surface px-2.5 py-1.5 text-sm";
+const input = "rounded-4 border border-rw-border bg-rw-surface px-2.5 py-1.5 text-sm";
 </script>
 
 <template>
@@ -161,7 +161,7 @@ const input = "rounded-lg border border-rw-border bg-rw-surface px-2.5 py-1.5 te
 			<label
 				v-for="m in MODES"
 				:key="m.id"
-				class="flex cursor-pointer gap-3 rounded-xl border p-3 transition"
+				class="flex cursor-pointer gap-3 rounded-6 border p-3 transition"
 				:class="
 					form.mode === m.id
 						? 'border-rw-accent bg-rw-blue-soft'
@@ -218,7 +218,7 @@ const input = "rounded-lg border border-rw-border bg-rw-surface px-2.5 py-1.5 te
 				</Field>
 				<div class="pb-6">
 					<button
-						class="rounded-lg bg-rw-surface-3 px-3 py-2 text-sm font-medium hover:bg-rw-surface-3"
+						class="rounded-4 bg-rw-surface-3 px-3 py-2 text-sm font-medium hover:bg-rw-surface-3"
 						:disabled="updating || (!form.key && !keySaved)"
 						@click="update"
 					>
@@ -261,7 +261,7 @@ const input = "rounded-lg border border-rw-border bg-rw-surface px-2.5 py-1.5 te
 					</span>
 				</div>
 				<div
-					class="relative h-9 overflow-hidden rounded-lg bg-rw-surface-2"
+					class="relative h-9 overflow-hidden rounded-4 bg-rw-surface-2"
 					role="img"
 					:aria-label="
 						bars.length

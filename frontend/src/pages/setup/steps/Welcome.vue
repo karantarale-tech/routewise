@@ -31,7 +31,7 @@ async function next() {
 				<select
 					id="company"
 					v-model="form.company"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				>
 					<option v-for="c in state.data.companies" :key="c" :value="c">{{ c }}</option>
 				</select>
@@ -45,14 +45,14 @@ async function next() {
 					id="cc"
 					v-model="form.country_code"
 					maxlength="2"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm uppercase"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm uppercase"
 				/>
 			</Field>
 			<Field label="Distance units" for="units">
 				<select
 					id="units"
 					v-model="form.units"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				>
 					<option>km</option>
 					<option>mi</option>
@@ -62,7 +62,7 @@ async function next() {
 				<select
 					id="tf"
 					v-model="form.time_format"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				>
 					<option>24 h</option>
 					<option>12 h</option>

@@ -144,7 +144,7 @@ const hasTool = computed(() => form.road_engine !== "Estimates only");
 	>
 		<div
 			v-if="savedEngine"
-			class="flex items-start gap-3 rounded-xl border p-3"
+			class="flex items-start gap-3 rounded-6 border p-3"
 			:class="
 				health === 'bad'
 					? 'border-amber-500 bg-rw-amber-soft'
@@ -199,7 +199,7 @@ const hasTool = computed(() => form.road_engine !== "Estimates only");
 			<label
 				v-for="e in engines"
 				:key="e.id"
-				class="flex cursor-pointer gap-3 rounded-xl border p-3 transition"
+				class="flex cursor-pointer gap-3 rounded-6 border p-3 transition"
 				:class="
 					form.road_engine === e.id
 						? 'border-rw-accent bg-rw-blue-soft'
@@ -236,7 +236,7 @@ const hasTool = computed(() => form.road_engine !== "Estimates only");
 					type="password"
 					autocomplete="off"
 					:placeholder="settings.ors_key_set ? settings.ors_key_hint : ''"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				/>
 			</Field>
 			<a
@@ -263,7 +263,7 @@ const hasTool = computed(() => form.road_engine !== "Estimates only");
 					type="password"
 					autocomplete="off"
 					:placeholder="settings.google_key_set ? settings.google_key_hint : ''"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				/>
 			</Field>
 			<Field
@@ -277,7 +277,7 @@ const hasTool = computed(() => form.road_engine !== "Estimates only");
 					type="number"
 					min="0"
 					step="500"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				/>
 			</Field>
 			<label class="flex items-start gap-2 text-sm"
@@ -290,7 +290,7 @@ const hasTool = computed(() => form.road_engine !== "Estimates only");
 					></span
 				>
 			</label>
-			<div class="rounded-lg bg-rw-surface-2 p-3 text-xs text-rw-ink-2">
+			<div class="rounded-4 bg-rw-surface-2 p-3 text-xs text-rw-ink-2">
 				<p class="font-medium text-rw-ink">What it costs</p>
 				<p class="mt-1">
 					Google asks for a billing account with a card. Each month a small amount is
@@ -314,11 +314,11 @@ const hasTool = computed(() => form.road_engine !== "Estimates only");
 					id="url"
 					v-model="form.engine_url"
 					placeholder="http://localhost:8902"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				/>
 			</Field>
 			<pre
-				class="max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-rw-inverse p-3 text-xs text-rw-inverse-ink"
+				class="max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded-4 bg-rw-inverse p-3 text-xs text-rw-inverse-ink"
 			>
 docker run -dt -v $PWD/custom_files:/custom_files -p 127.0.0.1:8902:8002 \
   -e tile_urls=https://download.geofabrik.de/&lt;your-region&gt;-latest.osm.pbf \
@@ -332,11 +332,11 @@ docker run -dt -v $PWD/custom_files:/custom_files -p 127.0.0.1:8902:8002 \
 					id="osrm-url"
 					v-model="form.engine_url"
 					placeholder="http://localhost:5000"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				/>
 			</Field>
 			<pre
-				class="max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-rw-inverse p-3 text-xs text-rw-inverse-ink"
+				class="max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded-4 bg-rw-inverse p-3 text-xs text-rw-inverse-ink"
 			>
 docker run -t -v $PWD:/data ghcr.io/project-osrm/osrm-backend osrm-extract -p /opt/car.lua /data/region.osm.pbf
 docker run -t -v $PWD:/data ghcr.io/project-osrm/osrm-backend osrm-partition /data/region.osrm
@@ -357,7 +357,7 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 					type="number"
 					min="10"
 					max="120"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 			/></Field>
 			<Field label="Detour factor" for="fac" hint="Roads are longer than a straight line."
 				><input
@@ -367,14 +367,14 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 					step="0.05"
 					min="1"
 					max="2.5"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 			/></Field>
 		</div>
 
-		<div v-if="hasTool" class="rounded-xl border border-rw-border p-3">
+		<div v-if="hasTool" class="rounded-6 border border-rw-border p-3">
 			<div class="flex items-center gap-3">
 				<button
-					class="shrink-0 whitespace-nowrap rounded-lg bg-rw-surface-3 px-3 py-2 text-sm font-medium hover:bg-rw-surface-3"
+					class="shrink-0 whitespace-nowrap rounded-4 bg-rw-surface-3 px-3 py-2 text-sm font-medium hover:bg-rw-surface-3"
 					:disabled="testing"
 					@click="runTest"
 				>
@@ -400,7 +400,7 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 		<fieldset class="space-y-2">
 			<legend class="mb-1 text-sm font-medium">Map</legend>
 			<label
-				class="flex cursor-pointer gap-3 rounded-xl border p-3"
+				class="flex cursor-pointer gap-3 rounded-6 border p-3"
 				:class="
 					form.map_provider === 'OpenFreeMap'
 						? 'border-rw-accent bg-rw-blue-soft'
@@ -422,7 +422,7 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 				>
 			</label>
 			<label
-				class="flex cursor-pointer gap-3 rounded-xl border p-3"
+				class="flex cursor-pointer gap-3 rounded-6 border p-3"
 				:class="
 					form.map_provider === 'Google Maps'
 						? 'border-rw-accent bg-rw-blue-soft'
@@ -455,7 +455,7 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 					id="mkey"
 					v-model="form.google_maps_browser_key"
 					autocomplete="off"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				/>
 			</Field>
 			<div class="grid grid-cols-2 gap-3">
@@ -463,7 +463,7 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 					><select
 						id="mtype"
 						v-model="form.google_map_type"
-						class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+						class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 					>
 						<option value="roadmap">Roadmap</option>
 						<option value="satellite">Satellite</option>
@@ -478,7 +478,7 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 						type="number"
 						min="0"
 						step="5000"
-						class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+						class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 				/></Field>
 			</div>
 			<Field
@@ -489,11 +489,11 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 					id="mlogo"
 					v-model="form.google_logo_url"
 					placeholder="/assets/routewise/google_logo.png"
-					class="w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm"
+					class="w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm"
 			/></Field>
 			<div class="flex items-center gap-3">
 				<button
-					class="shrink-0 whitespace-nowrap rounded-lg bg-rw-surface-3 px-3 py-2 text-sm font-medium"
+					class="shrink-0 whitespace-nowrap rounded-4 bg-rw-surface-3 px-3 py-2 text-sm font-medium"
 					:disabled="mapTesting || !form.google_maps_browser_key"
 					@click="testMap"
 				>
@@ -504,7 +504,7 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 				</p>
 				<p v-else-if="mapTest" class="text-sm text-rw-red-ink">{{ mapTest.message }}</p>
 			</div>
-			<p class="rounded-lg bg-rw-surface-2 p-3 text-xs text-rw-ink-2">
+			<p class="rounded-4 bg-rw-surface-2 p-3 text-xs text-rw-ink-2">
 				Tiles are not cached or stored on your server, as Google's terms ask. RouteWise
 				counts the tiles each browser loads and goes back to OpenFreeMap when the monthly
 				limit is reached. The count is rough: it errs on the side of stopping early. Also
@@ -517,7 +517,7 @@ docker run -d -p 127.0.0.1:5000:5000 -v $PWD:/data ghcr.io/project-osrm/osrm-bac
 				<label
 					v-for="m in ['Positron', 'Liberty', 'Bright']"
 					:key="m"
-					class="cursor-pointer rounded-lg border p-2 text-center text-sm"
+					class="cursor-pointer rounded-4 border p-2 text-center text-sm"
 					:class="
 						form.map_style === m
 							? 'border-rw-accent bg-rw-blue-soft'

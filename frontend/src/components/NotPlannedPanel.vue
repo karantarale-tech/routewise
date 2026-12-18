@@ -26,7 +26,7 @@ const groups = computed(() => {
 		</div>
 		<div
 			v-if="!items.length"
-			class="mx-3 mt-2 rounded-xl border border-dashed border-rw-border p-4 text-center text-sm text-rw-ink-3"
+			class="mx-3 mt-2 rounded-6 border border-dashed border-rw-border p-4 text-center text-sm text-rw-ink-3"
 		>
 			<Icon name="check" :size="20" class="mx-auto mb-1 text-rw-green-ink" />
 			Every job has a place.
@@ -48,7 +48,7 @@ const groups = computed(() => {
 						v-for="n in rows"
 						:key="n.job"
 						:data-job="n.job"
-						class="rounded-lg border border-rw-border bg-rw-surface p-2 text-xs"
+						class="rounded-4 border border-rw-border bg-rw-surface p-2 text-xs"
 					>
 						<div class="flex items-center gap-2">
 							<span
@@ -73,7 +73,7 @@ const groups = computed(() => {
 						<div class="mt-1.5 flex gap-1.5">
 							<button
 								v-if="n.hint_technician && !readonly"
-								class="rounded-md bg-rw-accent px-2 py-1 font-medium text-white hover:opacity-90"
+								class="rounded-3 bg-rw-accent px-2 py-1 font-medium text-white hover:opacity-90"
 								@click="emit('put', n)"
 							>
 								Put it there · {{ n.hint_technician }} (+{{ n.hint_extra_min }}
@@ -81,7 +81,7 @@ const groups = computed(() => {
 							</button>
 							<button
 								v-if="n.reason === 'NO_PIN'"
-								class="rounded-md border border-rw-border px-2 py-1 hover:bg-rw-surface-2"
+								class="rounded-3 border border-rw-border px-2 py-1 hover:bg-rw-surface-2"
 								@click="emit('fix', n)"
 							>
 								Fix address

@@ -33,7 +33,7 @@ async function next() {
 	);
 	nav.next();
 }
-const input = "w-full rounded-lg border border-rw-border bg-rw-surface px-3 py-2 text-sm";
+const input = "w-full rounded-4 border border-rw-border bg-rw-surface px-3 py-2 text-sm";
 </script>
 
 <template>

@@ -78,20 +78,20 @@ const label = (d) =>
 			</div>
 			<div class="flex items-center gap-1">
 				<button
-					class="grid h-7 w-7 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2"
+					class="grid h-7 w-7 place-items-center rounded-3 text-rw-ink-2 hover:bg-rw-surface-2"
 					aria-label="Previous weeks"
 					@click="emit('shift', addDays(start, -7))"
 				>
 					<Icon name="chevron-left" :size="16" />
 				</button>
 				<button
-					class="h-7 rounded-md px-2 text-xs font-medium text-rw-ink-2 hover:bg-rw-surface-2"
+					class="h-7 rounded-3 px-2 text-xs font-medium text-rw-ink-2 hover:bg-rw-surface-2"
 					@click="emit('pick', today)"
 				>
 					Today
 				</button>
 				<button
-					class="grid h-7 w-7 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2"
+					class="grid h-7 w-7 place-items-center rounded-3 text-rw-ink-2 hover:bg-rw-surface-2"
 					aria-label="Next weeks"
 					@click="emit('shift', addDays(start, 7))"
 				>
@@ -112,7 +112,7 @@ const label = (d) =>
 				role="option"
 				:aria-selected="d.date === current"
 				:aria-label="label(d)"
-				class="flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 transition"
+				class="flex min-w-0 flex-col items-center gap-1 rounded-6 px-1 py-1.5 transition"
 				:class="[
 					d.date === current
 						? 'bg-rw-blue-soft ring-1 ring-rw-accent'

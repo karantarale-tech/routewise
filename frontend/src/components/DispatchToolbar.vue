@@ -95,7 +95,7 @@ const menu = computed(() => [
 	>
 		<div class="flex items-center">
 			<button
-				class="grid h-9 w-9 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2"
+				class="grid h-9 w-9 place-items-center rounded-3 text-rw-ink-2 hover:bg-rw-surface-2"
 				aria-label="Previous day"
 				@click="emit('day', -1)"
 			>
@@ -112,7 +112,7 @@ const menu = computed(() => [
 				}}
 			</div>
 			<button
-				class="grid h-9 w-9 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2"
+				class="grid h-9 w-9 place-items-center rounded-3 text-rw-ink-2 hover:bg-rw-surface-2"
 				aria-label="Next day"
 				@click="emit('day', 1)"
 			>
@@ -122,7 +122,7 @@ const menu = computed(() => [
 		<select
 			v-if="depots.length > 1"
 			:value="depot"
-			class="h-9 rounded-md border px-2 text-sm"
+			class="h-9 rounded-3 border px-2 text-sm"
 			aria-label="Depot"
 			@change="emit('depot', $event.target.value)"
 		>
@@ -130,7 +130,7 @@ const menu = computed(() => [
 		</select>
 		<select
 			:value="plan?.planning_style"
-			class="h-9 rounded-md border px-2 text-sm"
+			class="h-9 rounded-3 border px-2 text-sm"
 			aria-label="Planning style"
 			title="Planning style"
 			@change="emit('style', $event.target.value)"
@@ -152,14 +152,14 @@ const menu = computed(() => [
 				type="search"
 				placeholder="Search jobs or customers"
 				aria-label="Search jobs or customers"
-				class="h-9 w-full rounded-md border pl-8 pr-2 text-sm"
+				class="h-9 w-full rounded-3 border pl-8 pr-2 text-sm"
 				@input="emit('update:query', $event.target.value)"
 				@keydown.enter="emit('search')"
 			/>
 		</div>
 		<div class="ml-auto flex items-center gap-1">
 			<button
-				class="grid h-9 w-9 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2 disabled:opacity-40"
+				class="grid h-9 w-9 place-items-center rounded-3 text-rw-ink-2 hover:bg-rw-surface-2 disabled:opacity-40"
 				:disabled="busy"
 				aria-label="Undo"
 				title="Undo (Ctrl+Z)"
@@ -168,7 +168,7 @@ const menu = computed(() => [
 				<Icon name="undo" />
 			</button>
 			<button
-				class="grid h-9 w-9 place-items-center rounded-md text-rw-ink-2 hover:bg-rw-surface-2 disabled:opacity-40"
+				class="grid h-9 w-9 place-items-center rounded-3 text-rw-ink-2 hover:bg-rw-surface-2 disabled:opacity-40"
 				:disabled="busy"
 				aria-label="Redo"
 				title="Redo (Ctrl+Shift+Z)"

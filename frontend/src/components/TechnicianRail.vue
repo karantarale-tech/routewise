@@ -47,7 +47,7 @@ const count = (tech) => {
 		<section
 			v-for="t in sorted"
 			:key="t.name"
-			class="shrink-0 rounded-xl bg-rw-surface ring-1 transition"
+			class="shrink-0 rounded-6 bg-rw-surface ring-1 transition"
 			:class="focusTech === t.name ? 'ring-2 ring-[var(--c)]' : 'ring-rw-border'"
 			:style="{ '--c': colors[t.name] }"
 		>
@@ -107,7 +107,7 @@ const count = (tech) => {
 					v-for="(s, i) in jobStops(t.name)"
 					:key="s.job"
 					:data-job="s.job"
-					class="group grid grid-cols-[1.25rem_minmax(0,1fr)_4.25rem_1rem] items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm"
+					class="group grid grid-cols-[1.25rem_minmax(0,1fr)_4.25rem_1rem] items-center gap-2 rounded-4 px-1.5 py-1.5 text-sm"
 					:class="
 						openJob === s.job || hoverJob === s.job
 							? 'bg-rw-surface-2'
@@ -170,7 +170,7 @@ const count = (tech) => {
 				</div>
 				<p
 					v-if="!jobStops(t.name).length"
-					class="mx-1.5 rounded-lg border border-dashed border-rw-border px-2 py-2 text-center text-xs text-rw-ink-3"
+					class="mx-1.5 rounded-4 border border-dashed border-rw-border px-2 py-2 text-center text-xs text-rw-ink-3"
 				>
 					Drop a job here
 				</p>
