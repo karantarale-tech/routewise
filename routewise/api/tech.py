@@ -212,7 +212,7 @@ def _when(at):
 	now = now_datetime()
 	try:
 		when = _site_time(at) if at else now
-	except ValueError, TypeError:
+	except (ValueError, TypeError):
 		return now
 	return when if add_to_date(now, days=-1) <= when <= add_to_date(now, minutes=5) else now
 

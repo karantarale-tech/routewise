@@ -71,7 +71,7 @@ def _run_parallel(args, workers):
 		context = multiprocessing.get_context("fork")
 		with ProcessPoolExecutor(workers, mp_context=context) as pool:
 			return list(pool.map(_solve_one, args))
-	except OSError, BrokenProcessPool, ValueError:
+	except (OSError, BrokenProcessPool, ValueError):
 		return None
 
 

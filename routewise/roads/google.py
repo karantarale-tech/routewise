@@ -190,7 +190,7 @@ def _failure(resp):
 		data = resp.json()
 		data = data[0] if isinstance(data, list) and data else data
 		error = (data or {}).get("error") or {}
-	except ValueError, AttributeError:
+	except (ValueError, AttributeError):
 		error = {}
 	message = error.get("message") or getattr(resp, "text", "")[:160] or "no details"
 	status = error.get("status", "")
